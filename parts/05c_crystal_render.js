@@ -103,7 +103,7 @@ function createCrystalRenderer(host, onSelect){
   gpu.domElement.addEventListener('pointerup',e=>{
     if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5||!atoms)return;down=null;
     const box=gpu.domElement.getBoundingClientRect();pointer.set((e.clientX-box.left)/box.width*2-1,-(e.clientY-box.top)/box.height*2+1);
-    ray.setFromCamera(pointer,view);const hit=ray.intersectObject(atoms)[0];if(hit&&hit.instanceId!==undefined)onSelect(structure.atoms[images[hit.instanceId].index].id);
+    ray.setFromCamera(pointer,view);const hit=ray.intersectObject(atoms)[0];if(hit&&hit.instanceId!==undefined)onSelect(structure.atoms[images[hit.instanceId].index].id,e.ctrlKey||e.metaKey);
   });
   orbit.addEventListener('change',draw);
   const observer=new ResizeObserver(resize);observer.observe(host);

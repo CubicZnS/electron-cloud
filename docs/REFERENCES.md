@@ -39,6 +39,18 @@
 - Used for: CPU tensor inference underlying the optional MACE calculator. Installed separately through `crystal-engine/requirements.txt`.
 - Modified parts: None. Preserve upstream notices when redistributing dependency binaries; no binaries are included in this repository.
 
+### Resource 46
+- Name: MACE architecture — higher-order equivariant message-passing neural network potentials
+- URL: https://github.com/ACEsuit/mace ; https://arxiv.org/abs/2206.07697
+- Scientific citation: Batatia, Kovacs, Simm, Ortner, Csányi, *MACE: Higher Order Equivariant Message Passing Neural Networks for Fast and Accurate Force Fields*, NeurIPS 2022.
+- Used for: The theoretical basis of the local relaxation model: each atom's local environment is embedded into SO(3)-equivariant many-body features, and the model learns the total energy as a sum of atomic energies (a machine-learned interatomic potential), whose gradients give forces and stress. The production model is the MACE-MPA-0 foundation-model variant of this architecture (Resource 42).
+
+### Resource 47
+- Name: Atomic Cluster Expansion (ACE) — the underlying body-ordered expansion formalism
+- URL: https://doi.org/10.1103/PhysRevB.99.014104
+- Scientific citation: Drautz, *Atomic cluster expansion for accurate and transferable interatomic potentials*, Phys. Rev. B 99, 014104 (2019).
+- Used for: The theoretical formalism MACE generalizes to message passing; provides the interpretable many-body expansion picture behind the learned potential. Neither MACE nor the engine performs quantum-mechanical (electronic-structure) calculations.
+
 Crystal Lab graphics reuse Resource 1 (three.js/OrbitControls) and the existing element-color helper. Its crystal entry SVG and scoped UI are project-native code; no new raster assets were generated or copied.
 
 > 复用/借鉴资源清单。所有复用代码的 License 已核对；内嵌的 shader 代码（Ashima simplex noise）为 MIT 许可并保留作者署名注释。

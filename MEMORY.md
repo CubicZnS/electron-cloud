@@ -41,6 +41,14 @@
   density, defect formation energy or site preference is inferred from them.
 - Full JSON projects retain structures, result, settings, history, frames and
   loaded parameter SHA-256. XYZ retains independent positions/lattice only.
+- Deployment UX: a browser page cannot install Python or spawn a local process, so
+  the panel button opens a wizard (copyable command, downloadable launcher, live
+  diagnosis) rather than pretending to deploy. `tools/启动晶体实验室.command` is the
+  real one-click path: runtime outside the repo, pinned deps, 8080 preview, 8765
+  engine, wait for `ready`, open the browser; `status`/`stop` included, and `stop`
+  kills only PIDs it recorded. A `no-cors` probe separates “engine not running”
+  from “origin rejected” (403, invisible to a normal CORS fetch) and from a
+  `file://` page; health polling is 12 s when ready, 6 s otherwise.
 
 ## Validation and pitfalls
 
@@ -93,3 +101,13 @@
 - three.js addons loader now falls back per file across CDNs and reports any
   missing addon explicitly instead of failing silently.
 - Remote moved to https://github.com/CubicZnS/electron-cloud.git
+
+- Batch relaxation lives inside pane 02 (位点与掺杂): enter batch mode, multi-select
+  atoms, two directions: A) many atoms -> one element (list multi-select, or Cmd/Ctrl click
+  model atoms to add); B) one atom -> many elements (pick target atom + comma-separated
+  list). Each round relaxes an independent experiment from the same seed structure; each finished run updates the
+  main comparison panel like a single relax; results accumulate in a scrollable list
+  with CSV export. Engine busy errors retry up to ~60 s. Whole-sublattice element-list
+  scanning was removed in favour of this per-atom flow.
+- Crystal viewport is now square (width min(100%, 100vh-128px), aspect-ratio 1/1) with
+  the results/status bench on the right (up to 430px); side panes 320px; ≤900px stacks.

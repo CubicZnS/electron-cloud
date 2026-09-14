@@ -7368,7 +7368,7 @@ function createCrystalRenderer(host, onSelect){
   gpu.domElement.addEventListener('pointerup',e=>{
     if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5||!atoms)return;down=null;
     const box=gpu.domElement.getBoundingClientRect();pointer.set((e.clientX-box.left)/box.width*2-1,-(e.clientY-box.top)/box.height*2+1);
-    ray.setFromCamera(pointer,view);const hit=ray.intersectObject(atoms)[0];if(hit&&hit.instanceId!==undefined)onSelect(structure.atoms[images[hit.instanceId].index].id);
+    ray.setFromCamera(pointer,view);const hit=ray.intersectObject(atoms)[0];if(hit&&hit.instanceId!==undefined)onSelect(structure.atoms[images[hit.instanceId].index].id,e.ctrlKey||e.metaKey);
   });
   orbit.addEventListener('change',draw);
   const observer=new ResizeObserver(resize);observer.observe(host);
@@ -8455,11 +8455,27 @@ const CrystalLab = (() => {
 #crystalLab .cl-close{width:30px;height:30px;padding:0;display:grid;place-items:center;border-radius:8px;border:1px solid var(--stroke);background:transparent;color:var(--dim);cursor:pointer;font-size:13px;line-height:1}
 #crystalLab .cl-close:hover{color:#eaf6ff;border-color:rgba(124,199,255,.45)}
 /* ---------- layout ---------- */
-#crystalLab .cl-layout{display:grid;grid-template-columns:300px minmax(0,1fr);height:calc(100% - 56px)}
+#crystalLab .cl-layout{display:grid;grid-template-columns:320px minmax(0,1fr);height:calc(100% - 56px)}
 #crystalLab .cl-side{overflow:auto;scrollbar-width:thin;scrollbar-color:#2c3d57 transparent;padding:6px 0 16px;border-right:1px solid var(--stroke);background:linear-gradient(180deg,rgba(10,15,24,.7),rgba(7,10,16,.55))}
 #crystalLab section.cl-pane{padding:15px 16px;border-bottom:1px solid var(--stroke)}
 #crystalLab .cl-pane h3{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:600;letter-spacing:.16em;color:#cfe0f5;margin:0 0 12px}
-#crystalLab .cl-pane h3 .cl-idx{font:10px ui-monospace,SFMono-Regular,monospace;color:var(--faint);letter-spacing:0}
+#crystalLab .cl-pane h3 .cl-idx{width:22px;height:22px;flex:none;border-radius:50%;display:inline-grid;place-items:center;background:rgba(9,15,26,.95);border:1px solid rgba(124,199,255,.4);color:var(--accent);font:600 11px/1 ui-monospace,SFMono-Regular,monospace;letter-spacing:0}
+#crystalLab .cl-pane h3 .cl-t{font-size:11px;font-weight:600;letter-spacing:.14em;color:#d6e4f6}
+#crystalLab .cl-pane h3 .cl-chip{margin-left:auto;font:9px/1.7 ui-monospace,SFMono-Regular,monospace;color:var(--faint);border:1px solid rgba(163,182,214,.16);border-radius:20px;padding:1px 8px;letter-spacing:.3px;white-space:nowrap;flex:none;transition:all .2s}
+#crystalLab .cl-pane h3 .cl-chip.done{color:#9fe0b0;border-color:rgba(159,224,176,.45)}
+#crystalLab .cl-pane h3 .cl-chip.now{color:#0a1420;background:var(--accent);border-color:transparent;font-weight:600}
+#crystalLab .cl-pane h3 .cl-chip.run{color:#ffd9a8;border-color:rgba(255,179,92,.55);animation:clPulse 1.2s infinite}
+#crystalLab .cl-guide{list-style:none;margin:2px 0 0;padding:0;display:flex;flex-direction:column;gap:7px}
+#crystalLab .cl-guide li{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--stroke);border-radius:10px;padding:8px 10px;background:rgba(255,255,255,.02)}
+#crystalLab .cl-guide li .n{width:20px;height:20px;flex:none;border-radius:50%;display:grid;place-items:center;font:600 10px/1 ui-monospace,SFMono-Regular,monospace;color:var(--faint);border:1px solid rgba(163,182,214,.28);background:rgba(7,11,18,.6)}
+#crystalLab .cl-guide li h5{margin:0;font-size:11px;font-weight:600;color:#d6e4f6;letter-spacing:.3px}
+#crystalLab .cl-guide li p{margin:2px 0 0;font-size:10px;color:var(--dim);letter-spacing:.3px;line-height:1.55}
+#crystalLab .cl-guide li.on{border-color:rgba(124,199,255,.45);background:rgba(124,199,255,.06)}
+#crystalLab .cl-guide li.on .n{color:#0a1420;background:var(--accent);border-color:transparent}
+#crystalLab .cl-guide li.done .n{color:#9fe0b0;border-color:rgba(159,224,176,.55)}
+#crystalLab .cl-guide li.run{border-color:rgba(255,179,92,.4)}
+#crystalLab .cl-guide li.run .n{color:#ffd9a8;border-color:rgba(255,179,92,.6)}
+#crystalLab .cl-guide-title{font-size:11px;font-weight:600;letter-spacing:.1em;color:#cfe0f5;margin:0 0 8px}
 #crystalLab .cl-pane h3 .cl-state{margin-left:auto;font:10px ui-monospace,monospace;color:var(--dim);letter-spacing:.05em}
 #crystalLab label.cl-field{display:flex;flex-direction:column;gap:4px;color:var(--dim);font-size:10px;letter-spacing:.5px;margin:0 0 9px}
 #crystalLab label.cl-field em{font-style:normal;color:var(--faint);font-weight:400}
@@ -8482,12 +8498,21 @@ const CrystalLab = (() => {
 #crystalLab .cl-muted a{color:#7fb8e8;text-decoration:none}
 #crystalLab .cl-muted a:hover{text-decoration:underline}
 #crystalLab .cl-warn{font-size:10px;color:var(--amber);line-height:1.6;margin:7px 0 0}
+#crystalLab .cl-setup{margin-top:9px;padding:10px 11px;border:1px solid rgba(124,199,255,.3);border-radius:10px;background:rgba(11,19,32,.75)}
+#crystalLab .cl-setup ol{margin:0;padding-left:16px;font-size:10px;color:var(--dim);line-height:1.75}
+#crystalLab .cl-setup code{display:block;margin:8px 0 6px;padding:7px 8px;border-radius:8px;background:#0b1320;border:1px solid var(--stroke);color:#cfe6ff;font:10px/1.6 ui-monospace,SFMono-Regular,monospace;overflow-wrap:anywhere;-webkit-user-select:all;user-select:all}
+#crystalLab .cl-setup-row{display:flex;gap:6px;margin-top:8px}
+#crystalLab .cl-setup-row>*{flex:1;text-align:center}
+#crystalLab .cl-setup a.dshell-btnGhost{display:block;text-decoration:none;line-height:1.6}
+#crystalLab .cl-setup a.dshell-btnGhost[hidden]{display:none}
+#crystalLab .cl-setup .cl-muted{margin-top:7px}
 #crystalLab details{margin-top:10px;font-size:10px;color:var(--dim);line-height:1.7}
 #crystalLab summary{cursor:pointer;color:#b9cfe6;letter-spacing:.5px}
 #crystalLab details p{margin:6px 0;overflow-wrap:anywhere}
 /* ---------- stage ---------- */
-#crystalLab .cl-stagewrap{display:flex;flex-direction:column;min-height:0;padding:12px 14px 14px;gap:10px}
-#crystalLab .cl-viewportwrap{position:relative;flex:1;min-height:240px;border-radius:14px;overflow:hidden;border:1px solid var(--stroke);background:radial-gradient(120% 90% at 50% 20%,#13233b 0%,#080d16 70%);box-shadow:inset 0 0 60px rgba(0,0,0,.4)}
+#crystalLab .cl-stagewrap{display:flex;flex-direction:row;align-items:stretch;min-height:0;height:100%;padding:12px 14px 14px;gap:12px}
+#crystalLab .cl-canvasbox{flex:1;min-width:0;display:flex;align-items:center;justify-content:center}
+#crystalLab .cl-viewportwrap{position:relative;flex:none;width:min(100%,calc(100vh - 128px));aspect-ratio:1/1;border-radius:14px;overflow:hidden;border:1px solid var(--stroke);background:radial-gradient(120% 90% at 50% 20%,#13233b 0%,#080d16 70%);box-shadow:inset 0 0 60px rgba(0,0,0,.4)}
 #crystalLab .cl-viewport{position:absolute;inset:0;overflow:hidden}
 #crystalLab .cl-viewport canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
 #crystalLab .cl-headline{position:absolute;top:12px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none}
@@ -8503,13 +8528,13 @@ const CrystalLab = (() => {
 #crystalLab .cl-caption{font-size:9px;color:var(--faint);letter-spacing:.5px;line-height:1.7}
 #crystalLab .cl-fit{pointer-events:auto}
 /* ---------- results bench ---------- */
-#crystalLab .cl-bench{background:rgba(9,13,21,.78);border:1px solid var(--stroke);border-radius:14px;overflow:hidden;backdrop-filter:blur(12px) saturate(1.1);-webkit-backdrop-filter:blur(12px) saturate(1.1)}
-#crystalLab .cl-inspect{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 14px;border-bottom:1px solid var(--stroke)}
+#crystalLab .cl-bench{width:min(430px,34vw);flex:0 0 auto;display:flex;flex-direction:column;min-height:0;background:rgba(9,13,21,.78);border:1px solid var(--stroke);border-radius:14px;overflow:hidden;backdrop-filter:blur(12px) saturate(1.1);-webkit-backdrop-filter:blur(12px) saturate(1.1)}
+#crystalLab .cl-inspect{flex:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 14px;border-bottom:1px solid var(--stroke)}
 #crystalLab .cl-inspect label{font-size:10px;color:var(--dim);letter-spacing:.5px}
 #crystalLab .cl-inspect select{width:auto;min-width:180px;height:28px;padding:3px 8px;font-size:11px}
 #crystalLab .cl-mono{font:11px/1.6 ui-monospace,SFMono-Regular,monospace;font-variant-numeric:tabular-nums;color:#bcd6f2;letter-spacing:.3px}
 #crystalLab .cl-neighbor{color:var(--dim);font-size:10px;letter-spacing:.3px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-left:auto}
-#crystalLab .cl-results{padding:12px 14px 10px}
+#crystalLab .cl-results{flex:1;min-height:0;overflow:auto;padding:12px 14px 10px;scrollbar-width:thin;scrollbar-color:#2c3d57 transparent}
 #crystalLab .cl-results h4{font-size:11px;font-weight:600;letter-spacing:.16em;color:#cfe0f5;margin:0 0 10px;display:flex;align-items:center;gap:10px}
 #crystalLab .cl-results h4 span{font-size:10px;color:var(--faint);letter-spacing:.3px;font-weight:400}
 #crystalLab .cl-empty{font-size:10px;color:var(--dim);line-height:1.8;letter-spacing:.3px}
@@ -8523,7 +8548,7 @@ const CrystalLab = (() => {
 #crystalLab .cl-ctl .cl-field{flex:1;min-width:150px;margin:0}
 #crystalLab .cl-check{display:inline-flex;align-items:center;font-size:10px;color:var(--dim);letter-spacing:.4px;margin-right:14px;cursor:pointer}
 #crystalLab .cl-note{font-size:9px;color:var(--faint);letter-spacing:.4px;line-height:1.7;margin:8px 0 0}
-#crystalLab .cl-status{margin-top:6px;border-top:1px solid var(--stroke);padding:8px 14px 6px;font-size:10px;letter-spacing:.4px;color:var(--dim);min-height:22px;display:flex;align-items:center;gap:8px}
+#crystalLab .cl-status{flex:none;margin-top:0;border-top:1px solid var(--stroke);padding:8px 14px 6px;font-size:10px;letter-spacing:.4px;color:var(--dim);min-height:22px;display:flex;align-items:center;gap:8px}
 #crystalLab .cl-status .dot{width:6px;height:6px;border-radius:50%;flex:none;background:var(--faint)}
 #crystalLab .cl-status[data-tone=success]{color:#b8e6c4}
 #crystalLab .cl-status[data-tone=success] .dot{background:#9fe0b0}
@@ -8535,6 +8560,11 @@ const CrystalLab = (() => {
   #crystalLab .cl-layout{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);height:calc(100% - 56px);overflow:auto}
   #crystalLab .cl-side{border-right:0;border-bottom:1px solid var(--stroke)}
   #crystalLab .cl-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #crystalLab .cl-stagewrap{flex-direction:column;overflow:visible}
+  #crystalLab .cl-canvasbox{width:100%}
+  #crystalLab .cl-viewportwrap{width:min(100%,calc(100vh - 300px))}
+  #crystalLab .cl-bench{width:100%;flex:none;max-height:46vh}
+  #crystalLab .cl-results{flex:1 1 auto;max-height:34vh}
 }
 @media(max-width:560px){
   #crystalBtn{width:36px;height:36px;flex-basis:36px}
@@ -8548,16 +8578,19 @@ const CrystalLab = (() => {
 #crystalLab .cl-refrow .cl-mono{font-size:10px;white-space:normal;overflow-wrap:anywhere}
 #crystalLab .cl-sublabel{font-size:10px;font-weight:600;letter-spacing:.14em;color:#cfe0f5;margin:12px 0 8px}
 #crystalLab .cl-btn3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px}
-#crystalLab .cl-sweep{margin-top:10px;border:1px solid var(--stroke);border-radius:10px;padding:8px;background:rgba(255,255,255,.015);overflow-x:auto;max-width:100%;scrollbar-width:thin;scrollbar-color:#2c3d57 transparent}
-#crystalLab .cl-sweep .cl-cap{font-size:10px;color:#b8e6c4;letter-spacing:.3px;margin:0 0 4px;line-height:1.6}
-#crystalLab .cl-sweep .cl-cap.err{color:#ffb3a8}
-#crystalLab .cl-sweep-table{width:100%;min-width:520px;border-collapse:collapse;font-size:10px;margin:4px 0 8px}
-#crystalLab .cl-sweep-table th{color:var(--faint);font-weight:500;text-align:left;letter-spacing:.4px;padding:3px 6px;border-bottom:1px solid var(--stroke);white-space:nowrap}
-#crystalLab .cl-sweep-table td{padding:4px 6px;border-bottom:1px solid rgba(163,182,214,.08);color:#cfe0f5;font-variant-numeric:tabular-nums;white-space:nowrap}
-#crystalLab .cl-sweep-table tr.run td{color:#9fd8ff}
-#crystalLab .cl-sweep-table tr.ok td{color:#b8e6c4}
-#crystalLab .cl-sweep-table tr.err td{color:#ffb3a8}
-#crystalLab .cl-sweep-table td.el{font-weight:600;color:#eef6ff}
+#crystalLab .cl-list{margin-top:10px;border:1px solid var(--stroke);border-radius:10px;padding:8px;background:rgba(255,255,255,.015);overflow-x:auto;max-width:100%;scrollbar-width:thin;scrollbar-color:#2c3d57 transparent}
+#crystalLab .cl-list .cl-cap{font-size:10px;color:#b8e6c4;letter-spacing:.3px;margin:0 0 4px;line-height:1.6}
+#crystalLab .cl-list .cl-cap.err{color:#ffb3a8}
+#crystalLab .cl-list-table{width:100%;min-width:560px;border-collapse:collapse;font-size:10px;margin:4px 0 8px}
+#crystalLab .cl-list-table th{color:var(--faint);font-weight:500;text-align:left;letter-spacing:.4px;padding:3px 6px;border-bottom:1px solid var(--stroke);white-space:nowrap}
+#crystalLab .cl-list-table td{padding:4px 6px;border-bottom:1px solid rgba(163,182,214,.08);color:#cfe0f5;font-variant-numeric:tabular-nums;white-space:nowrap}
+#crystalLab .cl-list-table tr.run td{color:#9fd8ff}
+#crystalLab .cl-list-table tr.ok td{color:#b8e6c4}
+#crystalLab .cl-list-table tr.err td{color:#ffb3a8}
+#crystalLab .cl-list-table td.el{font-weight:600;color:#eef6ff}
+#crystalLab .cl-batch{margin-top:10px;padding:10px;border:1px dashed rgba(124,199,255,.38);border-radius:12px;background:rgba(124,199,255,.045)}
+#crystalLab select[multiple]{height:auto;min-height:132px;padding:6px}
+#crystalLab select[multiple] option{padding:2px 4px}
 
 `;
   document.head.appendChild(style);
@@ -8577,8 +8610,9 @@ const CrystalLab = (() => {
   <div class="cl-layout">
     <aside class="cl-side">
       <section class="cl-pane">
-        <h3><span class="cl-idx">01</span> 结构参数</h3>
-        <label class="cl-field">晶体模板<select id="cl-template"><option value="">选择常见化合物…</option></select></label>
+        <h3 data-step="1"><span class="cl-idx">1</span><span class="cl-t">结构参数</span><span class="cl-chip"></span></h3>
+                <div class="cl-sublabel" style="margin-top:2px">晶型与模板</div>
+          <label class="cl-field">晶体模板<select id="cl-template"><option value="">选择常见化合物…</option></select></label>
         <button id="cl-load-template" class="dshell-btnGhost cl-wide" disabled>载入模板 · 1 × 1 × 1</button>
         <p id="cl-template-note" class="cl-muted"></p>
         <label class="cl-field">晶体结构<select id="cl-kind"></select></label>
@@ -8588,11 +8622,11 @@ const CrystalLab = (() => {
           <label class="cl-field" id="cl-c-field" hidden>C 位元素<select id="cl-el-c"></select></label>
         </div>
         <div class="cl-row">
+                  <div class="cl-sublabel" style="margin-top:12px">晶格与超胞</div>
           <label class="cl-field">晶格常数 a · Å<input id="cl-a" type="number" min="1" max="20" step=".01" value="2.88"></label>
           <label class="cl-field" id="cl-ratio-field" hidden>c / a<input id="cl-ratio" type="number" step=".001" value="1.632993"></label>
           <button id="cl-regenerate" class="dshell-btnGhost cl-auto" title="按当前参数重新生成初始猜测结构，清除掺杂、空位和弛豫结果">生成</button>
         </div>
-        <label class="cl-field" id="cl-u-field" hidden><span id="cl-u-label">内部坐标 u</span><input id="cl-u" type="number" min=".001" max=".999" step=".001" value=".375"></label>
         <p id="cl-prototype-note" class="cl-muted"></p>
         <div class="cl-row">
           <label class="cl-field">超胞 x<input id="cl-nx" type="number" value="3" min="1" max="8"></label>
@@ -8609,8 +8643,9 @@ const CrystalLab = (() => {
         <p class="cl-muted">晶格常数为初始猜测，可调整 · 上限 512 原子</p>
       </section>
       <section class="cl-pane">
-        <h3><span class="cl-idx">02</span> 位点与掺杂</h3>
+        <h3 data-step="2"><span class="cl-idx">2</span><span class="cl-t">位点与掺杂</span><span class="cl-chip"></span></h3>
         <div class="cl-row">
+                  <div class="cl-sublabel" style="margin-top:2px">单原子编辑</div>
           <label class="cl-field">替换元素<select id="cl-dopant"></select></label>
           <label class="cl-field">子晶格<select id="cl-site"><option value="A">A 位</option><option value="B">B 位</option><option value="all">全部位点</option></select></label>
         </div>
@@ -8619,15 +8654,48 @@ const CrystalLab = (() => {
           <button id="cl-vacancy" class="dshell-btnGhost">移除选中原子</button>
         </div>
         <div class="cl-row" style="margin-top:4px">
+                  <div class="cl-sublabel" style="margin-top:12px">随机掺杂</div>
           <label class="cl-field">随机数量<input id="cl-count" type="number" min="1" max="512" value="1"></label>
           <label class="cl-field">随机种子<input id="cl-seed" type="number" step="1" value="42"></label>
         </div>
         <div class="cl-actions"><button id="cl-random" class="dshell-btnGhost cl-wide">按位点随机替换</button></div>
+        <div class="cl-sublabel" style="margin-top:12px">批量替换弛豫</div>
+        <div class="cl-actions" style="margin-top:4px"><button id="cl-batch-enter" class="dshell-btnGhost cl-wide" disabled>批量替换弛豫（多原子逐个弛豫）…</button></div>
+        <div id="cl-batch" class="cl-batch" hidden>
+<p class="cl-muted">两种批量弛豫：A) 多个原子 → 同一种替换元素；B) 一个原子 → 多种替换元素。每轮都从当前结构重建、独立弛豫，完成一个即按单个弛豫一样显示在右侧并累计到列表；可导出 CSV。ΔE 为 MACE 近似，非形成能。</p>
+          <label class="cl-field">批量模式<select id="cl-batch-mode"><option value="many">多个原子 → 一种替换元素</option><option value="one">一个原子 → 多种替换元素</option></select></label>
+          <div id="cl-batch-many">
+            <label class="cl-field">候选原子（多选，或按住 Cmd/Ctrl 点击模型原子）<select id="cl-batch-atoms" multiple size="7"></select></label>
+            <div class="cl-actions">
+              <button id="cl-batch-all" class="dshell-btnGhost">全选</button>
+              <button id="cl-batch-none" class="dshell-btnGhost">清空</button>
+            </div>
+            <p class="cl-muted">「替换元素」取 02 栏顶部的选择。</p>
+          </div>
+          <div id="cl-batch-one" hidden>
+            <label class="cl-field">目标原子<select id="cl-batch-target"></select></label>
+            <label class="cl-field">替换元素（逗号分隔）<input id="cl-batch-elements" value="Co,Fe,Mn,Cr" spellcheck="false"></label>
+            <p class="cl-muted">也可直接点击模型中的某个原子来指定目标。</p>
+          </div>
+          <div class="cl-actions">
+            <button id="cl-batch-run" class="dshell-btn cl-wide" disabled>开始批量弛豫</button>
+            <button id="cl-batch-cancel" class="dshell-btnGhost cl-wide" hidden disabled>停止（当前步后）</button>
+          </div>
+                    <div id="cl-batch-list" class="cl-list" hidden>
+            <p id="cl-batch-cap" class="cl-cap"></p>
+            <table class="cl-list-table">
+              <thead><tr><th>原子</th><th>替换</th><th>E 终 · eV</th><th>ΔE · eV/atom</th><th>体积 · Å³</th><th>步数</th><th>最大力 · eV/Å</th><th>状态</th></tr></thead>
+              <tbody id="cl-batch-body"></tbody>
+            </table>
+            <button id="cl-batch-csv" class="dshell-btnGhost cl-wide" hidden>导出 CSV</button>
+          </div>
+        </div>
         <p id="cl-composition" class="cl-muted"></p>
       </section>
       <section class="cl-pane">
-        <h3><span class="cl-idx">03</span> 结构弛豫</h3>
-        <label class="cl-field">优化范围<select id="cl-relax-cell"><option value="fixed">原子位置 · 固定晶胞</option><option value="cell">原子位置 + 晶胞 · 零外压</option></select></label>
+        <h3 data-step="3"><span class="cl-idx">3</span><span class="cl-t">结构弛豫</span><span class="cl-chip"></span></h3>
+                <div class="cl-sublabel" style="margin-top:2px">计算设置</div>
+          <label class="cl-field">优化范围<select id="cl-relax-cell"><option value="fixed">原子位置 · 固定晶胞</option><option value="cell">原子位置 + 晶胞 · 零外压</option></select></label>
         <div class="cl-row">
           <label class="cl-field">力阈值 · eV/Å<input id="cl-fmax" type="number" min=".001" max=".5" step=".01" value=".03"></label>
           <label class="cl-field">最多步数<input id="cl-steps" type="number" min="1" max="500" value="100"></label>
@@ -8640,6 +8708,20 @@ const CrystalLab = (() => {
         <progress id="cl-progress" max="100" value="0" hidden></progress>
         <p id="cl-engine-label" class="cl-muted">正在连接本地计算引擎…</p>
         <p id="cl-compatibility" class="cl-warn" hidden></p>
+        <button id="cl-deploy" class="dshell-btnGhost cl-wide" style="margin-top:8px" aria-expanded="false">一键部署引擎…</button>
+        <div id="cl-deploy-panel" class="cl-setup" hidden>
+          <ol>
+            <li>下载启动脚本（或在项目根目录的终端里运行下面的命令）。</li>
+            <li>运行它：自动准备 Python 环境、安装固定版本依赖、启动 8080 页面与 8765 引擎，并等待模型就绪。</li>
+            <li>脚本跑完回到本页，状态会自动刷新；「开始弛豫」可点击即代表引擎可用。</li>
+          </ol>
+          <div class="cl-setup-row">
+            <a id="cl-deploy-download" class="dshell-btnGhost" href="tools/启动晶体实验室.command" download="启动晶体实验室.command">下载启动脚本</a>
+            <button id="cl-deploy-copy" class="dshell-btnGhost">复制命令</button>
+          </div>
+          <code id="cl-deploy-cmd">bash "tools/启动晶体实验室.command"</code>
+          <p id="cl-deploy-note" class="cl-muted"></p>
+        </div>
         <details><summary>计算引擎与适用范围</summary>
           <p>MACE-MPA-0 通用机器学习原子势 · 0 K 局部能量最小化。模型覆盖元素 ≠ 已验证任意合金；科研结论需针对体系验证。</p>
           <label class="cl-field">本地引擎地址<input id="cl-endpoint" value="http://127.0.0.1:8765" spellcheck="false"></label>
@@ -8649,32 +8731,17 @@ const CrystalLab = (() => {
         </details>
       </section>
       <section class="cl-pane">
-        <h3><span class="cl-idx">04</span> 批量弛豫与 DFT 导出</h3>
-        <div class="cl-sublabel">组分扫描 · 整位替换</div>
-        <label class="cl-field">替换元素（逗号分隔，逐个弛豫）<input id="cl-sweep-elements" value="Co,Fe,Mn,Cr" spellcheck="false"></label>
-        <p class="cl-muted">把「02 位点与掺杂」当前选定的子晶格（A/B/C）整位替换为列表中的每种元素，并依次提交弛豫（引擎串行；可在任一步后停止）。ΔE 为同超胞 MACE 近似，非形成能。</p>
-        <div class="cl-actions">
-          <button id="cl-sweep-run" class="dshell-btn cl-wide" disabled>开始扫描</button>
-          <button id="cl-sweep-cancel" class="dshell-btnGhost cl-wide" hidden disabled>停止（当前步结束后）</button>
-        </div>
-        <div id="cl-sweep" class="cl-sweep" hidden>
-          <p id="cl-sweep-cap" class="cl-cap"></p>
-          <table class="cl-sweep-table">
-            <thead><tr><th>元素</th><th>化学式</th><th>E 终 · eV</th><th>ΔE · eV/atom</th><th>体积 · Å³</th><th>步数</th><th>最大力 · eV/Å</th><th>状态</th></tr></thead>
-            <tbody id="cl-sweep-body"></tbody>
-          </table>
-          <button id="cl-sweep-csv" class="dshell-btnGhost cl-wide" hidden>导出 CSV</button>
-        </div>
-        <div class="cl-sublabel">VASP 输入 · 外部 DFT 验证</div>
+        <h3 data-step="4"><span class="cl-idx">4</span><span class="cl-t">DFT 导出与验证</span><span class="cl-chip"></span></h3>
         <div class="cl-btn3">
           <button id="cl-export-poscar" class="dshell-btnGhost" disabled>POSCAR</button>
           <button id="cl-export-incar" class="dshell-btnGhost" disabled>INCAR</button>
           <button id="cl-export-kpoints" class="dshell-btnGhost" disabled>KPOINTS</button>
         </div>
-        <p class="cl-muted">导出当前结构为 VASP 输入起点（POTCAR 按 POSCAR 物种顺序自行拼接；K 点与 ISMEAR 需按体系核对）。外部跑完后，把 CHGCAR / CHG 经底部 Quantum Data 入口导入，查看 DFT 计算的真实电子密度——本工具不计算电子密度。</p>
+        <p class="cl-muted">导出当前结构为 VASP 输入起点（POTCAR 按 POSCAR 物种顺序自行拼接；K 点与 ISMEAR 需按体系核对）。批量替换弛豫在「02 位点与掺杂」。外部跑完后，把 CHGCAR / CHG 经底部 Quantum Data 入口导入，查看 DFT 计算的真实电子密度——本工具不计算电子密度。</p>
       </section>
     </aside>
     <main class="cl-stagewrap">
+      <div class="cl-canvasbox">
       <div class="cl-viewportwrap">
         <div id="cl-viewport" class="cl-viewport"></div>
         <div class="cl-headline">
@@ -8686,6 +8753,7 @@ const CrystalLab = (() => {
           <button id="cl-fit" class="dshell-btnGhost cl-fit">居中</button>
         </div>
       </div>
+      </div>
       <div class="cl-bench">
         <div class="cl-inspect">
           <label for="cl-atom">选中原子</label>
@@ -8695,8 +8763,11 @@ const CrystalLab = (() => {
         </div>
         <div class="cl-results">
           <h4>结构比较<span id="cl-result-label">等待计算</span></h4>
-          <div id="cl-empty" class="cl-empty">运行弛豫后比较位移与近邻间距；参照为同成分未弛豫结构。
+          <div id="cl-empty" class="cl-empty">
+            <h5 id="cl-guide-title" class="cl-guide-title"></h5>
+            <ol id="cl-guide-list" class="cl-guide"></ol>
             <div class="cl-actions cl-quick"><button id="cl-quick-run" class="dshell-btn" disabled>计算当前结构</button></div>
+            <p class="cl-note" style="margin:10px 0 0">右侧结果面板：能量差为同超胞弛豫能（MACE 近似，非形成能）；插值仅供结构比较，不代表动力学。</p>
           </div>
           <div id="cl-result" hidden>
             <p id="cl-saddle" class="cl-saddle" hidden></p>
@@ -8733,7 +8804,7 @@ const CrystalLab = (() => {
   document.body.appendChild(lab);
   const $=id=>lab.querySelector(`#cl-${id}`), val=id=>$(id).value, num=id=>Number(val(id));
   const counting=document.createElement('div');counting.id='cl-counting';counting.className='cl-caption';$('legend').after(counting);
-  const state={structure:null,source:'B2 · 3 × 3 × 3',selected:null,result:null,job:null,health:null,endpoint:'http://127.0.0.1:8765',history:[],engineBusy:false,reference:null,sweepActive:false,sweepCancel:false,sweepRows:[]};
+  const state={structure:null,source:'B2 · 3 × 3 × 3',selected:null,result:null,job:null,health:null,engineReach:null,endpoint:'http://127.0.0.1:8765',history:[],engineBusy:false,reference:null,batchActive:false,batchCancel:false};
   let visual=null, healthTimer=null, pollTimer=null, importBusy=false, closeTimer=null;
   const status=(message,tone='')=>{$('status').textContent=message;$('status').dataset.tone=tone;};
   const safely=fn=>async()=>{try{await fn();}catch(e){status(e.message||'操作失败','error');}};
@@ -8745,7 +8816,7 @@ const CrystalLab = (() => {
     const group=document.createElement('optgroup');group.label=p.label;
     for(const t of presets){const o=document.createElement('option');o.value=t.id;o.textContent=t.name;group.append(o);}$('template').append(group);
   }
-  let loadedTemplate=null;
+  let loadedTemplate=null,currentU=.375;
   function templateNote(){
     const t=CrystalTemplates.find(t=>t.id===val('template'));
     $('template-note').textContent=t?`${t.name} · ${CrystalCore.prototypes[t.kind].label}：载入重建 1×1×1 单晶胞，清除当前编辑；参数为近似起始值。`:`${CrystalTemplates.length} 个模板 · ${new Set(CrystalTemplates.map(x=>x.kind)).size} 类晶型`;
@@ -8755,15 +8826,14 @@ const CrystalLab = (() => {
     const p=CrystalCore.prototypes[val('kind')];
     const roles=p.ratio?p.ratio.length:1;
     $('b-field').hidden=roles<2;$('c-field').hidden=roles<3;
-    $('ratio-field').hidden=p.system==='cubic';$('u-field').hidden=p.u===undefined;
-    $('u-label').textContent=val('kind')==='MoS2'?'B 位分数坐标 z（4f）':val('kind')==='rutile'?'B 位内部坐标 u（4f）':'B 位相对高度 u';
+    $('ratio-field').hidden=p.system==='cubic';
     const note=$('prototype-note');note.replaceChildren();
     if(p.reference){if(p.ratio)note.append(`${p.ratio.join(' : ')} 位点配比 · `);const a=document.createElement('a');a.href=`https://aflow.org/p/${p.reference}/`;a.target='_blank';a.rel='noopener';a.textContent='晶型来源';note.append(a);}
   }
   templateNote();kindFields();
   const fmt=(x,n=4)=>Number.isFinite(x)?x.toFixed(n):'—';
   function busyControls(){
-    const locked=!!state.job||importBusy||state.sweepActive;
+    const locked=!!state.job||importBusy||state.batchActive;
     for(const id of ['build','regenerate','substitute','vacancy','random','import','adopt','endpoint','file'])$(id).disabled=locked;
     $('load-template').disabled=locked||!val('template');
     const unsupportedElements=state.health?.status==='ready'?[...new Set(state.structure?.atoms.filter(a=>!state.health.supportedElements.includes(a.element)).map(a=>a.element)||[])]:[];
@@ -8774,13 +8844,10 @@ const CrystalLab = (() => {
     $('compatibility').hidden=!unsupported;$('compatibility').textContent=unsupported?`当前模型不支持 ${unsupportedElements.join('、')}。结构仍可编辑和导出。`:'';
     $('cancel').hidden=!state.job;$('progress').hidden=!state.job;
     if(!state.job)$('detach').hidden=true;
-    $('sweep-run').textContent=state.sweepActive?'扫描中…':'开始扫描';
-    $('sweep-run').disabled=locked||!state.structure||state.health?.status!=='ready';
-    $('sweep-cancel').hidden=!state.sweepActive;
-    $('sweep-cancel').disabled=!state.sweepActive;
-    for(const id of ['export-poscar','export-incar','export-kpoints'])$(id).disabled=locked||!state.structure;
-    $('engine-dot').textContent=state.health?.status==='ready'?'已连接':state.health?.status==='loading'?'加载中':'离线';
+    batchUi();
+    $('engine-dot').textContent=state.health?.status==='ready'?'已连接':state.health?.status==='loading'?'加载中':state.engineReach?'来源被拒':'离线';
     const chip=lab.querySelector('.cl-engine');if(chip)chip.setAttribute('data-ready',state.health?.status==='ready'?'yes':state.health?.status==='loading'?'load':'no');
+    stepSync();
   }
   function legend(){
     const box=$('legend');box.replaceChildren();
@@ -8840,7 +8907,7 @@ const CrystalLab = (() => {
     $('empty').hidden=!!state.result;$('result').hidden=!state.result;
     $('result-label').textContent=state.result?(state.result.converged?'已收敛 · 0 K':'未收敛 · 可继续优化'):'等待计算';
     if(state.result)visual?.showComparison(state.result.initial,state.result.final);else visual?.setStructure(s);
-    legend();inspect();busyControls();
+    fillBatch();legend();inspect();guideSync();busyControls();
   }
   function edited(s,action){
     CrystalCore.validate(s);state.structure=s;state.result=null;state.history.push({action,at:new Date().toISOString()});
@@ -8850,7 +8917,7 @@ const CrystalLab = (() => {
     if(state.job||importBusy)throw Error('请等待当前任务结束后再生成结构');
     const repeats=['nx','ny','nz'].map(num);
     const roles=CrystalCore.prototypes[val('kind')].ratio?CrystalCore.prototypes[val('kind')].ratio.length:1;
-    const settings={kind:val('kind'),a:num('a'),cOverA:num('ratio'),u:num('u'),repeats,elementA:val('el-a'),elementB:val('el-b'),elementC:roles>=3?val('el-c'):undefined};
+    const settings={kind:val('kind'),a:num('a'),cOverA:num('ratio'),u:currentU,repeats,elementA:val('el-a'),elementB:val('el-b'),elementC:roles>=3?val('el-c'):undefined};
     const s=CrystalCore.build(settings);
     state.source=`${loadedTemplate?loadedTemplate.name+' · ':''}${val('kind')} · ${repeats.join(' × ')}`;state.history=[];
     state.selected=s.atoms[0].id;edited(s,`build ${JSON.stringify(settings)}; template=${loadedTemplate?.id||'custom'}; parameters=starting guess`);
@@ -8862,13 +8929,50 @@ const CrystalLab = (() => {
     let data;try{data=await response.json();}catch{throw Error('引擎返回了无法识别的数据');}
     if(!response.ok){const error=Error(data.error||`计算引擎错误 (${response.status})`);error.httpStatus=response.status;throw error;}return data;
   }
+  async function probeEngine(base){
+    try{await fetch(base+'/v1/health',{mode:'no-cors',cache:'no-store',signal:AbortSignal.timeout(4000)});return true;}
+    catch{return false;}
+  }
+  function engineDiagnosis(){
+    const origin=location.origin;
+    if(state.engineReach){
+      const portNote=['127.0.0.1','localhost','[::1]'].includes(location.hostname)&&location.port!=='8080'?'（端口不是 8080）':'';
+      return `本地引擎在运行，但拒绝了本页地址：引擎只接受 http://127.0.0.1:8080 或 http://localhost:8080 发来的请求。当前页面 ${origin}${portNote}。请改用 python3 -m http.server 8080 --bind 127.0.0.1 打开本页；确需其他来源时给引擎加 --allow-origin ${origin}。`;
+    }
+    if(location.protocol==='file:')return '本地计算引擎未运行；当前页面还是用 file:// 打开的，即使引擎在跑也会被来源白名单拒绝。请先运行启动脚本，再从 http://127.0.0.1:8080 打开本页。';
+    return '本地计算引擎未运行：浏览器不能自行启动本机进程。点上方「一键部署引擎…」下载并运行启动脚本，或在项目根目录执行 bash "tools/启动晶体实验室.command"。';
+  }
+  function scheduleHealth(){
+    clearInterval(healthTimer);
+    healthTimer=setInterval(()=>{if(lab.classList.contains('open'))connect();},state.health?.status==='ready'?12000:6000);
+  }
+  function syncDeploy(){
+    const filePage=location.protocol==='file:';
+    $('deploy-download').hidden=filePage;
+    const stateText=state.health?.status==='ready'?'当前状态：引擎已连接。':state.engineReach?'当前状态：引擎在运行但拒绝本页来源（见上方提示）。':'当前状态：引擎未运行。';
+    $('deploy-note').textContent=filePage
+      ?`${stateText} 本页是 file:// 打开的，脚本无法下载：请在项目根目录的终端里执行上面的命令，或直接双击仓库里的 tools/启动晶体实验室.command（macOS）。`
+      :`${stateText} 脚本位于 tools/启动晶体实验室.command：在项目里双击，或在项目根目录执行上面的命令（从浏览器下载的副本可能被 macOS 安全策略拦截，命令行更稳）；加 stop 可停止服务。仅 macOS / Linux，Windows 请按 crystal-engine/README.md 手动安装。`;
+  }
   async function connect(){
     if(state.engineBusy)return;state.engineBusy=true;
+    let base=state.endpoint;
     try{
-      if(!state.job)state.endpoint=endpoint();
-      const health=await api('/v1/health');state.health=health;
+      if(!state.job){base=endpoint();state.endpoint=base;}
+    }catch(e){state.health=null;state.engineReach=null;$('engine-label').textContent=e.message;state.engineBusy=false;busyControls();scheduleHealth();return;}
+    try{
+      const health=await api('/v1/health',{},base);
+      state.health=health;state.engineReach=true;
       $('engine-label').textContent=health.status==='ready'?`${health.model.name} · ${health.model.device} · ${health.supportedElements.length} 种元素`:health.message||'正在加载模型…';
-    }catch(e){state.health=null;$('engine-label').textContent=e.message;}finally{state.engineBusy=false;busyControls();}
+      $('deploy').textContent='引擎已连接 · 部署与排查';
+    }catch(e){
+      state.health=null;
+      state.engineReach=await probeEngine(base);
+      const failure=e.message||'连接失败';
+      $('engine-label').textContent=/无法连接/.test(failure)?engineDiagnosis():`${failure}（${engineDiagnosis()}）`;
+      $('deploy').textContent='一键部署引擎…';
+      if(state.engineReach)$('deploy-panel').hidden=false;
+    }finally{state.engineBusy=false;busyControls();scheduleHealth();}
   }
   function showResult(r){
     CrystalCore.validateResult(r);
@@ -8961,131 +9065,207 @@ const CrystalLab = (() => {
     state.reference={label:CrystalCore.formulaSub(r.final)+' · '+fmt(r.energyFinal,5)+' eV · '+r.steps+' 步',
       energyFinal:r.energyFinal,atoms:r.final.atoms.length,volumeFinal:CrystalCore.volume(r.final.cell),
       cellRelax:!!(r.settings&&r.settings.relaxCell),at:new Date().toISOString()};
-    syncRef();status('已把本次结果存为参考：同超胞/同设置下后续弛豫可与它比较（非形成能）。','success');
+    syncRef();stepSync();status('已把本次结果存为参考：同超胞/同设置下后续弛豫可与它比较（非形成能）。','success');
   }
-  function sweepSites(){
-    const site=val('site'),s=state.structure;
-    if(!site||site==='all')throw Error('请在“02 位点与掺杂”把子晶格选为 A/B/C 后开始扫描（整位替换不适用于“全部位点”）');
-    const ids=s.atoms.filter(a=>a.site===site).map(a=>a.id);
-    if(!ids.length)throw Error('当前结构没有 '+site+' 位原子');
-    return {site,ids};
+  function atomOptionText(a,i){return (i+1)+' · '+a.element+' · '+(a.site==='all'?'位点':a.site+' 位');}
+  function stepSync(){
+    const has=!!state.structure,res=!!state.result,busy=!!state.job||state.batchActive||importBusy;
+    const table={
+      1:{c:has?'done':'now',t:has?'✓ 完成':'待生成'},
+      2:{c:!has?'off':busy?'run':'done',t:!has?'—':busy?'进行中':'可编辑'},
+      3:{c:busy?'run':res?'done':'off',t:busy?'运行中…':res?'✓ 完成':'就绪'},
+      4:{c:state.reference?'done':'off',t:state.reference?'已存参考':'导出'},
+    };
+    lab.querySelectorAll('.cl-pane h3').forEach(function(h3){
+      const chip=h3.querySelector('.cl-chip');if(!chip)return;
+      const st=table[Number(h3.dataset.step)]||{c:'off',t:''};
+      chip.className='cl-chip '+(st.c||'');chip.textContent=st.t;
+    });
   }
-  async function sweepRun(){
-    if(state.job||state.sweepActive||importBusy)return;
-    CrystalCore.validate(state.structure);
-    if(state.health?.status!=='ready')throw Error('引擎未就绪，无法开始扫描');
-    const {site,ids}=sweepSites();
-    const list=[...new Set(val('sweep-elements').split(/[,，\s]+/).map(x=>x.trim()).filter(Boolean))];
-    if(!list.length)throw Error('请输入至少一个替换元素（逗号分隔）');
+  function guideSync(){
+    const list=$('guide-list'),title=$('guide-title');if(!list||!title)return;
+    const s=state.structure,r=state.result,busy=!!state.job||state.batchActive;
+    title.textContent=s?('弛豫工作流 · '+CrystalCore.formulaSub(s)):'弛豫工作流';
+    const items=[
+      {n:'1',t:'建立结构',d:s?(s.atoms.length+' 原子 · 胞体积 '+fmt(CrystalCore.volume(s.cell),1)+' Å³'):'先在左侧 01 生成或载入晶体',st:s?'done':'on'},
+      {n:'2',t:'位点编辑 / 掺杂',d:'点击原子替换 / 移除，或进入批量模式多原子逐个弛豫',st:!s?'off':busy?'run':''},
+      {n:'3',t:'弛豫',d:r?('上次 '+r.steps+' 步 · E 终 '+fmt(r.energyFinal,3)+' eV'):'点击下方按钮计算当前结构',st:busy?'run':r?'done':s?'on':''},
+      {n:'4',t:'参考与 DFT 导出',d:state.reference?'已存参考：后续同超胞结果给出 ΔE':'存为参考后比较 ΔE；04 栏导出 VASP 输入',st:state.reference?'done':s?'':''},
+    ];
+    list.replaceChildren(...items.map(it=>{
+      const li=document.createElement('li');li.className=it.st||'';
+      li.innerHTML='<span class="n">'+it.n+'</span><div><h5>'+it.t+'</h5><p>'+it.d+'</p></div>';
+      return li;
+    }));
+  }
+    function fillBatch(){
+    const s=state.structure;
+    const multi=$('batch-atoms');
+    if(multi){const keep=new Set();for(const o of multi.selectedOptions)keep.add(o.value);
+      const frag=document.createDocumentFragment();
+      if(s)s.atoms.forEach((a,i)=>{const o=document.createElement('option');o.value=a.id;o.textContent=atomOptionText(a,i);frag.append(o);});
+      multi.replaceChildren(frag);for(const o of multi.options)o.selected=keep.has(o.value);}
+    const single=$('batch-target');
+    if(single){const prev=single.value;
+      const frag2=document.createDocumentFragment();
+      if(s)s.atoms.forEach((a,i)=>{const o=document.createElement('option');o.value=a.id;o.textContent=atomOptionText(a,i);frag2.append(o);});
+      single.replaceChildren(frag2);
+      if(![...single.options].some(o=>o.value===prev))single.value=(s&&s.atoms.length)?s.atoms[0].id:'';}
+  }
+  function toggleBatchAtom(id){
+    const sel=$('batch-atoms');const o=sel&&[...sel.options].find(o=>o.value===id);
+    if(!o)return;o.selected=!o.selected;batchUi();
+  }
+  function batchCount(){
+    if(val('batch-mode')==='one')return val('batch-elements').split(/[,，\s]+/).filter(Boolean).length;
+    return $('batch-atoms').selectedOptions.length;
+  }
+  function batchUi(){
+    const mode=val('batch-mode');const many=mode!=='one';
+    $('batch-many').hidden=!many;$('batch-one').hidden=many;
+    const n=batchCount();
+    const active=state.batchActive,locked=!!state.job||importBusy;
+    $('batch-enter').textContent=$('batch').hidden?'批量替换弛豫（多原子逐个弛豫）…':'收起批量替换';
+    $('batch-enter').disabled=locked||active||!state.structure;
+    $('batch-cancel').hidden=!active;$('batch-cancel').disabled=!active;
+    const modeOk=many?(n>0&&!!val('dopant')):(n>0&&!!val('batch-target'));
+    $('batch-run').textContent=active?'批量弛豫中…':'开始批量弛豫（'+n+' 轮）';
+    $('batch-run').disabled=locked||active||!state.structure||state.health?.status!=='ready'||!modeOk;
+    for(const id of ['batch-all','batch-none'])$(id).disabled=locked||active||!many;
+    for(const id of ['export-poscar','export-incar','export-kpoints'])$(id).disabled=locked||active||!state.structure;
+  }
+  async function batchRun(){
+    if(state.job||state.batchActive||importBusy)return;
+    const s=state.structure;if(!s)throw Error('请先生成或导入结构');
+    if(state.health?.status!=='ready')throw Error('引擎未就绪，无法开始批量弛豫');
+    const base=CrystalCore.clone(s);
+    const mode=val('batch-mode');
+    const experiments=[];
+    if(mode==='one'){
+      const id=val('batch-target');
+      if(!id||!base.atoms.some(a=>a.id===id))throw Error('请选择目标原子（下拉或点击模型原子）');
+      const els=[...new Set(val('batch-elements').split(/[,，\s]+/).map(x=>x.trim()).filter(Boolean))];
+      if(!els.length)throw Error('请输入替换元素列表（逗号分隔）');
+      for(const el of els)experiments.push({id:id,el:el});
+    }else{
+      const dopant=val('dopant');
+      if(!CrystalCore.symbols.includes(dopant))throw Error('请选择有效的替换元素');
+      for(const o of $('batch-atoms').selectedOptions)experiments.push({id:o.value,el:dopant});
+      if(!experiments.length)throw Error('请先勾选原子，或在画布上按住 Cmd/Ctrl 点击模型原子');
+    }
     const fmax=num('fmax'),maxSteps=num('steps');
     if(!Number.isFinite(fmax)||fmax<.001||fmax>.5||!Number.isInteger(maxSteps)||maxSteps<1||maxSteps>500)throw Error('力阈值范围为 0.001–0.5 eV/Å，最多步数为 1–500');
-    const settings={fmax,maxSteps,relaxCell:val('relax-cell')==='cell',pressureGPa:0};
+    const settings={fmax:fmax,maxSteps:maxSteps,relaxCell:val('relax-cell')==='cell',pressureGPa:0};
     const supported=state.health.supportedElements||[];
-    const base=state.structure;
-    state.sweepActive=true;state.sweepCancel=false;state.sweepRows=[];
-    const box=$('sweep'),body=$('sweep-body'),cap=$('sweep-cap');
-    box.hidden=false;body.replaceChildren();$('sweep-csv').hidden=true;
-    busyControls();status('组分扫描开始：'+site+' 位整位替换 '+(list.join(' / ')));
+    const bad=[...new Set(experiments.map(x=>x.el))].filter(el=>!supported.includes(el));
+    if(bad.length)throw Error('当前模型不支持替换元素：'+bad.join('、'));
+    state.batchActive=true;state.batchCancel=false;
+    const box=$('batch-list'),body=$('batch-body'),cap=$('batch-cap');
+    box.hidden=false;body.replaceChildren();$('batch-csv').hidden=true;
     const rows=[];
-    for(let k=0;k<list.length;k++){
-      const el=list[k];
+    for(let k=0;k<experiments.length;k++){
+      const item=experiments[k],id=item.id,el=item.el;
+      const atom=base.atoms.find(a=>a.id===id);
+      const label=atom?((k+1)+' · '+atom.element+' · '+(atom.site==='all'?'位点':atom.site+' 位')):id;
       const tr=document.createElement('tr');
-      tr.innerHTML='<td class="el">'+el+'</td><td>…</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td class="st">排队</td>';
+      tr.innerHTML='<td class=el>'+label+'</td><td>→ '+el+'</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td class=st>排队</td>';
       body.append(tr);
-      const row={el,tr,data:null};
-      rows.push(row);
-      const mark=(cls,st,formula)=>{tr.className=cls;tr.querySelector('.st').textContent=st;if(formula)tr.cells[1].textContent=formula;};
-      if(state.sweepCancel)break;
-      if(!supported.includes(el)){
-        mark('err','引擎不支持该元素');cap.textContent='跳过 '+el+'：引擎不支持';continue;
-      }
+      const row={id:id,el:el,label:label,tr:tr,data:null};rows.push(row);
+      const mark=(cls,st)=>{tr.className=cls;tr.querySelector('.st').textContent=st;};
+      if(state.batchCancel)break;
+      if(!atom||atom.element===el){mark('err',!atom?'原子不存在':'已是 '+el);continue;}
       try{
         mark('run','提交…');
-        const s2=CrystalCore.substitute(CrystalCore.clone(base),ids,el);
-        mark('run','弛豫中…',CrystalCore.formulaSub(s2));
-        cap.textContent='第 '+(k+1)+'/'+list.length+' · '+el+' 替换 '+site+' 位（'+ids.length+' 原子）…';
-        const j=await api('/v1/relax',{method:'POST',body:JSON.stringify({structure:s2,settings})});
-        if(typeof j.id!=='string')throw Error('任务编号无效');
-        let finished=false;
-        while(!finished){
-          await sleep(1200);
-          if(state.sweepCancel){
-            try{await api('/v1/jobs/'+encodeURIComponent(j.id),{method:'DELETE',body:'{}'});}catch(e){}
-            mark('err','已停止');finished=true;break;
+        cap.textContent='第 '+(k+1)+'/'+experiments.length+' · '+label+' → '+el+' …';
+        const s2=CrystalCore.substitute(CrystalCore.clone(base),[id],el);
+        let j=null;
+        for(let attempt=0;attempt<30;attempt++){
+          try{
+            const resp=await api('/v1/relax',{method:'POST',body:JSON.stringify({structure:s2,settings:settings})});
+            if(typeof resp.id!=='string')throw Error('任务编号无效');
+            j=resp;break;
+          }catch(err){
+            if(!/already running|busy|忙/i.test(err.message||''))throw err;
+            mark('run','引擎忙，等待空闲重试…');
+            await sleep(2000);
           }
-          const jr=await api('/v1/jobs/'+encodeURIComponent(j.id));
-          if(jr.status==='completed'){CrystalCore.validateResult(jr.result);row.data={res:jr.result,s2};mark('ok','已收敛',CrystalCore.formulaSub(jr.result.final));finished=true;break;}
-          if(jr.status==='cancelled'||jr.status==='error'){mark('err',jr.message||jr.status);finished=true;break;}
-          mark('run','弛豫中 · 第 '+(jr.step||0)+' 步');status('扫描 '+el+'：第 '+(jr.step||0)+' 步 · 力 '+fmt(jr.maxForce)+' eV/Å');
         }
-      }catch(e){
-        mark('err',e.message||'失败');
-      }
-      if(state.sweepCancel)break;
+        if(!j)throw Error('引擎持续忙碌：有其他任务在跑，请稍后再试');
+        let done=false;
+        while(!done){
+          await sleep(1200);
+          if(state.batchCancel){try{await api('/v1/jobs/'+encodeURIComponent(j.id),{method:'DELETE',body:'{}'});}catch(e){}mark('err','已停止');done=true;break;}
+          const jr=await api('/v1/jobs/'+encodeURIComponent(j.id));
+          if(jr.status==='completed'){CrystalCore.validateResult(jr.result);row.data={res:jr.result,s2:s2};mark('ok','已收敛');showResult(jr.result);done=true;break;}
+          if(jr.status==='cancelled'||jr.status==='error'){mark('err',jr.message||jr.status);done=true;break;}
+          mark('run','弛豫中 · 第 '+(jr.step||0)+' 步');status('批量 '+label+' → '+el+'：第 '+(jr.step||0)+' 步 · 力 '+fmt(jr.maxForce)+' eV/Å');
+        }
+      }catch(e){mark('err',e.message||'失败');}
+      if(state.batchCancel)break;
     }
-    state.sweepCancel=false;
-    const okCount=rows.filter(r=>r.data).length;
-    renderSweep(rows);
+    state.batchCancel=false;
+    renderBatch(rows);
+    state.batchActive=false;
+    const okN=rows.filter(r=>r.data).length;
     busyControls();
-    state.sweepActive=false;
-    status(okCount?'扫描完成：'+okCount+'/'+rows.length+' 成功，可导出 CSV。':(rows.length?'扫描未产生成功结果：检查引擎是否支持替换元素。':'扫描已取消。'),okCount===rows.length&&rows.length?'success':'error');
+    status(okN?('批量完成：'+okN+'/'+rows.length+' 成功；主视图已切到最后一个结果，可导出 CSV。'):(rows.length?'批量未产生成功结果（检查引擎与元素支持）。':'批量已取消。'),okN===rows.length&&rows.length?'success':'error');
   }
-  function renderSweep(rows){
+  function renderBatch(rows){
     const done=rows.filter(r=>r.data);
-    const cap=$('sweep-cap');
+    const cap=$('batch-cap');
     let baseE=null,baseNote='';
     if(done.length){
       const n0=done[0].data.s2.atoms.length;
       if(state.reference&&state.reference.atoms===n0){baseE=state.reference.energyFinal;baseNote='ΔE 相对已存参考（'+state.reference.label+'）';}
-      else{if(state.reference)baseNote='参考原子数与扫描不一致，ΔE 相对首行。';else baseNote='ΔE 相对首行。';}
+      else{if(state.reference)baseNote='参考原子数与当前结构不一致，ΔE 相对首行。';else baseNote='ΔE 相对首行。';}
       if(baseE===null)baseE=done[0].data.res.energyFinal;
       cap.textContent=baseNote+'  ·  MACE 近似，非形成能 ·  成功 '+done.length+'/'+rows.length;
       cap.className='cl-cap';
     }else{
-      cap.textContent=rows.length?'扫描未产生成功结果（检查引擎元素支持）。':'扫描已取消，无数据。';
+      cap.textContent=rows.length?'批量未产生成功结果（检查引擎元素支持）。':'批量已取消，无数据。';
       cap.className='cl-cap err';
     }
     for(const r of rows){
       const tr=r.tr;
-      if(!r.data){
-        tr.cells[1].textContent='—';
-        for(let k=2;k<=6;k++)tr.cells[k].textContent='—';
-        tr.className='err';
-      }else{
-        const res=r.data.res,n=res.final.atoms.length;
-        tr.cells[1].textContent=CrystalCore.formulaSub(res.final);
-        tr.cells[2].textContent=fmt(res.energyFinal,5);
-        tr.cells[3].textContent=(baseE!==null&&Number.isFinite(baseE))?fmt((res.energyFinal-baseE)/n,5):'—';
-        tr.cells[4].textContent=fmt(CrystalCore.volume(res.final.cell),2);
-        tr.cells[5].textContent=String(res.steps);
-        tr.cells[6].textContent=fmt(res.maxForce,3);
-        tr.className='ok';
-      }
+      if(!r.data){for(let k=2;k<=6;k++)tr.cells[k].textContent='—';tr.className='err';continue;}
+      const res=r.data.res,n=res.final.atoms.length;
+      tr.cells[2].textContent=fmt(res.energyFinal,5);
+      tr.cells[3].textContent=(baseE!==null&&Number.isFinite(baseE))?fmt((res.energyFinal-baseE)/n,5):'—';
+      tr.cells[4].textContent=fmt(CrystalCore.volume(res.final.cell),2);
+      tr.cells[5].textContent=String(res.steps);
+      tr.cells[6].textContent=fmt(res.maxForce,3);
+      tr.className='ok';
     }
-    $('sweep-csv').hidden=false;
+    $('batch-csv').hidden=false;
   }
-    function sweepExportCsv(){
-    const rows=[...document.querySelectorAll('#cl-sweep-body tr')].map(tr=>({
-      el:tr.cells[0]?tr.cells[0].textContent.trim():'',
-      formula:tr.cells[1]?tr.cells[1].textContent.trim():'',
+  function batchExportCsv(){
+    const rows=[...document.querySelectorAll('#cl-batch-body tr')].map(tr=>({
+      atom:tr.cells[0]?tr.cells[0].textContent.trim():'',
+      to:tr.cells[1]?tr.cells[1].textContent.trim():'',
       e:tr.cells[2]?tr.cells[2].textContent.trim():'',
       de:tr.cells[3]?tr.cells[3].textContent.trim():'',
       vol:tr.cells[4]?tr.cells[4].textContent.trim():'',
       steps:tr.cells[5]?tr.cells[5].textContent.trim():'',
       f:tr.cells[6]?tr.cells[6].textContent.trim():'',
-      st:tr.cells[7]?tr.cells[7].textContent.trim():'',
-    }));
-    const head='element,formula,E_final_eV,deltaE_per_atom_eV,volume_A3,steps,maxForce_eV_per_A,status';
-    const body=rows.map(r=>[r.el,r.formula,r.e,r.de,r.vol,r.steps,r.f,r.st].join(',')).join('\n');
-    if(!rows.length)throw Error('没有可导出的扫描结果');
-    download('crystal-sweep.csv',head+'\n'+body,'text/csv');
+      st:tr.cells[7]?tr.cells[7].textContent.trim():''}));
+    if(!rows.length)throw Error('没有可导出的批量结果');
+    const head='atom,replaced_with,E_final_eV,deltaE_per_atom_eV,volume_A3,steps,maxForce_eV_per_A,status';
+    const body=rows.map(r=>[r.atom,r.to,r.e,r.de,r.vol,r.steps,r.f,r.st].join(',')).join('\n');
+    download('crystal-batch.csv',head+'\n'+body,'text/csv');
   }
     $('refset').addEventListener('click',safely(setReference));
-  $('refclear').addEventListener('click',()=>{state.reference=null;syncRef();status('已清除参考。');});
-  $('sweep-run').addEventListener('click',safely(sweepRun));
-  $('sweep-cancel').addEventListener('click',()=>{state.sweepCancel=true;$('sweep-cancel').disabled=true;status('正在停止：当前计算步结束后停止。','error');});
-  $('sweep-csv').addEventListener('click',safely(sweepExportCsv));
-  $('export-poscar').addEventListener('click',safely(()=>{
+  $('refclear').addEventListener('click',()=>{state.reference=null;syncRef();stepSync();status('已清除参考。');});
+  $('batch-enter').addEventListener('click',()=>{const box=$('batch');const opening=box.hidden;box.hidden=!opening;batchUi();status(opening?'批量模式已开启：A) 多原子 → 一种替换元素（勾选或按住 Cmd/Ctrl 点模型原子）；B) 一个原子 → 多种替换元素。':'已退出批量模式。',opening?'success':'');});
+  $('batch-mode').addEventListener('change',batchUi);
+  $('batch-atoms').addEventListener('change',batchUi);
+  $('batch-target').addEventListener('change',batchUi);
+  $('batch-elements').addEventListener('input',batchUi);
+  $('batch-all').addEventListener('click',()=>{for(const o of $('batch-atoms').options)o.selected=true;batchUi();});
+  $('batch-none').addEventListener('click',()=>{for(const o of $('batch-atoms').options)o.selected=false;batchUi();});
+  $('batch-run').addEventListener('click',safely(batchRun));
+  $('batch-cancel').addEventListener('click',()=>{state.batchCancel=true;$('batch-cancel').disabled=true;status('正在停止：当前计算步结束后停止。','error');});
+  $('batch-csv').addEventListener('click',safely(batchExportCsv));
+    $('export-poscar').addEventListener('click',safely(()=>{
     const s=state.structure;if(!s)throw Error('请先生成或导入结构');
     download('POSCAR',CrystalCore.toPOSCAR(s),'chemical/x-vasp-poscar');
     status('已请求保存 POSCAR（'+CrystalCore.formulaPlain(s)+' · '+s.atoms.length+' 原子）；POTCAR 需按物种顺序自行拼接。','success');
@@ -9113,12 +9293,12 @@ const CrystalLab = (() => {
   $('load-template').addEventListener('click',safely(()=>{
     if(state.job||importBusy)throw Error('请等待当前任务结束后再载入模板');
     const t=CrystalTemplates.find(t=>t.id===val('template'));if(!t)return;
-    $('kind').value=t.kind;kindFields();$('el-a').value=t.elementA;if(t.elementB)$('el-b').value=t.elementB;if(t.elementC)$('el-c').value=t.elementC;$('a').value=t.a;$('ratio').value=t.cOverA??Math.sqrt(8/3);$('u').value=t.u??.375;
+    $('kind').value=t.kind;kindFields();$('el-a').value=t.elementA;if(t.elementB)$('el-b').value=t.elementB;if(t.elementC)$('el-c').value=t.elementC;$('a').value=t.a;$('ratio').value=t.cOverA??Math.sqrt(8/3);currentU=t.u!==undefined?t.u:(CrystalCore.prototypes[t.kind].u??.375);
     for(const id of ['nx','ny','nz'])$(id).value='1';loadedTemplate=t;kindFields();build();
     status(`${t.name} 已载入：近似起始值，可扩胞/掺杂/弛豫。`,'success');
   }));
-  $('kind').addEventListener('change',()=>{loadedTemplate=null;$('u').value=CrystalCore.prototypes[val('kind')].u??.375;kindFields();});
-  for(const id of ['el-a','el-b','el-c','a','ratio','u'])$(id).addEventListener('input',()=>{loadedTemplate=null;});
+  $('kind').addEventListener('change',()=>{loadedTemplate=null;currentU=CrystalCore.prototypes[val('kind')].u??.375;kindFields();});
+  for(const id of ['el-a','el-b','el-c','a','ratio'])$(id).addEventListener('input',()=>{loadedTemplate=null;});
   $('build').addEventListener('click',safely(build));
   $('regenerate').addEventListener('click',safely(()=>{build();status('已恢复初始猜测结构；掺杂/空位/弛豫结果已清除。','success');}));
   $('substitute').addEventListener('click',safely(()=>{if(!state.selected)throw Error('请先点击选中一个原子');edited(CrystalCore.substitute(state.structure,[state.selected],val('dopant')),`replace ${state.selected} with ${val('dopant')}`);status('已替换选中原子；重新弛豫查看结构响应。','success');}));
@@ -9131,6 +9311,17 @@ const CrystalLab = (() => {
   $('cancel').addEventListener('click',safely(async()=>{if(!state.job||state.job==='submitting')return;await api(`/v1/jobs/${encodeURIComponent(state.job)}`,{method:'DELETE',body:'{}'});status('已请求停止，等待当前计算步结束…');}));
   $('detach').addEventListener('click',()=>{state.job=null;clearTimeout(pollTimer);busyControls();status('已恢复本地编辑（远端任务未取消）。');});
   $('connect').addEventListener('click',safely(connect));
+  $('deploy').addEventListener('click',()=>{
+    const panel=$('deploy-panel'),opening=panel.hidden;
+    panel.hidden=!opening;$('deploy').setAttribute('aria-expanded',String(opening));
+    if(opening)syncDeploy();
+  });
+  $('deploy-copy').addEventListener('click',safely(async()=>{
+    const text=$('deploy-cmd').textContent.trim();let ok=false;
+    try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);ok=true;}}catch{}
+    if(!ok){const area=document.createElement('textarea');area.value=text;area.setAttribute('readonly','');area.style.position='fixed';area.style.opacity='0';document.body.appendChild(area);area.select();try{ok=document.execCommand('copy');}catch{}area.remove();}
+    status(ok?'已复制启动命令；在项目根目录的终端里粘贴执行。':'复制失败，请手动选中命令复制。',ok?'success':'error');
+  }));
   $('import').addEventListener('click',()=>$('file').click());$('file').addEventListener('change',safely(importFile));
   $('json').addEventListener('click',safely(()=>download('crystal-lab.json',JSON.stringify({schemaVersion:1,exportedAt:new Date().toISOString(),source:state.source,structure:state.structure,history:state.history,result:state.result},null,2),'application/json')));
   $('xyz').addEventListener('click',safely(()=>download('crystal.extxyz',CrystalCore.toXYZ(state.structure),'chemical/x-xyz')));
@@ -9141,8 +9332,14 @@ const CrystalLab = (() => {
   function open(){
     if(closeTimer){clearTimeout(closeTimer);closeTimer=null;}
     lab.classList.remove('cl-closing');lab.classList.add('open');lab.setAttribute('aria-hidden','false');
-    if(!visual){visual=createCrystalRenderer($('viewport'),id=>{state.selected=state.selected===id?null:id;inspect();});if(!state.structure)build();else refresh();visual.fit();}
-    visual.setOptions({active:true});visual.resize();connect();clearInterval(healthTimer);healthTimer=setInterval(()=>{if(lab.classList.contains('open'))connect();},12000);
+    if(!visual){visual=createCrystalRenderer($('viewport'),(id,mod)=>{
+      if(id===undefined||id===null)return;
+      const batchOpen=!$('batch').hidden;
+      if(batchOpen&&val('batch-mode')==='one'){state.selected=id;$('batch-target').value=id;$('batch-target').dispatchEvent(new Event('change'));inspect();return;}
+      if(batchOpen&&mod){state.selected=id;toggleBatchAtom(id);inspect();return;}
+      state.selected=state.selected===id?null:id;inspect();
+    });if(!state.structure)build();else refresh();visual.fit();}
+    visual.setOptions({active:true});visual.resize();connect();scheduleHealth();
   }
   function close(){
     if(!lab.classList.contains('open')||lab.classList.contains('cl-closing'))return;

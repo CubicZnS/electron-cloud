@@ -4,6 +4,28 @@ This is a loopback-only local service for the Crystal Lab fullscreen workspace. 
 structures from JSON text, uses ASE with the real MACE-MPA-0 model, and never
 uploads a structure or accepts filesystem/model paths through its API.
 
+## One-click start (macOS / Linux)
+
+`tools/启动晶体实验室.command` in the repository root wraps the manual steps below; the
+Crystal Lab panel button “一键部署引擎…” offers the same command and a download link.
+Run it from the repository root (on macOS you can double-click it in Finder):
+
+```bash
+bash "tools/启动晶体实验室.command"          # prepare runtime, start 8080 + 8765, open the browser
+bash "tools/启动晶体实验室.command" status   # report engine and preview state
+bash "tools/启动晶体实验室.command" stop     # stop the engine and preview this script started
+```
+
+It creates the runtime at `$HOME/.cache/electron-cloud-crystal` (override with
+`ELECTRON_CLOUD_CRYSTAL_HOME`), installs `requirements.txt`, starts both loopback
+services and waits until `/v1/health` reports `ready`. The first run downloads the
+MACE-MPA-0 weights and can take minutes; `ELECTRON_CLOUD_CRYSTAL_READY_TIMEOUT`
+changes the wait. Logs and PID files live in `$RUNTIME/run/` and nothing is written
+into the repository. It needs Python 3.10–3.12 (offers to install `python@3.12` with
+Homebrew when none is found). `stop` terminates only processes this script recorded
+and never kills an unrelated process holding the port. Windows is not covered — use
+the manual steps below.
+
 ## Install outside the served project
 
 Use Python 3.12 and keep both packages and model cache out of this repository:
