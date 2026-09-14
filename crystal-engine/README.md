@@ -52,7 +52,9 @@ The engine binds only to `127.0.0.1:8765`. It accepts browser origins
 `http://127.0.0.1:8080` and `http://localhost:8080`; use `--allow-origin` for
 an explicit additional local preview origin. Requests with another `Host` or
 `Origin`, mutations without `application/json`, and JSON bodies over 2 MiB are
-rejected.
+rejected. A page served from a hosted origin (for example GitHub Pages) or opened
+as `file://` is therefore rejected too, even when the engine runs on the same
+machine; open the local preview at `http://127.0.0.1:8080` instead.
 
 ## API
 

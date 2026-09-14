@@ -49,6 +49,11 @@
   kills only PIDs it recorded. A `no-cors` probe separates “engine not running”
   from “origin rejected” (403, invisible to a normal CORS fetch) and from a
   `file://` page; health polling is 12 s when ready, 6 s otherwise.
+- The public repo has GitHub Pages enabled and serving the repo root, so customers
+  may open the hosted copy. That origin (like `file://` and any non-8080 port) is
+  rejected by the engine — verified: `Origin: https://cubiczns.github.io` returns
+  403. Hosted use is build/edit/export only; document that instead of widening the
+  origin whitelist in `crystal-engine/server.py`.
 
 ## Validation and pitfalls
 
