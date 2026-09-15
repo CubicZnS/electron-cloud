@@ -1,5 +1,14 @@
 本项目采用语义化版本（SemVer）：主版本号 = 功能里程碑，次版本号 = 兼容性新功能，补丁号 = 修复。
 
+## [v2.10.0] — 2026-09-14 · 新增：Windows 兼容（.bat 入口 + 跨平台共享启动器）
+
+- 新增 `tools/start_crystal_lab.py`（只用标准库的跨平台启动器：建 venv、装固定依赖、起停 8080 预览与 8765 引擎、等 `/v1/health` 就绪、按需开浏览器，含 status / stop）与 `tools/start-crystal-lab.bat`（Windows 双击入口：纯 ASCII 批处理，因为 cmd 按 OEM 代码页读取 .bat；先用 `py -3.12/3.11/3.10` 找解释器，都没有时用 `winget install -e --id Python.Python.3.12`，再调用共享启动器）。macOS/Linux 仍用 `tools/启动晶体实验室.command`。
+- 运行时目录：Windows 为 `%LOCALAPPDATA%\electron-cloud-crystal`，macOS/Linux 仍为 `~/.cache/electron-cloud-crystal`，两者都可用 `ELECTRON_CLOUD_CRYSTAL_HOME` 覆盖；日志与 PID 仍写在仓库外。
+- 面板「一键部署引擎…」向导改为双平台：同时提供 macOS/Linux 脚本与 Windows `.bat` 的下载链接，并按当前系统给出对应命令与说明（Windows 提示 Python 3.10–3.12 与 winget 兜底），file:// 页面下两个链接都隐藏。
+- 新增 `.gitattributes`：`.bat` / `.cmd` 固定 CRLF，`.command` / `.sh` 固定 LF，避免 Windows 检出把 bash 脚本变成 CRLF 而无法运行。
+- `crystal-engine/README.md` 补 Windows 手动步骤（PowerShell + `py -3.12`、venv 在 `%LOCALAPPDATA%`、可执行文件为 `Scripts\python.exe`），并说明一键脚本与手动步骤等价。
+- 验证：本机 macOS 实测共享启动器的 `status`、幂等启动（引擎与预览已在运行时不重复启动）、隔离运行时下的 `stop`（只结束自己记录的进程，未误杀真实引擎、8080 预览与无关进程）；validate-engine-ui 扩到 23/23（新增 Windows 命令与文案分支、双下载链接、.bat 的 ASCII+CRLF、.command 的 LF、启动器 Windows 能力断言）。**未验证**：没有 Windows 机器，`.bat`、winget 兜底、PowerShell 手动步骤、以及 Windows 下首次 `pip install`（PyTorch / e3nn 等轮子可用性）与 MACE 权重下载均未在真机执行；`crystal-engine/server.py` 已确认不含 POSIX 专用调用（signal/fcntl/pwd/os.fork 等）。
+
 ## [v2.9.0] — 2026-09-14 · 新增：引擎一键部署向导（面板按钮 / 启动脚本）、批量替换弛豫 UX 重构与方形视口布局
 - 新增本地引擎部署向导：Crystal Lab「结构弛豫」栏加入「一键部署引擎…」按钮，展开后给出三步说明、可下载的启动脚本和可一键复制的启动命令；引擎已连接时按钮变为「引擎已连接 · 部署与排查」。
 - 引擎连接失败提示改为可执行的诊断，区分三种情况：① 端口无响应（未启动，明示浏览器不能自行启动本机进程）；② 端口有响应但请求被拒（用 `no-cors` 探测确认服务在运行，提示引擎只接受 http://127.0.0.1:8080 / http://localhost:8080，并给出 --allow-origin 与 file:// 打开时的具体做法）；③ 地址不合法。顶部引擎徽章增加「来源被拒」态，部署向导在来源被拒时自动展开。

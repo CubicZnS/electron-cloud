@@ -4,27 +4,34 @@ This is a loopback-only local service for the Crystal Lab fullscreen workspace. 
 structures from JSON text, uses ASE with the real MACE-MPA-0 model, and never
 uploads a structure or accepts filesystem/model paths through its API.
 
-## One-click start (macOS / Linux)
+## One-click start (macOS / Linux / Windows)
 
-`tools/启动晶体实验室.command` in the repository root wraps the manual steps below; the
-Crystal Lab panel button “一键部署引擎…” offers the same command and a download link.
-Run it from the repository root (on macOS you can double-click it in Finder):
+Two thin entry points share one Python launcher, `tools/start_crystal_lab.py`; the
+Crystal Lab panel button “一键部署引擎…” links both and prints the command that matches
+the reader's platform.
+
+| Platform | Entry point | Notes |
+|---|---|---|
+| macOS / Linux | `tools/启动晶体实验室.command` | bash; double-click in Finder on macOS. Offers `brew install python@3.12` when no suitable Python exists. |
+| Windows | `tools/start-crystal-lab.bat` | ASCII-only batch wrapper (cmd reads `.bat` in the OEM code page). Finds Python 3.10–3.12 via the `py` launcher, otherwise runs `winget install -e --id Python.Python.3.12`, then calls the shared launcher. |
 
 ```bash
 bash "tools/启动晶体实验室.command"          # prepare runtime, start 8080 + 8765, open the browser
 bash "tools/启动晶体实验室.command" status   # report engine and preview state
 bash "tools/启动晶体实验室.command" stop     # stop the engine and preview this script started
+rem Windows: start-crystal-lab.bat [start|status|stop] [--no-open] [--no-hold]
 ```
 
-It creates the runtime at `$HOME/.cache/electron-cloud-crystal` (override with
-`ELECTRON_CLOUD_CRYSTAL_HOME`), installs `requirements.txt`, starts both loopback
-services and waits until `/v1/health` reports `ready`. The first run downloads the
-MACE-MPA-0 weights and can take minutes; `ELECTRON_CLOUD_CRYSTAL_READY_TIMEOUT`
-changes the wait. Logs and PID files live in `$RUNTIME/run/` and nothing is written
-into the repository. It needs Python 3.10–3.12 (offers to install `python@3.12` with
-Homebrew when none is found). `stop` terminates only processes this script recorded
-and never kills an unrelated process holding the port. Windows is not covered — use
-the manual steps below.
+The runtime is created outside the repository — `$HOME/.cache/electron-cloud-crystal`
+on macOS/Linux, `%LOCALAPPDATA%\electron-cloud-crystal` on Windows, both overridable
+with `ELECTRON_CLOUD_CRYSTAL_HOME`. The launcher installs `requirements.txt`, starts
+both loopback services, waits until `/v1/health` reports `ready` and opens the browser.
+The first run downloads the MACE-MPA-0 weights and can take minutes;
+`ELECTRON_CLOUD_CRYSTAL_READY_TIMEOUT` changes the wait. Logs and PID files live in
+`<runtime>/run/` and nothing is written into the repository. `stop` terminates only the
+processes this launcher recorded and never an unrelated process holding the port (it
+re-checks the process identity first). The launcher needs Python 3.10–3.12; the pinned
+`torch==2.5.1` / `mace-torch==0.3.16` currently publish no 3.13+ wheels.
 
 ## Install outside the served project
 
@@ -35,6 +42,27 @@ RUNTIME_DIR="$HOME/.cache/electron-cloud-crystal"
 python3.12 -m venv "$RUNTIME_DIR"
 "$RUNTIME_DIR/bin/python" -m pip install -r crystal-engine/requirements.txt
 ```
+
+### Windows manual steps
+
+PowerShell, from the repository root (the `py` launcher ships with the python.org
+installers; with a Microsoft Store Python use `python`/`python3` instead):
+
+```powershell
+py -3.12 -m venv "$env:LOCALAPPDATA\electron-cloud-crystal"
+& "$env:LOCALAPPDATA\electron-cloud-crystal\Scripts\python.exe" -m pip install -r crystal-engine\requirements.txt
+# terminal A - static preview (the engine only accepts this origin)
+& "$env:LOCALAPPDATA\electron-cloud-crystal\Scripts\python.exe" -m http.server 8080 --bind 127.0.0.1
+# terminal B - engine
+& "$env:LOCALAPPDATA\electron-cloud-crystal\Scripts\python.exe" crystal-engine\server.py
+```
+
+Then open `http://127.0.0.1:8080/index.html`. `tools/start-crystal-lab.bat` performs
+exactly these steps automatically. Windows has not been exercised on real hardware by
+the maintainers: `crystal-engine/server.py` uses no POSIX-only APIs and both pinned
+packages publish Windows CPU wheels, but the first `pip install` (PyTorch, e3nn and
+friends) and the MACE weight download are untested there. If a Windows step fails,
+report the `status` output and `<runtime>\run\engine.log`.
 
 MACE downloads its public model weights into its user cache on first use. The
 model can take a short time to report `ready`; `GET /v1/health` reports

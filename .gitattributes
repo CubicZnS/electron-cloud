@@ -1,0 +1,6 @@
+# 行尾约定：Windows 批处理必须 CRLF（LF 会让 cmd 的 goto/call 出错），
+# POSIX 脚本必须 LF（CRLF 会让 bash 报 $'\r': command not found）。
+*.bat      text eol=crlf
+*.cmd      text eol=crlf
+*.command  text eol=lf
+*.sh       text eol=lf

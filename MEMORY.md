@@ -49,6 +49,13 @@
   kills only PIDs it recorded. A `no-cors` probe separates “engine not running”
   from “origin rejected” (403, invisible to a normal CORS fetch) and from a
   `file://` page; health polling is 12 s when ready, 6 s otherwise.
+- Windows parity: `tools/start-crystal-lab.bat` is ASCII-only on purpose (cmd reads
+  `.bat` in the OEM code page) and only locates Python 3.10–3.12 (winget fallback for
+  `Python.Python.3.12`); all real logic lives once in `tools/start_crystal_lab.py`,
+  which the macOS/Linux `.command` is a second entry point to. Runtime defaults differ
+  by platform (`%LOCALAPPDATA%\electron-cloud-crystal` vs `~/.cache/electron-cloud-crystal`).
+  `server.py` uses no POSIX-only APIs, but nothing Windows has run on real hardware —
+  keep that gap explicit in README/CHANGELOG instead of implying it is verified.
 - The public repo has GitHub Pages enabled and serving the repo root, so customers
   may open the hosted copy. That origin (like `file://` and any non-8080 port) is
   rejected by the engine — verified: `Origin: https://cubiczns.github.io` returns

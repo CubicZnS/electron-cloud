@@ -38,7 +38,7 @@ GPU 粒子电子云交互可视化：分子 · 电子云 · 诱导效应 / 共�
 
 MACE 的元素覆盖不代表任意合金都已验证准确。科研使用需针对具体体系与 DFT/实验比较；本模块不生成电子密度，真实电子场仍由 DFT 等软件导出 Cube 后在 Quantum Data 中查看。初始 a = 2.88 Å 只是 B2 NiAl 的可编辑起点，切换元素不会自动估算新常数。
 
-引擎安装、启动和 API 见 [crystal-engine/README.md](crystal-engine/README.md)。最省事的启动方式：在项目根目录执行（macOS 可在访达里双击）[tools/启动晶体实验室.command](tools/启动晶体实验室.command)，它会准备仓库外的 Python 环境、安装固定版本依赖、启动 8080 页面与 8765 引擎，并在模型就绪后打开浏览器；晶体实验室「结构弛豫」栏的「一键部署引擎…」按钮内含同一条命令与启动脚本下载。结构坐标为 Å，能量 eV，力 eV/Å，应力 GPa；Python 环境与模型权重放在仓库外。
+引擎安装、启动和 API 见 [crystal-engine/README.md](crystal-engine/README.md)。最省事的启动方式（macOS / Linux / Windows 各自一键）：macOS 在访达里双击 [tools/启动晶体实验室.command](tools/启动晶体实验室.command)（Linux 用 `bash` 运行同一个文件），Windows 双击 [tools/start-crystal-lab.bat](tools/start-crystal-lab.bat)；两者共用同一个 Python 启动器 [tools/start_crystal_lab.py](tools/start_crystal_lab.py)，会准备仓库外的 Python 环境（Windows 无 Python 时用 winget 安装 3.12，macOS 用 Homebrew）、安装固定版本依赖、启动 8080 页面与 8765 引擎，并在模型就绪后打开浏览器。晶体实验室「结构弛豫」栏的「一键部署引擎…」按钮会按当前系统给出对应命令与下载。结构坐标为 Å，能量 eV，力 eV/Å，应力 GPa；Python 环境与模型权重放在仓库外。
 
 **在线版与本地打开的限制**：本仓库开启了 GitHub Pages，[在线副本](https://cubiczns.github.io/electron-cloud/) 与直接双击打开的 `index.html` 只能搭建、编辑、导入导出结构。本地引擎按设计只接受 `http://127.0.0.1:8080` 与 `http://localhost:8080` 来源的请求，来自 `github.io`、其他端口或 `file://` 的页面会被拒绝（实测 `Origin: https://cubiczns.github.io` 返回 403）。真实弛豫请在本机运行一键启动脚本，并用 `http://127.0.0.1:8080` 打开页面；界面上的「一键部署引擎…」也会在来源被拒时直接说明这一点。
 
@@ -127,6 +127,8 @@ node tools/validate-crystal.mjs
 node tools/validate-engine-ui.mjs
 ```
 
+Windows 用户：双击 `tools\start-crystal-lab.bat` 即可完成同样的一键部署与启动；手动步骤见 [crystal-engine/README.md](crystal-engine/README.md) 的 Windows 小节。
+
 前端无安装/打包依赖；组装需要 Node.js。本地计算需另行安装 Python 依赖（仓库不含 Python 环境与模型权重）：在项目根目录运行 `bash "tools/启动晶体实验室.command"` 可一键准备环境并启动页面与引擎，手动步骤见引擎说明。
 
 ## 目录结构
@@ -140,8 +142,10 @@ node tools/validate-engine-ui.mjs
 | `crystal-engine/` | ASE / MACE 本地服务、固定版本依赖、测试与运行说明 |
 | `tools/` | 构建（build.mjs）、数据生成（gen-molecules.mjs）、σ 校验（validate-sigma.mjs，15/15 通过）、Cube 校验（validate-cube.mjs，73/73 通过） |
 | `tools/validate-crystal.mjs` | 晶体校验（17/17），含边界权重、非正交晶胞与结果追溯 |
-| `tools/validate-engine-ui.mjs` | 引擎部署向导与连接诊断校验（12/12）：DOM id 交叉核对 + 五种引擎状态文案（无需浏览器与网络） |
-| `tools/启动晶体实验室.command` | 一键部署并启动：仓库外 Python 环境、固定依赖、8080 页面、8765 引擎，含 status / stop |
+| `tools/validate-engine-ui.mjs` | 引擎部署向导与连接诊断校验（23/23）：DOM id 交叉核对 + 五种引擎状态文案 + macOS/Windows 双平台命令与下载 + 启动器文件（编码/行尾/Windows 分支）（无需浏览器与网络） |
+| `tools/启动晶体实验室.command` | macOS / Linux 一键部署并启动：仓库外 Python 环境、固定依赖、8080 页面、8765 引擎，含 status / stop |
+| `tools/start-crystal-lab.bat` | Windows 一键入口（纯 ASCII 批处理：先找 Python 3.10–3.12，缺失时用 winget 安装 3.12），调用下面的共享启动器 |
+| `tools/start_crystal_lab.py` | 跨平台共享启动器（只用标准库）：建 venv、装固定依赖、起停两个环回服务、等 `/v1/health` ready、按需开浏览器 |
 | `AGENTS.md` / `MEMORY.md` | 协作规范与长期架构决策 |
 | `docs/RESEARCH.md` | 技术方案与模型推导（化学引擎/密度/构型/性能） |
 | `docs/REFERENCES.md` | 全部复用资源与许可证清单（务必随项目分发） |

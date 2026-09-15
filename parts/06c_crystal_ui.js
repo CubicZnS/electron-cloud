@@ -287,12 +287,15 @@ const CrystalLab = (() => {
         <button id="cl-deploy" class="dshell-btnGhost cl-wide" style="margin-top:8px" aria-expanded="false">一键部署引擎…</button>
         <div id="cl-deploy-panel" class="cl-setup" hidden>
           <ol>
-            <li>下载启动脚本（或在项目根目录的终端里运行下面的命令）。</li>
+            <li>下载对应系统的启动脚本（或在项目根目录的终端里运行下面的命令）。</li>
             <li>运行它：自动准备 Python 环境、安装固定版本依赖、启动 8080 页面与 8765 引擎，并等待模型就绪。</li>
             <li>脚本跑完回到本页，状态会自动刷新；「开始弛豫」可点击即代表引擎可用。</li>
           </ol>
           <div class="cl-setup-row">
-            <a id="cl-deploy-download" class="dshell-btnGhost" href="tools/启动晶体实验室.command" download="启动晶体实验室.command">下载启动脚本</a>
+            <a id="cl-deploy-download" class="dshell-btnGhost" href="tools/启动晶体实验室.command" download="启动晶体实验室.command">macOS / Linux 脚本</a>
+            <a id="cl-deploy-download-win" class="dshell-btnGhost" href="tools/start-crystal-lab.bat" download="start-crystal-lab.bat">Windows 脚本 (.bat)</a>
+          </div>
+          <div class="cl-setup-row">
             <button id="cl-deploy-copy" class="dshell-btnGhost">复制命令</button>
           </div>
           <code id="cl-deploy-cmd">bash "tools/启动晶体实验室.command"</code>
@@ -509,6 +512,14 @@ const CrystalLab = (() => {
     try{await fetch(base+'/v1/health',{mode:'no-cors',cache:'no-store',signal:AbortSignal.timeout(4000)});return true;}
     catch{return false;}
   }
+  function isWindows(){
+    const nav=typeof navigator==='undefined'?null:navigator;
+    const label=nav?((nav.userAgentData&&nav.userAgentData.platform)||nav.platform||nav.userAgent||''):'';
+    return /win/i.test(label);
+  }
+  function launcherCommand(){
+    return isWindows()?'tools\\start-crystal-lab.bat':'bash "tools/启动晶体实验室.command"';
+  }
   function engineDiagnosis(){
     const origin=location.origin;
     if(state.engineReach){
@@ -516,7 +527,7 @@ const CrystalLab = (() => {
       return `本地引擎在运行，但拒绝了本页地址：引擎只接受 http://127.0.0.1:8080 或 http://localhost:8080 发来的请求。当前页面 ${origin}${portNote}。请改用 python3 -m http.server 8080 --bind 127.0.0.1 打开本页；确需其他来源时给引擎加 --allow-origin ${origin}。`;
     }
     if(location.protocol==='file:')return '本地计算引擎未运行；当前页面还是用 file:// 打开的，即使引擎在跑也会被来源白名单拒绝。请先运行启动脚本，再从 http://127.0.0.1:8080 打开本页。';
-    return '本地计算引擎未运行：浏览器不能自行启动本机进程。点上方「一键部署引擎…」下载并运行启动脚本，或在项目根目录执行 bash "tools/启动晶体实验室.command"。';
+    return `本地计算引擎未运行：浏览器不能自行启动本机进程。点上方「一键部署引擎…」下载并运行启动脚本，或在项目根目录执行 ${launcherCommand()}。`;
   }
   function scheduleHealth(){
     clearInterval(healthTimer);
@@ -525,10 +536,15 @@ const CrystalLab = (() => {
   function syncDeploy(){
     const filePage=location.protocol==='file:';
     $('deploy-download').hidden=filePage;
+    $('deploy-download-win').hidden=filePage;
+    $('deploy-cmd').textContent=launcherCommand();
     const stateText=state.health?.status==='ready'?'当前状态：引擎已连接。':state.engineReach?'当前状态：引擎在运行但拒绝本页来源（见上方提示）。':'当前状态：引擎未运行。';
+    const how=isWindows()
+      ?'Windows：双击 start-crystal-lab.bat，或在 cmd 里执行上面的命令；它需要 Python 3.10–3.12（没有时用 winget 安装 3.12），批处理会调用 tools/start_crystal_lab.py。'
+      :'macOS：在项目里双击 tools/启动晶体实验室.command，或执行上面的命令（从浏览器下载的副本可能被 Gatekeeper 拦截，命令行更稳）；Linux 用 bash 运行同一个 .command。';
     $('deploy-note').textContent=filePage
-      ?`${stateText} 本页是 file:// 打开的，脚本无法下载：请在项目根目录的终端里执行上面的命令，或直接双击仓库里的 tools/启动晶体实验室.command（macOS）。`
-      :`${stateText} 脚本位于 tools/启动晶体实验室.command：在项目里双击，或在项目根目录执行上面的命令（从浏览器下载的副本可能被 macOS 安全策略拦截，命令行更稳）；加 stop 可停止服务。仅 macOS / Linux，Windows 请按 crystal-engine/README.md 手动安装。`;
+      ?`${stateText} 本页是 file:// 打开的，脚本无法从这里下载：请在项目根目录执行上面的命令，或直接打开仓库的 tools/ 目录运行启动脚本。`
+      :`${stateText} ${how}加 stop 可停止服务。两种脚本共用同一个 Python 启动器，日志与 PID 写在仓库外的运行时目录。`;
   }
   async function connect(){
     if(state.engineBusy)return;state.engineBusy=true;
