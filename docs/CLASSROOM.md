@@ -2,7 +2,7 @@
 
 > 面向有机化学 / 结构化学入门的交互课程层。它不改变原有半定量模型、Crystal Lab 或 Quantum Data 的科学边界，只负责把已有能力组织成可讲的步骤、可观察的证据与可检查的理解。
 >
-> **视觉系统**：v2.12.0 起全站使用 AXON 皮肤——纯黑、系统等宽字体、1px 细线、#aa88ff 强调色；课程中心、自由实验台、创造模式、Quantum Data 与 Crystal Lab 共用同一套令牌。
+> **视觉系统**：v2.12.0 起全站使用 AXON 布局；v2.12.3 起主色为 **Cyan Glow #7fe7ff**——纯黑、系统等宽字体、1px 细线。课程中心、自由实验台、创造模式、Quantum Data 与 Crystal Lab 共用同一套令牌。
 
 ## 定位
 
@@ -36,7 +36,7 @@
 - **投影模式**：侧栏加宽到 430px，正文和选项字号增大；桌面底部仪器台自动让出侧栏宽度。设置保存在 localStorage。
 - **进度**：键 ec_classroom_v2；保存 completed、answers、visited、lastLesson、lastStep、projector。课程中心可“重置进度”，会清除本机保存的记录。
 - **响应式**：≤900px 时顶栏压缩为 56px；课程中心隐藏卡片与标签，说明列落在底部并提供 `JUMP TO LESSON`；课堂侧栏变成 54dvh 的方形底部抽屉；3D 相机自动放大取景并上移，保证分子位于顶栏与抽屉之间。
-- **色图**：默认 AXON 单色/薰衣草色图，保留 Plasma / Inferno / Viridis / Cool-Warm / Cyan Glow；第 1 课侧栏提供课内快捷按钮。
+- **色图**：默认 Cyan Glow，保留 AXON 单色、Plasma / Inferno / Viridis / Cool-Warm；第 1 课侧栏提供课内快捷按钮。
 - **深链接**：
   - ?lesson=cloud / induction / resonance / aromatic / substituents / acid / crystal / quantum
   - ?free=1 跳过课程中心

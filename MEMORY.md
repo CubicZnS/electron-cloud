@@ -15,7 +15,8 @@
   feature: default course hub, 8 lessons / 24 steps / 24 checkpoints, projector
   mode and a responsive mobile lesson sheet. It adds no frontend dependency.
 - v2.12.0 replaces the paper/copper shell with one global AXON skin (pure black,
-  monospace, 1px lines, #aa88ff) across hub, lesson, free lab and Crystal Lab.
+  monospace, 1px lines; v2.12.3 accent is Cyan Glow #7fe7ff) across hub,
+  lesson, free lab and Crystal Lab.
 
 ## Global AXON UI (v2.12.0)
 
@@ -37,10 +38,19 @@
   railWidth/2 (+189 with a tool panel); mobile lesson uses a 54dvh sheet with
   zoom 0.58 and a vertical view offset; mobile hub uses zoom 0.48 and raises the
   cloud above the about column.
-- Default electron-density colormap is `axon` (mono/lavender); scientific maps
-  remain selectable. Classroom step 3 has in-rail colormap chips for mobile.
+- v2.12.3 switches the UI accent from purple #aa88ff to Cyan Glow #7fe7ff and
+  the default electron-density colormap from `axon` to `ice` (Cyan Glow). The
+  `axon` mono/lavender map remains selectable. Classroom step 3 has in-rail
+  colormap chips for mobile.
 - No new frontend dependency, font, image or video. The AXON fluid simulation and
   video cards are **not** implemented; document that gap honestly.
+
+## v2.12.3 Cyan Glow
+
+- Primary accent is Cyan Glow `#7fe7ff` (black text on filled controls); logo,
+  tags, lesson rail, Crystal Lab, creator and Quantum Data all use it.
+- Default density colormap is `ice` (Cyan Glow); `axon` mono/lavender remains
+  selectable. AXON layout and all data logic are unchanged.
 
 ## v2.12.2 UI changes
 

@@ -102,7 +102,7 @@ const SETTINGS = {
   mode:"total", quality:"HIGH",
   transDur:2.6, noiseAmp:0.16, breathAmp:0.055, flowAmp:0.9, cloudAlpha:0.6,
   indScale:1.0, resScale:1.0,
-  colormap:"axon", densGamma:1.0,
+  colormap:"ice", densGamma:1.0,
   sigmaK:1.4,
 };
 let seededRand = mulberry32(20260828);

@@ -18,7 +18,7 @@
   scale, missing-data handling and non-quantum labels explicit. New carbonyl
   fragments are data-only via `GROUP_KEYS`, not preset molecules. The feature
   is disabled automatically in imported Cube mode.
-- Global visual system is **AXON**: pure black, system monospace, 1px `#2a2a2a` lines, square controls, `#aa88ff` accent. The course hub, lesson rail, free lab, creator/Quantum panels and **Crystal Lab** all use the same tokens; never reintroduce a separate cyan/glass Crystal Lab skin. Element/atom colours and scientific colormaps remain data, not theme.
+- Global visual system is **AXON layout + Cyan Glow**: pure black, system monospace, 1px `#2a2a2a` lines, square controls, `#7fe7ff` accent (v2.12.3; earlier purple is historical). The course hub, lesson rail, free lab, creator/Quantum panels and **Crystal Lab** all use the same tokens; never reintroduce a separate cyan/glass Crystal Lab skin. Element/atom colours and scientific colormaps remain data, not theme.
 - The teaching shell is isolated in `parts/06d_classroom_ui.js` (runtime DOM/CSS)
   with lesson content as pure data in `parts/02b_classroom_lessons.js`. It may
   restyle/reparent existing chrome, but must not change molecular, Cube or
