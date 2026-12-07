@@ -42,6 +42,17 @@
 - No new frontend dependency, font, image or video. The AXON fluid simulation and
   video cards are **not** implemented; document that gap honestly.
 
+## v2.12.2 UI changes
+
+- Removed the dark radial backdrop behind the hub `.ch-about`; the about text now
+  sits over the particle field. The hub cloud is centred at 50% and fitted by the
+  available column gap (desktop 1600 keeps the cloud clear of the right text).
+- Added an explicit **EXIT CLASSROOM** button: `#chExit` in the hub top-right and
+  `#tcExit` in the lesson topbar. `exitToFree()` handles both hub and lesson routes,
+  saves `lastStep`, closes tool panels and restores the free lab.
+- Mobile: hub exit is icon-only (40px), topbar exit stays visible in lesson mode;
+  stage annotation labels hide at ≤1180px.
+
 ## v2.12.1 bugfixes
 
 - Molecule rotation now orbits the **atomic-mass center of mass**, not world origin:

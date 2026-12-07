@@ -7,9 +7,9 @@
 
 > by CubicZnS · 单文件 HTML 产物，无构建依赖（three.js 由 CDN 加载）
 >
-> **当前版本：v2.12.1（AXON 全局 UI + 电子云课堂）** · 版本历史见 [CHANGELOG.md](CHANGELOG.md) · 课程说明见 [docs/CLASSROOM.md](docs/CLASSROOM.md)
+> **当前版本：v2.12.2（AXON 全局 UI + 电子云课堂）** · 版本历史见 [CHANGELOG.md](CHANGELOG.md) · 课程说明见 [docs/CLASSROOM.md](docs/CLASSROOM.md)
 
-## 电子云课堂（v2.12.1 · AXON 全局视觉）
+## 电子云课堂（v2.12.2 · AXON 全局视觉）
 
 打开页面默认进入 AXON 风格课程中心：左侧是可筛选的课程卡片列，右侧是 `[info] / [aims] / [exploring] / [connect]` 说明列，实时电子云作为全屏背景；进入课堂后，黑色讲义侧栏与粒子云继续使用同一套界面。8 节课分 4 个单元，覆盖电子云读法、诱导、共轭、芳香性、取代基、α-H 酸性、晶体周期与真实 Quantum Data。
 
@@ -17,6 +17,7 @@
 - **引导式课堂**：每课 3 步、3 个检查点；步骤会自动切换分子 / Total·Inductive·Resonance / 创造模式 / α-H 面板 / 晶体实验室 / Quantum Data，右侧同步显示对应证据。
 - **学习进度**：完成情况保存在 `localStorage`（键 `ec_classroom_v2`），课程中心右上角显示下一课编号，`[connect]` 可重置；手机通过 `JUMP TO LESSON` 选择课程。
 - **投影模式**：放大课堂侧栏字号、加宽阅读区，适合投影；偏好会在本机记住。
+- **退出课堂模式**：课程中心右上角提供“退出课堂”按钮，课堂顶栏提供同功能的图标按钮，回到自由探索并保留最后步骤/进度。
 - **响应式**：桌面为左侧卡片/讲义 + 右侧粒子云；手机隐藏卡片与标签，说明列落在底部，课堂变为上方 3D + 下方抽屉。
 - **深链接**：`?lesson=cloud` 直接进入指定课；`?free=1` 跳过课程中心进入自由探索；`?acid=acetone` 保留 α-H 示例演示。
 
