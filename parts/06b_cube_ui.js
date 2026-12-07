@@ -241,6 +241,8 @@ function chipKeyForFrags(frags){
 }
 /* ---------- 导入模式的 UI 锁定：Total/Inductive/Resonance 与 Explain 是半定量功能 ---------- */
 function setCubeModeUI(on){
+  // 导入模式是独立数据源：α-H 酸性分析依赖本地半定量拓扑，进入时关闭（不弹错，因为这是自动状态切换）
+  if (on && typeof setAcidEnabled === "function" && typeof ACID_VIEW !== "undefined" && ACID_VIEW.on) setAcidEnabled(false);
   document.querySelectorAll("#modeSeg .seg-btn").forEach(function (b){
     b.classList.toggle("disabled", on);
     b.title = on ? "导入模式是独立数据源：Total/Inductive/Resonance 仅适用于半定量 σ 模型，已禁用" : "";

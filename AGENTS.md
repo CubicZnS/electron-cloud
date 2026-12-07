@@ -12,6 +12,20 @@
   mirrors must never enter calculation or export atom lists.
 - Preserve the full-screen Crystal Lab entry beside the two existing bottom
   entries. Match existing Chinese UI, dark colors and three.js assets.
+- α-H acidity is a pure model in `parts/03e_acid.js` (no DOM/three.js),
+  rendered/UI-wired from `05_render.js` / `06_ui.js`. Literature anchors and
+  correction pairs live in `docs/ALPHA_H_ACIDITY.md`; keep the water-phase
+  scale, missing-data handling and non-quantum labels explicit. New carbonyl
+  fragments are data-only via `GROUP_KEYS`, not preset molecules. The feature
+  is disabled automatically in imported Cube mode.
+- The teaching shell is isolated in `parts/06d_classroom_ui.js` (runtime DOM/CSS)
+  with lesson content as pure data in `parts/02b_classroom_lessons.js`. It may
+  restyle/reparent existing chrome, but must not change molecular, Cube or
+  Crystal calculation/render pipelines. Default route is the course hub;
+  `?free=1`, `?lesson=<id>` and `?acid=<key>` bypass it. Keep course numbers,
+  σ/pKa values and the semiquantitative boundary in sync with `docs/CLASSROOM.md`,
+  README and CHANGELOG. The α-H lesson may focus the creator panel but must keep
+  the non-quantum label visible.
 - Prototype geometry (1–3 element roles: A, A/B, A/B/C) belongs in
   CrystalCore; named parameter seeds belong in `parts/03d_crystal_templates.js`,
   assembled immediately after the core. Keep their starting-guess status and
@@ -26,6 +40,9 @@ node tools/build.mjs
 node tools/validate-sigma.mjs
 node tools/validate-cube.mjs
 node tools/validate-crystal.mjs
+node tools/validate-engine-ui.mjs
+node tools/validate-acid.mjs
+node tools/validate-classroom.mjs
 ```
 
 The build performs a JavaScript syntax check. There is no separate lint or

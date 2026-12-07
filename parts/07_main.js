@@ -42,6 +42,7 @@ function tick(){
   controls.update();
   updateDying(simTime);
   updateMoleculeAnims(simTime);
+  if (typeof updateAcidAnim === "function") updateAcidAnim(simTime);
   cloud.uniforms.uTime.value = simTime;
   cloud.uniforms.uCloudAlpha.value = SETTINGS.cloudAlpha;
   cloud.uniforms.uNoiseAmp.value = SETTINGS.noiseAmp;
@@ -108,7 +109,22 @@ buildMoleculeBar();
 wireSegments();
 buildDebug();
 setupColormapUI();
+setupAcidUI();
+/* 演示深链接：?acid=1 打开创造模式并启用 α-H 面板；?acid=<示例key> 同时载入示例（如 acetone） */
+(function acidDeepLink(){
+  try {
+    const spec = new URLSearchParams(location.search).get("acid");
+    if (!spec) return;
+    if (spec === "1"){
+      toggleCreator(true);
+      setAcidEnabled(true);
+    } else {
+      acidLoadExample(spec);
+    }
+  } catch (e){}
+})();
 document.getElementById("intro").addEventListener("click", function (){ introT = INTRO_DUR; camera.position.copy(camTo); });
+Classroom.init();
 {
   const brand = document.getElementById("brand");
   const span = document.createElement("span");
@@ -134,6 +150,24 @@ window.__APP = {
   setParticleCount: setParticleCount,
   setColormap: setColormap,
   getMol: function (){ return currentMol; },
+  getAcidSites: function (){
+    return acidAnalysis ? acidAnalysis.sites.map(function (s){
+      return { cIdx:s.cIdx, hIdxs:s.hIdxs.slice(), classKey:s.classKey, pKa:s.pKa, range:s.pKaRange, grade:s.gradeZh };
+    }) : [];
+  },
+  getAcidState: function (){
+    return {
+      on: ACID_VIEW.on, includeBenzylic: ACID_VIEW.includeBenzylic,
+      tiers: { highlight: ACID_VIEW.tiers.highlight, arrows: ACID_VIEW.tiers.arrows, deprot: ACID_VIEW.tiers.deprot },
+      selected: ACID_VIEW.selected,
+      count: acidAnalysis ? acidAnalysis.count : 0,
+      hCount: acidAnalysis ? acidAnalysis.hCount : 0,
+    };
+  },
+  setAcidEnabled: setAcidEnabled,
+  setAcidTier: setAcidTier,
+  setAcidSelected: setAcidSelected,
+  acidLoadExample: function (key){ acidLoadExample(key); },
   crApply: crApply,
   toggleCreator: toggleCreator,
   toggleQuantumPanel: toggleQuantumPanel,
@@ -162,6 +196,7 @@ window.__APP = {
         rhoMax: cubeUI.volume ? cubeUI.volume.rhoMax : 0,
         keptFraction: cubeUI.volume ? +cubeUI.volume.keptFraction.toFixed(4) : 0,
       },
+      classroom: window.Classroom ? window.Classroom.getState() : null,
     };
   },
 };

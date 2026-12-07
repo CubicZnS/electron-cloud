@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-<title>Electron Cloud · 有机电子效应可视化</title>
+<title>电子云课堂 · Electron Cloud</title>
+<meta name="description" content="面向有机化学教学的电子云可视化实验台：8 节引导课、诱导与共轭、α-H 酸性、Crystal Lab 与 Quantum Data。半定量教学模型，非量子化学计算。" />
 <link rel="stylesheet" href="/api/worktable/template/dshell.css" onerror="(function(){var s=document.createElement('style');s.textContent='.dshell-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid rgba(124,199,255,0.35);background:rgba(124,199,255,0.10);color:#eaf6ff;border-radius:8px;padding:6px 14px;font-size:12px;font-family:inherit;cursor:pointer;letter-spacing:1px;transition:all .15s}.dshell-btn:hover{background:rgba(124,199,255,0.20);border-color:rgba(124,199,255,0.55)}.dshell-btnGhost{background:transparent;border-color:rgba(163,182,214,0.22);color:#8b96a8}.dshell-btnGhost:hover{color:#d9e8ff;border-color:rgba(124,199,255,0.4)}';document.head.appendChild(s);})()" />
 <style>
 :root{
@@ -134,6 +135,43 @@ html,body{height:100%;overflow:hidden;background:#04060a;color:var(--ink);
 #creatorBtn:hover{color:#eaf6ff;border-color:rgba(124,199,255,0.5);box-shadow:0 0 18px rgba(124,199,255,0.18)}
 #creatorBtn.active{color:#eaf6ff;background:rgba(124,199,255,0.16);border-color:rgba(124,199,255,0.55);
   box-shadow:0 0 22px rgba(124,199,255,0.30)}
+/* ================= α-H 酸性（创造模式内嵌，三档可切换） ================= */
+#creator .cr-sep{border-top:1px solid var(--stroke);margin:4px 0 1px}
+#creator .cr-acid-head{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:1px;color:#eaf6ff}
+#creator .cr-acid-head b{font-weight:600}
+#creator .cr-acid-sub{font-size:9px;color:var(--faint);letter-spacing:.5px;flex:1;white-space:nowrap}
+.acid-switch{border:1px solid rgba(255,139,92,.4);background:rgba(255,139,92,.08);color:#ffc9a8;font-size:10px;padding:3px 10px;border-radius:7px;cursor:pointer;font-family:inherit;letter-spacing:1px;transition:all .15s}
+.acid-switch:hover{background:rgba(255,139,92,.18);color:#ffe1cf}
+.acid-switch.on{background:rgba(255,120,74,.22);border-color:rgba(255,120,74,.7);color:#ffe9dc;box-shadow:0 0 12px rgba(255,120,74,.18)}
+.acid-body{display:flex;flex-direction:column;gap:7px}
+.acid-note{font-size:9px;color:var(--faint);line-height:1.7;letter-spacing:.3px}
+.acid-note b{color:#ffb38a;font-weight:600}
+.acid-tiers{display:flex;gap:4px}
+.acid-tier{flex:1;border:1px solid var(--stroke);background:rgba(255,255,255,.04);color:var(--dim);font-size:10px;padding:4px 0;border-radius:7px;cursor:pointer;font-family:inherit;letter-spacing:.5px;transition:all .15s}
+.acid-tier:hover{color:#d9e8ff}
+.acid-tier.active{color:#ffe6d6;background:rgba(255,138,80,.14);border-color:rgba(255,138,80,.55)}
+.acid-tier.disabled{opacity:.38;cursor:not-allowed}
+.acid-chk{display:flex;align-items:center;gap:6px;font-size:9px;color:var(--faint);letter-spacing:.5px;cursor:pointer}
+.acid-chk input{accent-color:#ff8a50;width:11px;height:11px;cursor:pointer}
+.acid-scale{display:flex;flex-direction:column;gap:3px}
+.acid-scale-bar{height:7px;border-radius:4px;border:1px solid var(--stroke)}
+.acid-scale-lab{display:flex;justify-content:space-between;font-size:8px;color:var(--faint);letter-spacing:.5px}
+.acid-list{display:flex;flex-direction:column;gap:4px;max-height:150px;overflow-y:auto}
+.acid-row{display:flex;align-items:center;gap:7px;padding:5px 8px;border:1px solid var(--stroke);border-radius:8px;background:rgba(255,255,255,.03);cursor:pointer;transition:all .15s}
+.acid-row:hover{border-color:rgba(255,150,100,.45);background:rgba(255,150,100,.07)}
+.acid-row.active{border-color:rgba(255,140,84,.75);background:rgba(255,140,84,.12);box-shadow:0 0 10px rgba(255,140,84,.12)}
+.acid-row .dot{width:8px;height:8px;border-radius:50%;flex:none;box-shadow:0 0 8px currentColor}
+.acid-row .main{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.acid-row .nm{font-size:10px;color:#e8f2ff;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acid-row .meta{font-size:8px;color:var(--faint);letter-spacing:.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acid-row .pka{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;flex:none}
+.acid-empty{font-size:9px;color:var(--faint);line-height:1.7;letter-spacing:.3px}
+.acid-examples{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.acid-examples-label{font-size:8px;color:var(--faint);letter-spacing:1px;margin-right:2px}
+.acid-ex{border:1px solid var(--stroke);background:rgba(255,255,255,.04);color:var(--dim);font-size:9px;padding:3px 7px;border-radius:999px;cursor:pointer;font-family:inherit;transition:all .15s}
+.acid-ex:hover{color:#ffe6d6;border-color:rgba(255,150,100,.5);background:rgba(255,150,100,.10)}
+.acid-hint{font-size:8px;color:#4a5364;line-height:1.6;letter-spacing:.3px}
+@media (max-width:640px){ .acid-list{max-height:120px} }
 /* ================= Quantum Data（电子密度 Cube 导入） ================= */
 /* —— 设计规格（统一，延续既有开源素材语言：dshell 皮肤 / Lucide 图标 / matplotlib·ChimeraX 色规范）——
    面板：深色玻璃 .panel 基底；左侧面板统一「顶对齐 top:76px」（避开顶部栏），
@@ -308,8 +346,37 @@ html,body{height:100%;overflow:hidden;background:#04060a;color:var(--ink);
     <button class="dshell-btn dshell-btnGhost" id="crLoadBz">载入苯</button>
     <button class="dshell-btn dshell-btnGhost" id="crClear">清空</button>
   </div>
-  <div class="cr-hint">画布只画碳架：加碳 · 连键（先选键级 单/双/三）· 擦除 · 环烷自动 sp³ · 交替单双六元环自动芳香化 · 应用后点 3D 分子中的碳取代 H 挂官能团</div>
+  <div class="cr-hint">画布只画碳架：加碳 · 连键（先选键级 单/双/三）· 擦除 · 环烷自动 sp³ · 交替单双六元环自动芳香化 · 应用后点 3D 分子中的碳取代 H 挂官能团 · 下方可开启 α-H 酸性显示</div>
 <div class="cr-hint" id="crIdentify" style="color:#9fe0b0"></div>
+<div class="cr-sep"></div>
+<div class="cr-acid-head">
+  <b>α-H 酸性</b><span class="cr-acid-sub">半定量 · 水相参考</span>
+  <button class="acid-switch" id="acidToggle" title="识别并显示当前分子的 α-H 酸性">显示</button>
+</div>
+<div id="acidBody" class="acid-body" style="display:none">
+  <div class="acid-note">识别与 C=O / C≡N / NO₂ / 芳环相邻的 sp³ C–H，按文献水相锚点估算 pKa 区间。<b>不是量子计算</b>：未做温度 / 位阻校正；水相与 DMSO 标度不可换算，只适合同标度内相对比较。</div>
+  <div class="acid-tiers">
+    <button class="acid-tier active" data-tier="highlight">① 高亮</button>
+    <button class="acid-tier" data-tier="arrows">② 共轭箭头</button>
+    <button class="acid-tier" data-tier="deprot">③ 去质子示意</button>
+  </div>
+  <label class="acid-chk"><input type="checkbox" id="acidBenzylic" checked> 包含苄位 C–H（极弱、非典型 α-H）</label>
+  <div class="acid-scale">
+    <div class="acid-scale-bar" id="acidScaleBar"></div>
+    <div class="acid-scale-lab"><span>强（pKa 小）</span><span>弱（pKa 大）</span></div>
+  </div>
+  <div class="acid-list" id="acidList"></div>
+  <div class="acid-empty" id="acidEmpty"></div>
+  <div class="acid-examples">
+    <span class="acid-examples-label">示例</span>
+    <button class="acid-ex" data-acid-ex="acetone">丙酮</button>
+    <button class="acid-ex" data-acid-ex="acetylacetone">乙酰丙酮</button>
+    <button class="acid-ex" data-acid-ex="malononitrile">丙二腈</button>
+    <button class="acid-ex" data-acid-ex="nitromethane">硝基甲烷</button>
+    <button class="acid-ex" data-acid-ex="acetaldehyde">乙醛</button>
+  </div>
+  <div class="acid-hint">点击列表位点选中；②③ 档作用于选中位点。悬停 3D 中高亮 H 可看 pKa。</div>
+</div>
 </div>
 <div class="panel" id="quantumPanel">
   <div class="qd-head"><b>Quantum Data</b><span class="qd-close" id="qdClose">✕</span></div>
@@ -375,7 +442,446 @@ html,body{height:100%;overflow:hidden;background:#04060a;color:var(--ink);
 </script>
 <script type="module">
 
-const MOLECULE_DATA = {"ringR":1.3949,"source":"pubchem","fetchedAt":"2026-08-28T16:27:11.870Z","molecules":{"benzene":{"name":"Benzene","zh":"苯","formula":"C6H6","fragments":[]},"toluene":{"name":"Toluene","zh":"甲苯","formula":"C7H8","fragments":[{"pos":5,"group":"CH3"}]},"anisole":{"name":"Anisole","zh":"苯甲醚","formula":"C7H8O","fragments":[{"pos":2,"group":"OMe"}]},"phenol":{"name":"Phenol","zh":"苯酚","formula":"C6H6O","fragments":[{"pos":0,"group":"OH"}]},"aniline":{"name":"Aniline","zh":"苯胺","formula":"C6H7N","fragments":[{"pos":0,"group":"NH2"}]},"fluorobenzene":{"name":"Fluorobenzene","zh":"氟苯","formula":"C6H5F","fragments":[{"pos":5,"group":"F"}]},"chlorobenzene":{"name":"Chlorobenzene","zh":"氯苯","formula":"C6H5Cl","fragments":[{"pos":5,"group":"Cl"}]},"benzonitrile":{"name":"Benzonitrile","zh":"苯甲腈","formula":"C7H5N","fragments":[{"pos":3,"group":"CN"}]},"nitrobenzene":{"name":"Nitrobenzene","zh":"硝基苯","formula":"C6H5NO2","fragments":[{"pos":2,"group":"NO2"}]},"benzaldehyde":{"name":"Benzaldehyde","zh":"苯甲醛","formula":"C7H6O","fragments":[{"pos":3,"group":"CHO"}]},"benzoicacid":{"name":"Benzoic acid","zh":"苯甲酸","formula":"C7H6O2","fragments":[{"pos":3,"group":"COOH"}]},"benzotrifluoride":{"name":"Benzotrifluoride","zh":"三氟甲苯","formula":"C7H5F3","fragments":[{"pos":2,"group":"CF3"}]}},"fragments":{"CH3":{"atoms":[{"el":"C","p":[1.4916,0,0]},{"el":"H","p":[1.8867,0.8802,0.5186]},{"el":"H","p":[1.8869,-0.8807,0.5177]},{"el":"H","p":[1.8672,0.0006,-1.028]}],"bonds":[[0,1,1],[0,2,1],[0,3,1]],"attachOrder":1},"OMe":{"atoms":[{"el":"O","p":[1.3608,0,0]},{"el":"C","p":[2.0104,1.2705,0.0012]},{"el":"H","p":[1.785,1.8368,0.9112]},{"el":"H","p":[1.7851,1.8385,-0.9078]},{"el":"H","p":[3.089,1.082,0.001]}],"bonds":[[0,1,1],[1,2,1],[1,3,1],[1,4,1]],"attachOrder":1},"OH":{"atoms":[{"el":"O","p":[1.3611,0,0]},{"el":"H","p":[1.6762,-0.9202,0.0002]}],"bonds":[[0,1,1]],"attachOrder":1},"NH2":{"atoms":[{"el":"N","p":[1.4105,0,0]},{"el":"H","p":[1.9167,0.8756,-0.0012]},{"el":"H","p":[1.9167,-0.8755,-0.0015]}],"bonds":[[0,1,1],[0,2,1]],"attachOrder":1},"F":{"atoms":[{"el":"F","p":[1.3393,0,0]}],"bonds":[],"attachOrder":1},"Cl":{"atoms":[{"el":"Cl","p":[1.7213,0,0]}],"bonds":[],"attachOrder":1},"CN":{"atoms":[{"el":"C","p":[1.429,0,0]},{"el":"N","p":[2.5909,0.0001,0.0001]}],"bonds":[[1,0,3]],"attachOrder":1},"NO2":{"atoms":[{"el":"N","p":[1.42,0,0]},{"el":"O","p":[2.0279,1.0976,0.0003]},{"el":"O","p":[2.0279,-1.0976,0]}],"bonds":[[1,0,1],[2,0,2]],"attachOrder":1},"CHO":{"atoms":[{"el":"C","p":[1.4542,0,0]},{"el":"O","p":[2.1282,-1.0339,-0.0002]},{"el":"H","p":[1.9492,0.986,0.0006]}],"bonds":[[1,0,2],[0,2,1]],"attachOrder":1},"CF3":{"atoms":[{"el":"C","p":[1.4915,0,0]},{"el":"F","p":[2.0388,1.2515,-0.0019]},{"el":"F","p":[2.0382,-0.6259,1.0841]},{"el":"F","p":[2.0166,-0.6308,-1.0904]}],"bonds":[[1,0,1],[2,0,1],[3,0,1]],"attachOrder":1},"COOH":{"atoms":[{"el":"C","p":[1.4542,0,0]},{"el":"O","p":[1.9748,-1.2578,0.0002]},{"el":"O","p":[2.1704,1.0067,0.0007]},{"el":"H","p":[2.9558,-1.2467,0.0008]}],"bonds":[[1,0,1],[1,3,1],[2,0,2]],"attachOrder":1}},"fragSource":"pubchem"};
+const MOLECULE_DATA = {"ringR":1.3949,"source":"pubchem","fetchedAt":"2026-08-28T16:27:11.870Z","molecules":{"benzene":{"name":"Benzene","zh":"苯","formula":"C6H6","fragments":[]},"toluene":{"name":"Toluene","zh":"甲苯","formula":"C7H8","fragments":[{"pos":5,"group":"CH3"}]},"anisole":{"name":"Anisole","zh":"苯甲醚","formula":"C7H8O","fragments":[{"pos":2,"group":"OMe"}]},"phenol":{"name":"Phenol","zh":"苯酚","formula":"C6H6O","fragments":[{"pos":0,"group":"OH"}]},"aniline":{"name":"Aniline","zh":"苯胺","formula":"C6H7N","fragments":[{"pos":0,"group":"NH2"}]},"fluorobenzene":{"name":"Fluorobenzene","zh":"氟苯","formula":"C6H5F","fragments":[{"pos":5,"group":"F"}]},"chlorobenzene":{"name":"Chlorobenzene","zh":"氯苯","formula":"C6H5Cl","fragments":[{"pos":5,"group":"Cl"}]},"benzonitrile":{"name":"Benzonitrile","zh":"苯甲腈","formula":"C7H5N","fragments":[{"pos":3,"group":"CN"}]},"nitrobenzene":{"name":"Nitrobenzene","zh":"硝基苯","formula":"C6H5NO2","fragments":[{"pos":2,"group":"NO2"}]},"benzaldehyde":{"name":"Benzaldehyde","zh":"苯甲醛","formula":"C7H6O","fragments":[{"pos":3,"group":"CHO"}]},"benzoicacid":{"name":"Benzoic acid","zh":"苯甲酸","formula":"C7H6O2","fragments":[{"pos":3,"group":"COOH"}]},"benzotrifluoride":{"name":"Benzotrifluoride","zh":"三氟甲苯","formula":"C7H5F3","fragments":[{"pos":2,"group":"CF3"}]}},"fragments":{"CH3":{"atoms":[{"el":"C","p":[1.4916,0,0]},{"el":"H","p":[1.8867,0.8802,0.5186]},{"el":"H","p":[1.8869,-0.8807,0.5177]},{"el":"H","p":[1.8672,0.0006,-1.028]}],"bonds":[[0,1,1],[0,2,1],[0,3,1]],"attachOrder":1},"OMe":{"atoms":[{"el":"O","p":[1.3608,0,0]},{"el":"C","p":[2.0104,1.2705,0.0012]},{"el":"H","p":[1.785,1.8368,0.9112]},{"el":"H","p":[1.7851,1.8385,-0.9078]},{"el":"H","p":[3.089,1.082,0.001]}],"bonds":[[0,1,1],[1,2,1],[1,3,1],[1,4,1]],"attachOrder":1},"OH":{"atoms":[{"el":"O","p":[1.3611,0,0]},{"el":"H","p":[1.6762,-0.9202,0.0002]}],"bonds":[[0,1,1]],"attachOrder":1},"NH2":{"atoms":[{"el":"N","p":[1.4105,0,0]},{"el":"H","p":[1.9167,0.8756,-0.0012]},{"el":"H","p":[1.9167,-0.8755,-0.0015]}],"bonds":[[0,1,1],[0,2,1]],"attachOrder":1},"F":{"atoms":[{"el":"F","p":[1.3393,0,0]}],"bonds":[],"attachOrder":1},"Cl":{"atoms":[{"el":"Cl","p":[1.7213,0,0]}],"bonds":[],"attachOrder":1},"CN":{"atoms":[{"el":"C","p":[1.429,0,0]},{"el":"N","p":[2.5909,0.0001,0.0001]}],"bonds":[[1,0,3]],"attachOrder":1},"NO2":{"atoms":[{"el":"N","p":[1.42,0,0]},{"el":"O","p":[2.0279,1.0976,0.0003]},{"el":"O","p":[2.0279,-1.0976,0]}],"bonds":[[1,0,1],[2,0,2]],"attachOrder":1},"CHO":{"atoms":[{"el":"C","p":[1.4542,0,0]},{"el":"O","p":[2.1282,-1.0339,-0.0002]},{"el":"H","p":[1.9492,0.986,0.0006]}],"bonds":[[1,0,2],[0,2,1]],"attachOrder":1},"CF3":{"atoms":[{"el":"C","p":[1.4915,0,0]},{"el":"F","p":[2.0388,1.2515,-0.0019]},{"el":"F","p":[2.0382,-0.6259,1.0841]},{"el":"F","p":[2.0166,-0.6308,-1.0904]}],"bonds":[[1,0,1],[2,0,1],[3,0,1]],"attachOrder":1},"COOH":{"atoms":[{"el":"C","p":[1.4542,0,0]},{"el":"O","p":[1.9748,-1.2578,0.0002]},{"el":"O","p":[2.1704,1.0067,0.0007]},{"el":"H","p":[2.9558,-1.2467,0.0008]}],"bonds":[[1,0,1],[1,3,1],[2,0,2]],"attachOrder":1},"COCH3":{"atoms":[{"el":"C","p":[1.454,0,0]},{"el":"O","p":[2.1395,-1.0355,0.0007]},{"el":"C","p":[2.1917,1.3282,0.0004]},{"el":"H","p":[1.9538,1.8973,-0.9022]},{"el":"H","p":[3.2703,1.1394,0]},{"el":"H","p":[1.9541,1.8964,0.9035]}],"bonds":[[1,0,2],[0,2,1],[2,3,1],[2,4,1],[2,5,1]],"attachOrder":1},"COOMe":{"atoms":[{"el":"C","p":[1.4541,0,0]},{"el":"O","p":[1.9575,-1.2724,-0.0006]},{"el":"O","p":[2.1545,1.0212,0.0015]},{"el":"C","p":[3.3831,-1.4043,0.0006]},{"el":"H","p":[3.8032,-0.947,0.9012]},{"el":"H","p":[3.8048,-0.9455,-0.8986]},{"el":"H","p":[3.6264,-2.4699,-0.0001]}],"bonds":[[1,0,1],[1,3,1],[2,0,2],[3,4,1],[3,5,1],[3,6,1]],"attachOrder":1},"CONH2":{"atoms":[{"el":"C","p":[1.4542,0,0]},{"el":"O","p":[2.1027,-1.0609,-0.0195]},{"el":"N","p":[2.1019,1.2321,0.0034]},{"el":"H","p":[1.6545,2.1393,0.0146]},{"el":"H","p":[3.1169,1.2591,-0.0035]}],"bonds":[[1,0,2],[2,0,1],[2,3,1],[2,4,1]],"attachOrder":1}},"fragSource":"pubchem"};
+/* ================= 电子云课堂 · 课程内容（纯数据，无 DOM / three.js） =================
+   教学定位：这是半定量可视化课程，不是量子化学计算。
+   - 每课 3 步，步骤里的 setup 由 Classroom UI 执行（载入分子 / 模式 / 面板）。
+   - quiz.answer 为 options 的 0-based 下标；24 道检查点用于课堂互动，不进入评分。
+   - 文案中的数值与 parts/03_core.js、docs/ALPHA_H_ACIDITY.md 的模型一致；
+     修改模型常数时请同步本文件与 docs/CLASSROOM.md。
+*/
+const CLASSROOM_VERSION = "2.11.0";
+
+const CLASSROOM_UNITS = [
+  {
+    id: "language", no: "01", title: "电子云的语言", en: "THE LANGUAGE OF CLOUDS",
+    subtitle: "先学会读图，再谈电子效应。", tone: "cyan"
+  },
+  {
+    id: "pi", no: "02", title: "π 电子的秩序", en: "ORDER OF π ELECTRONS",
+    subtitle: "共轭让电子跨越键与键之间的边界。", tone: "violet"
+  },
+  {
+    id: "structure", no: "03", title: "结构与酸性", en: "STRUCTURE & ACIDITY",
+    subtitle: "取代基如何改写一个分子的电子性格。", tone: "copper"
+  },
+  {
+    id: "materials", no: "04", title: "从分子到材料", en: "FROM MOLECULES TO MATERIALS",
+    subtitle: "周期、配位，以及真实量子数据的入口。", tone: "teal"
+  }
+];
+
+const CLASSROOM_LESSONS = [
+  {
+    id: "cloud", unit: "language", no: 1,
+    title: "电子云不是轨道",
+    en: "A CLOUD, NOT AN ORBIT",
+    question: "云越亮，电子就越多吗？",
+    summary: "先把粒子云读对：亮度对应概率密度，而不是电子运动的轨迹。",
+    minutes: 5, tone: "cyan",
+    goals: ["区分电子云与经典轨道", "用 ρ 读数比较空间位置", "知道色图只改变视觉映射"],
+    steps: [
+      {
+        title: "先看一朵苯的电子云",
+        setup: { molecule: "benzene", mode: "total", },
+        body: "画面里的每一个粒子都不是一颗电子。粒子按电子密度加权采样，所以<b>越亮的区域，电子出现的概率越高</b>。这是概率云，不是电子绕核运动的轨迹。",
+        observe: "先不要动。观察苯环上下两片更密的云，以及环中心相对稀疏的区域。",
+        try: "按住拖动旋转，滚轮缩放，从侧面看 π 云的厚度。",
+        quiz: {
+          q: "粒子云中更亮、更密的区域表示什么？",
+          options: ["那里的电子数量一定更多", "电子出现在那里的概率更高", "那里的电子运动得更快"],
+          answer: 1,
+          explain: "粒子云是概率密度的可视化。亮点多表示采样到该处的概率更高，而不是数出了更多电子。"
+        }
+      },
+      {
+        title: "把鼠标停在碳原子上",
+        setup: { molecule: "benzene", mode: "total", },
+        body: "悬停任意一个碳原子，会显示相对电子密度 ρ。苯环的基准值定义为 1.00；这个读数随显示模式（Total / Inductive / Resonance）实时变化。",
+        observe: "依次悬停六个碳。苯的对称性意味着六个碳的 ρ 应该相同——它们都等于 1.00。",
+        try: "记住这个基准：后面所有“更富”或“更缺”的判断，都是相对它而言。",
+        quiz: {
+          q: "如果某个碳显示 ρ = 1.20，最合理的解释是？",
+          options: ["它比苯环基准多出 20% 的电子数", "它的相对电子密度高于苯环基准", "它已经失去一个电子"],
+          answer: 1,
+          explain: "ρ 是半定量模型里的相对密度读数，不是电子计数。它描述趋势，不是精确的量子化学布居数。"
+        }
+      },
+      {
+        title: "换一张色图，数据并没有变",
+        setup: { molecule: "benzene", mode: "total", colormap: "viridis" },
+        body: "顶栏（或本步骤内的快捷按钮）的色图选择器把同一个密度场映射成不同颜色。Plasma、Inferno、Viridis 或 Cyan Glow 只改变视觉编码，不改变粒子位置，也不改变物理量。",
+        observe: "依次切换几张色图。密度高的区域始终更亮，只是颜色不同。",
+        try: "在课程结束后打开 Quantum Data，导入真实 Cube，仍然使用同一套色图。",
+        quiz: {
+          q: "切换色图时，哪一项发生了变化？",
+          options: ["电子密度的数值", "分子的几何结构", "密度到颜色的映射"],
+          answer: 2,
+          explain: "色图只是把数值映射为颜色。数据、几何与采样权重都不变。"
+        }
+      }
+    ],
+    takeaway: "你已能区分“云”和“轨道”：画面的亮度是概率密度，ρ 读数是相对基准，色图只是视觉编码。"
+  },
+  {
+    id: "induction", unit: "language", no: 2,
+    title: "诱导效应：电负性的拉力",
+    en: "INDUCTION: THE PULL OF ELECTRONEGATIVITY",
+    question: "为什么氟苯的环更“缺电子”？",
+    summary: "沿 σ 骨架传递的静电拉扯，不需要 π 电子参与。",
+    minutes: 5, tone: "cyan",
+    goals: ["理解 σ 诱导的远近衰减", "比较 F 与 CH₃ 的方向", "知道诱导与共轭可以相互竞争"],
+    steps: [
+      {
+        title: "把共轭关掉，只看诱导",
+        setup: { molecule: "fluorobenzene", mode: "inductive", },
+        body: "Inductive 模式只打开诱导项。氟的 σ<sub>I</sub> = +0.54，是强吸电子基；它沿 C–F 键把电子密度往环外拉。",
+        observe: "看 C–F 一侧与环的另一侧。靠近氟的区域明显更暗，远端仍有影响但已经减弱。",
+        try: "旋转到侧面，比较环平面的上下方：诱导模式主要改变骨架上的电子分布。",
+        quiz: {
+          q: "氟苯中，氟对苯环的诱导效应是？",
+          options: ["给电子", "吸电子", "没有影响"],
+          answer: 1,
+          explain: "F 的电负性远高于 C，σ<sub>I</sub> 为正表示吸电子。诱导效应通过 σ 骨架传递，并随距离衰减。"
+        }
+      },
+      {
+        title: "换一个弱给电子的甲基",
+        setup: { molecule: "toluene", mode: "inductive", },
+        body: "甲苯的甲基 σ<sub>I</sub> ≈ −0.01，诱导效应很弱；它主要通过超共轭向环内弱给电子。对比氟苯，方向正好相反。",
+        observe: "甲苯的环没有出现氟苯那样一侧明显变暗的“抽空”现象。",
+        try: "在两瓶样本之间来回切换：氟苯 → 甲苯 → 氟苯，观察密度重心移动。",
+        quiz: {
+          q: "在诱导模式下，哪个分子的苯环更富电子？",
+          options: ["氟苯", "甲苯", "两者一样"],
+          answer: 1,
+          explain: "甲基弱给电子，氟强吸电子。这个比较只讨论诱导项，不包含共轭。"
+        }
+      },
+      {
+        title: "当诱导与共轭方向相反",
+        setup: { molecule: "fluorobenzene", mode: "total", },
+        body: "氟还有孤对电子，可以通过 π 共轭向环内给电子（+M）。诱导吸电子、共轭给电子，两个方向相反；氟苯的总效应仍以诱导吸电子为主。",
+        observe: "切到 Total：环的净结果没有 Inductive 模式那么极端，但整体仍偏向缺电子。",
+        try: "点击环上任意碳，弹出基团选择器；试试把 F 换成 CF₃、NO₂ 或 NH₂，比较方向。",
+        quiz: {
+          q: "氟苯的净电子效应是？",
+          options: ["强给电子", "强吸电子", "给电子与吸电子完全抵消"],
+          answer: 1,
+          explain: "F 的 −I 强于 +M，净效应吸电子。σ<sub>p</sub> ≈ +0.06 仍为正，说明对位也略缺电子。"
+        }
+      }
+    ],
+    takeaway: "诱导效应是 σ 骨架上的静电拉力，方向和强度由电负性差决定；当共轭参与时，要比较两项的净结果。"
+  },
+  {
+    id: "resonance", unit: "pi", no: 3,
+    title: "共轭：电子的接力",
+    en: "CONJUGATION: THE π RELAY",
+    question: "孤对电子如何跑到环的另一侧？",
+    summary: "π 体系把取代基的给电子或吸电子能力送到邻位与对位。",
+    minutes: 5, tone: "violet",
+    goals: ["识别 +M 与 −M 的方向", "理解邻/对位的选择性", "比较诱导与共轭的竞争"],
+    steps: [
+      {
+        title: "苯酚：氧的孤对进入环",
+        setup: { molecule: "phenol", mode: "resonance", },
+        body: "羟基氧上有一对孤对电子，可以通过 p–π 共轭进入苯环。共振模式单独显示这一项：电子密度被送到<b>邻位和对位</b>。",
+        observe: "对比邻位、间位、对位三个区域。邻位与对位的云更密，间位相对较空。",
+        try: "点开左下角图例里的 OH 徽章，查看 σ<sub>I</sub> 与 σ<sub>R</sub> 的分解。",
+        quiz: {
+          q: "苯酚的 −OH 主要通过哪种方式向环内给电子？",
+          options: ["σ 诱导", "+M 共轭", "−M 共轭"],
+          answer: 1,
+          explain: "氧的孤对通过 p–π 共轭给电子，σ<sub>p</sub> = −0.37，邻/对位增密。"
+        }
+      },
+      {
+        title: "硝基苯：反向的接力",
+        setup: { molecule: "nitrobenzene", mode: "resonance", },
+        body: "硝基没有可给出的孤对，而是把环上的 π 电子拉向自己。这是 −M 共轭，同样在邻位与对位留下电子密度的“空洞”。",
+        observe: "与苯酚对照：苯酚的环上出现亮斑，硝基苯的环上出现暗斑。",
+        try: "在 Resonance 与 Total 之间切换。Total 模式把诱导与共轭叠加，方向一致时效果更强。",
+        quiz: {
+          q: "硝基苯的 −NO₂ 通过共轭向环内？",
+          options: ["给电子", "吸电子", "既不给出也不吸收"],
+          answer: 1,
+          explain: "−NO₂ 是强 −M 基，σ<sub>p</sub> = +0.78。它与 −I 方向一致，使环明显缺电子。"
+        }
+      },
+      {
+        title: "氟的“双重身份”",
+        setup: { molecule: "fluorobenzene", mode: "total", },
+        body: "氟是理解竞争的好例子：诱导上强吸电子（−I），共轭上弱给电子（+M）。只看一个模式会得到片面的结论，必须看总效应。",
+        observe: "先在 Resonance 看邻/对位的弱增密，再回 Total 看净结果。",
+        try: "把 F 换成 NH₂，对比“强 +M”如何改写整个环的密度分布。",
+        quiz: {
+          q: "对氟苯而言，最准确的描述是？",
+          options: ["只有吸电子", "只有给电子", "诱导吸电子、共轭给电子，净效应吸电子"],
+          answer: 2,
+          explain: "F 的 −I 大于 +M，因此总效应仍是吸电子；但环上的邻/对位并非完全均匀。"
+        }
+      }
+    ],
+    takeaway: "共轭把取代基的电子效应送到邻/对位；判断净结果时，永远要把诱导与共轭放在一起看。"
+  },
+  {
+    id: "aromatic", unit: "pi", no: 4,
+    title: "芳香性：4n + 2 的判据",
+    en: "AROMATICITY: THE 4n + 2 RULE",
+    question: "为什么苯特别稳定？",
+    summary: "用创造模式画出环，观察 Hückel 规则如何自动识别芳香性。",
+    minutes: 5, tone: "violet",
+    goals: ["理解 4n+2 的 π 电子计数", "区分芳香环与饱和环", "知道工具自动芳香化的边界"],
+    steps: [
+      {
+        title: "画一个交替单双的六元环",
+        setup: { molecule: "benzene", mode: "total", creator: true, creatorLoad: "benzene" },
+        body: "创造模式把交替单双键的六元环识别为芳香环，并按 Hückel 规则芳香化。苯有 6 个 π 电子：4n + 2 中取 n = 1。",
+        observe: "左侧画布显示六元环，应用后会识别为 Benzene。3D 视图中的六个 C–C 键长趋于一致。",
+        try: "在画布上继续加碳或改变键级，观察识别结果如何变化。",
+        quiz: {
+          q: "苯的 π 电子数是多少？",
+          options: ["4", "6", "8"],
+          answer: 1,
+          explain: "六个碳各提供一个 p 电子，共 6 个 π 电子；4n + 2 中 n = 1。"
+        }
+      },
+      {
+        title: "饱和环为什么不芳香",
+        setup: { molecule: "benzene", mode: "total", creator: true },
+        body: "环己烷全部是单键，没有连续的 p 轨道，也没有离域 π 体系。工具不会把全单键的环自动芳香化，它保持 sp³ 碳架。",
+        observe: "创造模式只画碳架；芳香化判据是“交替单双 + 4n+2”，不是“看起来像六元环”。",
+        try: "试着画一个全单键的六元环，再把它改成交替单双，比较识别结果。",
+        quiz: {
+          q: "环己烷是否满足芳香性判据？",
+          options: ["满足，因为是六元环", "不满足，因为没有离域 π 体系", "只有在加热时满足"],
+          answer: 1,
+          explain: "六元环只是形状。芳香性需要平面、环状、连续共轭，并且 π 电子数满足 4n+2。"
+        }
+      },
+      {
+        title: "把规则推广到更大的环",
+        setup: { molecule: "benzene", mode: "total", creator: true },
+        body: "4n+2 不只属于苯。n = 0 是 2 个 π 电子，n = 2 是 10 个 π 电子。萘有 10 个 π 电子，因此也芳香。",
+        observe: "记住计数方式：数参与共轭的 p 电子，而不是数碳原子或双键个数。",
+        try: "在创造模式里搭一个共轭片段，看看工具能否识别；不能识别时，它不会假装芳香。",
+        quiz: {
+          q: "下列哪一组 π 电子数满足 4n + 2？",
+          options: ["4 和 8", "6 和 10", "5 和 7"],
+          answer: 1,
+          explain: "6 = 4×1+2，10 = 4×2+2。4 和 8 属于 4n，是反芳香/非芳香体系常见的计数。"
+        }
+      }
+    ],
+    takeaway: "芳香性不是“六元环”的同义词；只有连续共轭且 π 电子数为 4n+2 的环状体系才满足 Hückel 判据。"
+  },
+  {
+    id: "substituents", unit: "structure", no: 5,
+    title: "给电子还是吸电子？",
+    en: "ELECTRON-DONATING OR WITHDRAWING?",
+    question: "一个取代基如何改写整个环？",
+    summary: "用 σ 常数把诱导与共轭拆开，读懂取代基的“电子性格”。",
+    minutes: 6, tone: "copper",
+    goals: ["读图例中的 σ<sub>I</sub>/σ<sub>R</sub> 分解", "比较 OMe、NH₂、NO₂ 的方向", "知道 σ 常数是经验参数"],
+    steps: [
+      {
+        title: "从苯甲醚开始",
+        setup: { molecule: "anisole", mode: "total", },
+        body: "甲氧基的 σ<sub>p</sub> = −0.27：对位给电子。氧的孤对通过共轭进入环，同时氧的电负性又带来诱导吸电子。总效应由两者共同决定。",
+        observe: "看环上邻/对位与间位的差异。Total 模式把两项叠加，读数是净结果。",
+        try: "切换 Resonance，单独看共轭给电子把密度送到哪里。",
+        quiz: {
+          q: "OMe 的 σ<sub>p</sub> = −0.27 说明它对位主要？",
+          options: ["给电子", "吸电子", "没有共轭作用"],
+          answer: 0,
+          explain: "σ<sub>p</sub> 为负表示对位电子密度增加。OMe 的 +M 共轭强于其 −I 诱导。"
+        }
+      },
+      {
+        title: "把基团拆成两项看",
+        setup: { molecule: "anisole", mode: "total", info: "OMe" },
+        body: "点开图例里的 OMe 徽章。σ<sub>I</sub> = +0.30 表示诱导吸电子；σ<sub>p</sub> − σ<sub>m</sub> = −0.39 表示共轭给电子。符号相反并不矛盾，它们描述的是不同的传递机制。",
+        observe: "信息卡里同时列出 Inductive、Resonance 与 Overall。先看方向，再看大小。",
+        try: "再点开 NO₂：σ<sub>I</sub> 与 σ<sub>R</sub> 同为正，两项都吸电子，效果叠加。",
+        quiz: {
+          q: "OMe 的 σ<sub>I</sub> = +0.30 表示？",
+          options: ["诱导给电子", "诱导吸电子", "共轭给电子"],
+          answer: 1,
+          explain: "σ<sub>I</sub> 为正表示诱导吸电子。氧的电负性把 σ 电子拉向自己，但它同时又能通过 π 共轭给出电子。"
+        }
+      },
+      {
+        title: "把最强的给体与最强的受体放在一起",
+        setup: { molecule: "aniline", mode: "total", },
+        body: "NH₂ 是最强的 +M 基之一（σ<sub>p</sub> = −0.66），NO₂ 是强 −M/−I 基（σ<sub>p</sub> = +0.78）。在推-拉体系里，两者会进一步增强共轭。",
+        observe: "在苯胺与硝基苯之间切换，比较环内亮暗分布的方向。",
+        try: "点击环上碳，尝试把 NH₂ 换成 NO₂，观察整个环的密度翻转。",
+        quiz: {
+          q: "下列取代基中，+M 给电子能力最强的是？",
+          options: ["NH₂", "OH", "OMe"],
+          answer: 0,
+          explain: "σ<sub>p</sub>：NH₂ −0.66，OH −0.37，OMe −0.27。氮的给电子共轭最强。"
+        }
+      }
+    ],
+    takeaway: "取代基的电子性格由诱导与共轭共同决定；σ 常数是经验参数，用来比较趋势，不是量子化学计算值。"
+  },
+  {
+    id: "acid", unit: "structure", no: 6,
+    title: "α-H 酸性：共轭碱的稳定",
+    en: "α-H ACIDITY: STABILIZING THE CONJUGATE BASE",
+    question: "为什么乙酰丙酮比丙酮酸得多？",
+    summary: "用半定量 pKa 锚点，把“酸性”与共轭碱的离域稳定联系起来。",
+    minutes: 6, tone: "copper",
+    goals: ["识别 α-H 位点", "理解共轭碱稳定与 pKa 的关系", "知道这是半定量估算而非量子计算"],
+    steps: [
+      {
+        title: "找到丙酮的 α-H",
+        setup: { molecule: "benzene", mode: "total", creator: true, acidExample: "acetone" },
+        body: "α-H 是与羰基相邻的 sp³ C–H。丙酮的水相 pKa ≈ 19.3；去质子后，负电荷可以被羰基的 π* 轨道离域稳定。",
+        observe: "打开 α-H 面板后，α-H 球被高亮。悬停高亮的 H，可看到 pKa、位点类型与溶剂说明。",
+        try: "切换 ① 高亮 / ② 共轭箭头 / ③ 去质子示意，观察三种表达。",
+        quiz: {
+          q: "丙酮 α-H 的水相 pKa 约为？",
+          options: ["9.0", "19.3", "41"],
+          answer: 1,
+          explain: "丙酮约 19.3；9.0 是乙酰丙酮，41 是甲苯的苄位 C–H。数值是文献锚点的半定量估算。"
+        }
+      },
+      {
+        title: "两个羰基的接力",
+        setup: { molecule: "benzene", mode: "total", creator: true, acidExample: "acetylacetone" },
+        body: "乙酰丙酮有两个羰基，共轭碱的负电荷可以同时离域到两侧，稳定性显著提高，pKa 降到 ≈ 9.0。酸的强弱，本质上是共轭碱的稳定程度。",
+        observe: "对比丙酮与乙酰丙酮的位点列表：pKa 数值与酸性色阶的位置明显不同。",
+        try: "点一下乙酰丙酮的 α-H，再用 ② 共轭箭头看两侧羰基如何分担负电荷。",
+        quiz: {
+          q: "乙酰丙酮酸性更强的主要原因是？",
+          options: ["分子更大", "共轭碱可被两个羰基离域稳定", "甲基更多"],
+          answer: 1,
+          explain: "两个羰基共同稳定烯醇负离子，降低去质子化的能量代价，因此 pKa 更小。"
+        }
+      },
+      {
+        title: "去质子示意不是新分子",
+        setup: { molecule: "benzene", mode: "total", creator: true, acidExample: "acetone" },
+        body: "③ 去质子示意会隐藏真实的 H，画出一个外移的 H⁺ 与 α-C 的 δ⁻ 光晕。它只是讲解图，不改变分子拓扑，也不改变粒子密度场。",
+        observe: "切换到 ③ 档，注意 α-C 周围的 δ⁻ 标记与离去的 H⁺。退出该档后结构恢复。",
+        try: "尝试把 α-H 换成更强的吸电子基（如 CN、NO₂），观察半定量 pKa 的变化方向。",
+        quiz: {
+          q: "去质子示意模式会修改当前分子的真实拓扑吗？",
+          options: ["会，生成去质子化产物", "不会，只是显示示意", "会，并重新计算电子密度"],
+          answer: 1,
+          explain: "它只改变显示，不改原子列表、键或粒子场。pKa 是模型估算，不是从电子云反推的量子结果。"
+        }
+      }
+    ],
+    takeaway: "酸性的统一语言是共轭碱的稳定性：离域越充分，pKa 越小。这里的数值是水相文献锚点的半定量比较，不跨溶剂换算。"
+  },
+  {
+    id: "crystal", unit: "materials", no: 7,
+    title: "晶体：周期与配位",
+    en: "CRYSTALS: PERIODICITY & COORDINATION",
+    question: "为什么晶胞显示 27 个球，却只算 8 个原子？",
+    summary: "走进 Crystal Lab：周期镜像、边界折算与真实结构弛豫。",
+    minutes: 6, tone: "teal",
+    goals: ["建立晶胞与周期镜像的概念", "理解边界原子折算", "分清结构弛豫与电子密度计算"],
+    steps: [
+      {
+        title: "载入岩盐 NaCl",
+        setup: { molecule: "benzene", mode: "total", crystal: "NaCl" },
+        body: "晶体实验室用周期晶格描述固体。NaCl 的岩盐结构中，每个 Na⁺ 周围有 6 个 Cl⁻，每个 Cl⁻ 周围也有 6 个 Na⁺，配位数都是 6。",
+        observe: "点下方「打开晶体实验室」按钮；左侧会自动载入 NaCl 的 1×1×1 晶胞。旋转模型看八面体配位，看完点右上角 ✕ 返回课堂。",
+        try: "点击任意球，右侧会显示它的独立位点与近邻信息。",
+        quiz: {
+          q: "NaCl 岩盐结构中 Na⁺ 的配位数是？",
+          options: ["4", "6", "8"],
+          answer: 1,
+          explain: "岩盐是面心立方双原子结构，阳离子与阴离子均为 6 配位（八面体）。"
+        }
+      },
+      {
+        title: "边界球为什么只算一部分",
+        setup: { molecule: "benzene", mode: "total", crystal: "NaCl" },
+        body: "以单套 FCC 子晶格为例：1×1×1 显示 14 个球 = 8 个角 × 1/8 + 6 个面 × 1/2 = 4 个独立原子。NaCl 由 Na⁺ 与 Cl⁻ 两套 FCC 子晶格组成，所以界面显示 27 个球，折算为 8 个原子。显示的是几何图像，计算与导出只数独立原子。",
+        observe: "点下方按钮重新打开晶体实验室，看右侧的成分与原子数读数：NaCl 的 1×1×1 显示 27 个球，独立原子数为 8。切换超胞尺寸，观察显示球数与独立原子数的关系。",
+        try: "点击一个角上的球，注意它与相邻晶胞共享；替换它会同时改变所有镜像。",
+        quiz: {
+          q: "对单套 FCC 子晶格，14 个显示球折算为多少个独立原子？",
+          options: ["4", "8", "14"],
+          answer: 0,
+          explain: "8 个角各占 1/8，6 个面各占 1/2，总计 4。NaCl 有两套子晶格，因此独立原子数为 8。"
+        }
+      },
+      {
+        title: "能弛豫结构，但不生成电子云",
+        setup: { molecule: "benzene", mode: "total", crystal: "NaCl" },
+        body: "Crystal Lab 可选本地 MACE-MPA-0 引擎做结构弛豫，比较能量、力与位移；它<b>不计算电子密度</b>。真实电子密度需要在外部 DFT 软件中算完后，经 Quantum Data 导入 Cube 或 CHGCAR。",
+        observe: "点下方按钮打开晶体实验室；右侧结果栏比较的是结构量，电子密度的入口始终是 Quantum Data。看完点右上角 ✕ 返回课堂。",
+        try: "在本机运行引擎后，试试 02 位点与掺杂，或导出 POSCAR 做外部 DFT。",
+        quiz: {
+          q: "晶体实验室会直接计算并输出电子密度吗？",
+          options: ["会，由 MACE 生成", "不会，只做结构建模与弛豫", "只有金属会"],
+          answer: 1,
+          explain: "MACE 是机器学习势，输出结构能量与力，不输出电子波函数或密度。真实密度仍需 DFT 等外部计算。"
+        }
+      }
+    ],
+    takeaway: "晶体图像要把“显示镜像”和“独立原子”分开；结构弛豫与电子密度计算是两条不同的证据链。"
+  },
+  {
+    id: "quantum", unit: "materials", no: 8,
+    title: "真实数据：从模型到 DFT",
+    en: "REAL DATA: FROM MODEL TO DFT",
+    question: "什么时候该相信粒子云，什么时候该导入 Cube？",
+    summary: "认识 Quantum Data：本地解析真实标量场，并诚实标注数据来源。",
+    minutes: 6, tone: "teal",
+    goals: ["知道 Cube/CHGCAR 的导入边界", "区分电子密度与分子轨道", "明确半定量与量子数据的差别"],
+    steps: [
+      {
+        title: "Cube 文件在本地解析",
+        setup: { molecule: "benzene", mode: "total", quantum: true },
+        body: "Quantum Data 接受 Gaussian cubegen、Multiwfn、VASP 等导出的 Cube/CHGCAR。文件只在浏览器内存中解析，不上传；上限 64 MB、400 万体素。",
+        observe: "打开面板，拖入一个 .cube 文件。状态会依次显示读取、校验、应用；成功后图例明确标注 Imported electron density。",
+        try: "没有文件也可以先按“导入”按钮查看格式说明，不会发起上传。",
+        quiz: {
+          q: "导入的 Cube 文件会被上传到服务器吗？",
+          options: ["会，用于云计算", "不会，只在本地浏览器解析", "只有超过 64 MB 才上传"],
+          answer: 1,
+          explain: "解析完全在本地内存中进行。网络仅用于加载页面依赖；没有上传接口。"
+        }
+      },
+      {
+        title: "密度场与轨道不是一回事",
+        setup: { molecule: "benzene", mode: "total", quantum: true },
+        body: "电子密度是非负标量场；分子轨道有正负相位。带符号的字段会用双色显示，并在 ψ = 0 处留下节点面。HOMO/LUMO 标签由用户指定，工具不会假装自动识别。",
+        observe: "如果导入的是轨道 Cube，图例会切换为相位色标；密度 Cube 则保持单色密度色图。",
+        try: "找一份 HOMO/LUMO Cube，对比节点面与密度云的区别。",
+        quiz: {
+          q: "分子轨道的正负相位在工具中如何显示？",
+          options: ["同一套单色密度色图", "双色相位色图", "灰球"],
+          answer: 1,
+          explain: "带符号的场使用双色 LUT，正相位暖色、负相位冷色，节点面处没有粒子。"
+        }
+      },
+      {
+        title: "给结论标注证据等级",
+        setup: { molecule: "benzene", mode: "total", quantum: true },
+        body: "半定量模式的粒子云由 Hammett/Taft σ 参数驱动，用来讲趋势；真实 Cube 来自量子化学计算，用来核对具体体系。两者不能混为一谈，也不能把半定量云当成 DFT 结果。",
+        observe: "看导入模式：Total/Inductive/Resonance 与官能团替换会被禁用并说明原因，避免把两套数据源混用。",
+        try: "用真实 Cube 验证一个你熟悉的分子，再把结论写进报告，注明数据来源。",
+        quiz: {
+          q: "半定量模式的粒子云是量子化学计算的结果吗？",
+          options: ["是，使用了密度泛函", "不是，是由经验 σ 参数驱动的教学模型", "是，但只对苯环有效"],
+          answer: 1,
+          explain: "它是半定量教学演示：Hammett/Taft σ 参数决定密度因子。只有导入的 Cube/CHGCAR 才来自外部量子计算。"
+        }
+      }
+    ],
+    takeaway: "把模型与证据分开：半定量云讲趋势，Cube/CHGCAR 讲具体体系，界面上的来源标签必须保留。"
+  }
+];
+
 /* ================= 常量与数据 ================= */
 const RING_R = MOLECULE_DATA.ringR;
 /* 元素视觉表（CPK 惯例配色 + 共价半径比例球；覆盖常见主族/过渡金属，导入 Cube 的
@@ -425,8 +931,21 @@ const GROUPS = {
   NO2:  { name:"Nitro",             zh:"硝基",     sigmaM:+0.71, sigmaP:+0.78, sigmaPlus:+0.79, sigmaMinus:+1.27, sigmaI:+0.67, desc:"强 −I（σI=+0.67）+ 强 −M（σR 常态 +0.42，推-拉时增强至 +0.92）。" },
   CHO:  { name:"Formyl",            zh:"醛基",     sigmaM:+0.35, sigmaP:+0.42, sigmaPlus:+0.73, sigmaMinus:+1.03, sigmaI:+0.30, desc:"−I（σI=+0.30）+ −M（σR 常态 +0.24，推-拉时增强至 +0.85）。" },
   COOH: { name:"Carboxyl",          zh:"羧基",     sigmaM:+0.37, sigmaP:+0.45, sigmaPlus:+0.45, sigmaMinus:+0.75, sigmaI:+0.30, desc:"−I（σI=+0.30）+ −M（σR 常态 +0.27，推-拉时增强至 +0.57）。" },
+  /* 羰基碎片（α-H 酸性来源；不新增预设分子，经 GROUP_KEYS 在创造/替换模式使用）：
+     σm/σp 取自 Hansch, Leo & Taft, Chem. Rev. 1991, 91, 165–195, Table I（COMe/COOMe/CONH2 行）；
+     σ⁺/σ⁻ 取自同文 Table V（COOR 行、COCH3 行、CONH2 行）。COCH3 与 CONH2 的 σ⁺ 文献未收录 →
+     保守回退 sigmaPlus = sigmaP（该分量不参与供体端推-拉增强，不编造数值）；两者 σ⁻ 仍有文献值，
+     受体端推-拉增强照常生效。COOMe 用 Table V 的 COOR 通用行（σ⁺=+0.48, σ⁻=+0.64；C&S 表对
+     CH3OCO 记 +0.49/+0.74，取词条更接近的 COOR 行，差异不影响受体定性）。
+     σI 取自 Carey & Sundberg, Advanced Organic Chemistry, 5th ed., Table 3.26（σI/σR 源自
+     Charton, Prog. Phys. Org. Chem. 1981, 13, 119）：Acetyl +0.28、Methoxycarbonyl +0.32；
+     CONH2 未被该表收录 → 取 HLT Table I 的 Swain–Lupton 场参数 F=+0.26 作为诱导强度代理。
+     desc 中的 σR 按引擎约定 σR = σp − 0.5σm 计算，推-拉值用 σ⁻ 代入。 */
+  COCH3:{ name:"Acetyl",            zh:"乙酰基",   sigmaM:+0.38, sigmaP:+0.50, sigmaPlus:+0.50, sigmaMinus:+0.84, sigmaI:+0.28, desc:"−I（σI=+0.28）+ −M（σR 常态 +0.31，推-拉时增强至 +0.65）：酮羰基经 π* 接受邻/对位电子密度，α-H 受活化。" },
+  COOMe:{ name:"Methoxycarbonyl",   zh:"甲氧羰基", sigmaM:+0.37, sigmaP:+0.45, sigmaPlus:+0.48, sigmaMinus:+0.64, sigmaI:+0.32, desc:"−I（σI=+0.32）+ −M（σR 常态 +0.27，推-拉时增强至 +0.46）：酯羰基吸电子，弱于酮；α-H 受活化。" },
+  CONH2:{ name:"Carbamoyl",         zh:"氨甲酰基", sigmaM:+0.28, sigmaP:+0.36, sigmaPlus:+0.36, sigmaMinus:+0.61, sigmaI:+0.26, desc:"−I（σI=+0.26）+ −M（σR 常态 +0.22，推-拉时增强至 +0.47）：酰胺 N 孤对给电子削弱羰基吸电子能力，α-H 酸性弱于酮/酯。" },
 };
-const GROUP_KEYS = ["CH3","OH","OMe","NH2","F","Cl","CF3","CN","NO2","CHO","COOH"];
+const GROUP_KEYS = ["CH3","OH","OMe","NH2","F","Cl","CF3","CN","NO2","CHO","COOH","COCH3","COOMe","CONH2"];
 const MODE_COLORS = {
   total:     { a:[0.49,0.76,1.00], b:[0.82,0.92,1.00] },
   inductive: { a:[1.00,0.70,0.36], b:[1.00,0.86,0.64] },
@@ -1590,6 +2109,469 @@ function matchCloudTargetsAsync(oldPos, targets, count, onDone){
     }
   });
 }
+
+/* ================= α-H 酸性（半定量模型 · 水相参考标度） ================= */
+/* 识别：与 π-受体（C=O / C≡N / NO₂ / 芳环）直接相邻的 sp³ 碳上的 C–H。
+   估算：文献基型锚点（水相 pKa）+ 可解释修正（双活化、α-位诱导取代、α-烷基、芳基共轭）。
+   这是教学用半定量模型，不是量子 pKa 计算；未做溶剂 / 温度 / 位阻校正，
+   只适合同一标度内的相对比较。文献锚点、校正对与缺失数据见 docs/ALPHA_H_ACIDITY.md。
+   本文件不依赖 DOM / three.js，可用 Node 直接加载做验证。 */
+
+const ACID_SOLVENT = "水相参考（~25 °C）";
+
+/* 酸性等级（按估算 pKa 划分；pKa 越小酸性越强） */
+const ACID_GRADES = [
+  { key:"veryStrong", zh:"很强", max: 10.0 },
+  { key:"strong",     zh:"强",   max: 15.0 },
+  { key:"medium",     zh:"中等", max: 23.0 },
+  { key:"weak",       zh:"弱",   max: 36.0 },
+  { key:"veryWeak",   zh:"极弱", max: 99.0 },
+];
+
+/* 酸性色阶：红 = 强（pKa 小）→ 琥珀 → 绿 → 青蓝 = 弱（pKa 大） */
+const ACID_STOPS = [
+  [0.00, [255, 96, 74]],
+  [0.16, [255, 143, 70]],
+  [0.34, [255, 199, 96]],
+  [0.56, [176, 226, 150]],
+  [0.78, [96, 204, 236]],
+  [1.00, [122, 148, 255]],
+];
+const ACID_PKA_MIN = 6;
+const ACID_PKA_MAX = 48;
+
+/* 基型锚点（水相）。anchor 为参考 pKa，spread 为显示半区间；src 记录代表化合物与数据等级。
+   数值来自 docs/ALPHA_H_ACIDITY.md 表 A / §4.2.1（水相列）；标注 estimated 的是近似锚点。 */
+const ACID_CLASS = {
+  aldehyde: { zh:"醛 α-H",              anchor:16.7, spread:0.4, src:"乙醛 16.7（水，A1）" },
+  ketone:   { zh:"单酮 α-H",            anchor:19.3, spread:0.3, src:"丙酮 19.3（水，A2）" },
+  acid:     { zh:"羧酸 α-H",            anchor:24.0, spread:2.0, src:"乙酸 α-C–H ≈24（水，C 级近似，A5）", estimated:true },
+  ester:    { zh:"酯 α-H",              anchor:24.0, spread:0.5, src:"乙酸乙酯 24（水，A6）" },
+  amide:    { zh:"酰胺 α-H",            anchor:25.0, spread:2.0, src:"乙酰胺 ≈25（水，C 级近似；叔酰胺 ≈35，A8/A9）", estimated:true },
+  nitrile:  { zh:"腈 α-H",              anchor:25.0, spread:0.5, src:"乙腈 25（水，A10）" },
+  nitro:    { zh:"硝基烷 α-H",          anchor:10.2, spread:0.3, src:"硝基甲烷 10.2（水，A13）" },
+  benzylic: { zh:"苄位 C–H（非典型 α-H）", anchor:41.0, spread:1.0, src:"甲苯 41（水，A16）" },
+};
+
+/* 双活化 / 多活化组合锚点（key = 各 EWG 类型排序后 join("|")）。水相表 A。 */
+const ACID_COMBO = {
+  "ketone|ketone":   { zh:"β-二酮（双活化）",   anchor:9.0,  spread:0.3,  src:"乙酰丙酮 9.0（水，A21）" },
+  "ketone|ester":    { zh:"β-酮酯（双活化）",   anchor:10.7, spread:0.4,  src:"乙酰乙酸乙酯 10.7（水，A22）" },
+  "ester|ester":     { zh:"β-二酯（双活化）",   anchor:12.9, spread:0.4,  src:"丙二酸二乙酯 12.9（水，B，A23）" },
+  "nitrile|nitrile": { zh:"双腈（双活化）",     anchor:11.2, spread:0.5,  src:"丙二腈 11.2（水，B，A26）" },
+  "ester|nitrile":   { zh:"氰基乙酸酯（双活化）", anchor:9.0, spread:1.0, src:"氰基乙酸乙酯 9（水，C 级近似，A28）", estimated:true },
+  "nitro|nitro":     { zh:"二硝基活化",          anchor:3.6, spread:0.2,  src:"二硝基甲烷 3.6（水，A29）" },
+  "aldehyde|ketone": { zh:"醛+酮双活化",        anchor:9.0, spread:2.5, estimated:true },
+  "aldehyde|ester":  { zh:"醛+酯双活化",        anchor:10.5, spread:2.5, estimated:true },
+  "aldehyde|nitrile":{ zh:"醛+腈双活化",        anchor:8.5, spread:2.5, estimated:true },
+  "aldehyde|nitro":  { zh:"醛+硝基双活化",      anchor:5.0, spread:2.5, estimated:true },
+  "ketone|nitrile":  { zh:"酮+腈双活化",        anchor:9.5, spread:3.0, estimated:true },
+  "ketone|nitro":    { zh:"酮+硝基双活化",      anchor:5.5, spread:3.0, estimated:true },
+  "ester|nitro":     { zh:"酯+硝基双活化",      anchor:6.5, spread:3.0, estimated:true },
+  "nitrile|nitro":   { zh:"腈+硝基双活化",      anchor:6.0, spread:3.0, estimated:true },
+};
+
+/* 诱导取代参数（Taft σ_I 量级；与 parts/03_core.js GROUPS 中现有 σ_I 一致）。
+   K = 6.0：由水相 α-氯丙酮（≈−2.8 = 6.0 × σ_I(Cl)=0.47）与 DMSO α-氟苯乙酮（≈−3.0）标定；
+   其它元素/基团为同法方向性估计。 */
+const ACID_SIGMA_I = { F:0.54, Cl:0.47, Br:0.45, I:0.39, OH:0.25, OMe:0.30, NH2:0.12, CF3:0.42 };
+const ACID_K_INDUCTIVE = 6.0;
+const ACID_CF3_DELTA = -3.0;  // α-CF3：直接值缺失，按表 B 建议 −3 ± 1.5 取方向性估计
+const ACID_ALKYL_WATER = 0.5; // 水相酮 α-烷基 ≈0 至 +0.7（B13）；其它基型水相缺失 → 估计
+const ACID_ALKYL_NITRO = [-1.7, -0.9]; // 硝基烷水相：1°→2° −1.7，2°→3° −0.9（B9/B10）
+const ACID_ARYL_WATER = { nitrile:-4.0 }; // α-C 上的芳基：水相只有腈的标定（B17）；酮的水相标定是羰基侧芳基（单独处理）
+const ACID_CARBONYL_ARYL_WATER = -1.0; // 羰基侧的芳基：丙酮→苯乙酮（水，B19）
+const ACID_THIRD_EWG = -3.15; // 第三个 EWG 水相增量（乙酰丙酮→三乙酰甲烷，B35）
+const ACID_PKA_CLAMP = [-2, 52];
+
+function acidClamp(v, a, b){ return v < a ? a : (v > b ? b : v); }
+
+function acidGrade(pKa){
+  for (let i = 0; i < ACID_GRADES.length; i++){
+    if (pKa < ACID_GRADES[i].max) return ACID_GRADES[i];
+  }
+  return ACID_GRADES[ACID_GRADES.length - 1];
+}
+
+function acidStrengthT(pKa){
+  return acidClamp((pKa - ACID_PKA_MIN) / (ACID_PKA_MAX - ACID_PKA_MIN), 0, 1);
+}
+
+function acidColor(pKa){
+  const t = acidStrengthT(pKa);
+  let i = 1;
+  while (i < ACID_STOPS.length - 1 && t > ACID_STOPS[i][0]) i++;
+  const a = ACID_STOPS[i - 1], b = ACID_STOPS[i];
+  const f = (t - a[0]) / Math.max(b[0] - a[0], 1e-9);
+  return [
+    Math.round(a[1][0] + (b[1][0] - a[1][0]) * f),
+    Math.round(a[1][1] + (b[1][1] - a[1][1]) * f),
+    Math.round(a[1][2] + (b[1][2] - a[1][2]) * f),
+  ];
+}
+
+function acidColorCSS(pKa){
+  const c = acidColor(pKa);
+  return "rgb(" + c[0] + "," + c[1] + "," + c[2] + ")";
+}
+
+/* ================= 拓扑识别 ================= */
+function acidAdjacency(mol){
+  const n = mol.atoms.length;
+  const adj = new Array(n);
+  for (let i = 0; i < n; i++) adj[i] = [];
+  for (let bi = 0; bi < mol.bonds.length; bi++){
+    const b = mol.bonds[bi];
+    adj[b.i].push({ j:b.j, o:b.order, bi:bi });
+    adj[b.j].push({ j:b.i, o:b.order, bi:bi });
+  }
+  return adj;
+}
+
+function acidIsSp3Carbon(mol, adj, ci){
+  const list = adj[ci];
+  for (let k = 0; k < list.length; k++){
+    if (list[k].o > 1.05) return false;
+  }
+  return true;
+}
+
+function acidMaxOrderTo(mol, adj, ai, el){
+  let mo = 0;
+  for (const nb of adj[ai]){
+    if (mol.atoms[nb.j].el === el && nb.o > mo) mo = nb.o;
+  }
+  return mo;
+}
+
+/* 羰基类型：酸 / 酯 / 酰胺 / 醛 / 酮（看羰基碳的其它邻居，顺序重要） */
+function acidCarbonylSub(mol, adj, ci){
+  let hasOH = false, hasO = false, hasN = false, hasH = false;
+  for (const nb of adj[ci]){
+    const el = mol.atoms[nb.j].el;
+    if (el === "O"){
+      if (nb.o >= 1.5) continue;
+      hasO = true;
+      for (const o2 of adj[nb.j]) if (mol.atoms[o2.j].el === "H") hasOH = true;
+    } else if (el === "N"){
+      hasN = true;
+    } else if (el === "H"){
+      hasH = true;
+    }
+  }
+  if (hasOH) return "acid";
+  if (hasO) return "ester";
+  if (hasN) return "amide";
+  if (hasH) return "aldehyde";
+  return "ketone";
+}
+
+function acidIsCarbonylC(mol, adj, ci){
+  if (mol.atoms[ci].el !== "C") return false;
+  return acidMaxOrderTo(mol, adj, ci, "O") >= 1.5;
+}
+
+function acidIsNitrileC(mol, adj, ci){
+  if (mol.atoms[ci].el !== "C") return false;
+  return acidMaxOrderTo(mol, adj, ci, "N") >= 2.5;
+}
+
+function acidIsNitroN(mol, adj, ni){
+  if (mol.atoms[ni].el !== "N") return false;
+  let nO = 0, sumO = 0, nC = 0;
+  for (const nb of adj[ni]){
+    const el = mol.atoms[nb.j].el;
+    if (el === "O"){ nO++; sumO += nb.o; }
+    else if (el === "C") nC++;
+  }
+  return nO >= 2 && sumO >= 2.5 && nC >= 1;
+}
+
+function acidIsAromaticC(mol, adj, ci){
+  if (mol.atoms[ci].el !== "C") return false;
+  for (const nb of adj[ci]){
+    if (nb.o >= 1.45 && nb.o < 1.9 && mol.atoms[nb.j].el === "C") return true;
+  }
+  return false;
+}
+
+/* 与指定 sp³ 碳相邻的 EWG 描述表 */
+function acidEwgsOfCarbon(mol, adj, ci){
+  const out = [];
+  for (const nb of adj[ci]){
+    const ai = nb.j;
+    const el = mol.atoms[ai].el;
+    if (nb.o > 1.05) continue;
+    if (el === "C"){
+      if (acidIsCarbonylC(mol, adj, ai)){
+        const sub = acidCarbonylSub(mol, adj, ai);
+        const acceptors = [];
+        for (const o2 of adj[ai]) if (mol.atoms[o2.j].el === "O" && o2.o >= 1.5) acceptors.push(o2.j);
+        out.push({ type:"carbonyl", sub:sub, center:ai, acceptors:acceptors, centerAryl:acidArylNeighbors(mol, adj, ai).length > 0 });
+      } else if (acidIsNitrileC(mol, adj, ai)){
+        const acceptors = [];
+        for (const n2 of adj[ai]) if (mol.atoms[n2.j].el === "N" && n2.o >= 2.5) acceptors.push(n2.j);
+        out.push({ type:"nitrile", sub:"nitrile", center:ai, acceptors:acceptors });
+      }
+    } else if (el === "N" && acidIsNitroN(mol, adj, ai)){
+      const acceptors = [];
+      for (const o2 of adj[ai]) if (mol.atoms[o2.j].el === "O") acceptors.push(o2.j);
+      out.push({ type:"nitro", sub:"nitro", center:ai, acceptors:acceptors });
+    }
+  }
+  return out;
+}
+
+/* 芳环共轭邻居（用于苄位识别与芳基稳定化修正） */
+function acidArylNeighbors(mol, adj, ci){
+  const out = [];
+  for (const nb of adj[ci]){
+    if (nb.o > 1.05) continue;
+    if (acidIsAromaticC(mol, adj, nb.j)) out.push(nb.j);
+  }
+  return out;
+}
+
+function acidIsCF3Carbon(mol, adj, ci){
+  let nF = 0, nH = 0, nOther = 0;
+  for (const nb of adj[ci]){
+    const el = mol.atoms[nb.j].el;
+    if (el === "F" && nb.o <= 1.05) nF++;
+    else if (el === "H") nH++;
+    else nOther++;
+  }
+  return nF >= 3 && nH === 0 && nOther === 1;
+}
+
+function acidClassAnchorOf(e){
+  const t = e.type === "carbonyl" ? e.sub : e.type;
+  const cls = ACID_CLASS[t] || ACID_CLASS.ketone;
+  return cls.anchor;
+}
+
+/* 选取组合锚点：n=1 单基型；n=2 组合表；n≥3 取最强双活化再叠加第三个 EWG 增量 */
+function acidBaseClass(ewgs){
+  const types = ewgs.map(function (e){ return e.type === "carbonyl" ? e.sub : e.type; });
+  if (types.length === 1){
+    const cls = ACID_CLASS[types[0]] || ACID_CLASS.ketone;
+    return { key:types[0], zh:cls.zh, anchor:cls.anchor, spread:cls.spread, src:cls.src, estimated:!!cls.estimated };
+  }
+  if (types.length === 2){
+    const key = types.slice().sort().join("|");
+    const combo = ACID_COMBO[key];
+    if (combo) return { key:key, zh:combo.zh, anchor:combo.anchor, spread:combo.spread, src:combo.src || "", estimated:!!combo.estimated };
+    const minAnchor = Math.min.apply(null, ewgs.map(acidClassAnchorOf));
+    return { key:key, zh:"双活化（估算）", anchor:Math.max(-1, minAnchor - 10), spread:3.5, src:"", estimated:true };
+  }
+  /* 三个及以上 EWG：找最强的一对做基准，再按水相第三个 EWG 增量递减 */
+  let bestAnchor = 99, bestKey = "";
+  for (let i = 0; i < types.length; i++){
+    for (let j = i + 1; j < types.length; j++){
+      const key = [types[i], types[j]].sort().join("|");
+      const combo = ACID_COMBO[key];
+      const a = combo ? combo.anchor : Math.max(-1, Math.min(acidClassAnchorOf(ewgs[i]), acidClassAnchorOf(ewgs[j])) - 10);
+      if (a < bestAnchor){ bestAnchor = a; bestKey = key; }
+    }
+  }
+  const anchor = Math.max(-1, bestAnchor + ACID_THIRD_EWG * (types.length - 2));
+  return { key:"multi", zh:"多重活化（估算）", anchor:anchor, spread:3.0, src:"", estimated:true };
+}
+
+/* 估算单个 α-碳位点 */
+function acidEstimateSite(mol, adj, ci, ewgs, aryls, opts){
+  const benzylic = !ewgs.length;
+  const base = benzylic ? {
+    key:"benzylic", zh:ACID_CLASS.benzylic.zh, anchor:ACID_CLASS.benzylic.anchor,
+    spread:ACID_CLASS.benzylic.spread, src:ACID_CLASS.benzylic.src, estimated:false,
+  } : acidBaseClass(ewgs);
+  const contributions = [{ zh:base.zh + " 基准", delta:0, ref:base.src }];
+  let pKa = base.anchor;
+  let spread = base.spread;
+  let estimated = !!base.estimated;
+  if (ewgs.length >= 2){
+    contributions.push({ zh:"双/多活化（" + ewgs.length + " 个吸电子基相邻）", delta:0, ref:"" });
+  }
+  const ewgCenters = {};
+  for (const e of ewgs) ewgCenters[e.center] = true;
+
+  /* 羰基侧的芳基（如苯乙酮）：水相 丙酮→苯乙酮 −1.0（B19）；仅单羰基基型使用 */
+  if (!benzylic && ewgs.length === 1 && ewgs[0].type === "carbonyl" && ewgs[0].sub === "ketone" && ewgs[0].centerAryl){
+    pKa += ACID_CARBONYL_ARYL_WATER;
+    contributions.push({ zh:"羰基侧芳基共轭（水，丙酮→苯乙酮 −1.0）", delta:ACID_CARBONYL_ARYL_WATER, ref:"B19" });
+  }
+
+  /* α-位取代基修正 */
+  let alkylCount = 0, arylCount = 0;
+  const halogenCount = {};
+  for (const nb of adj[ci]){
+    const ai = nb.j;
+    if (mol.atoms[ai].el === "H") continue;
+    if (ewgCenters[ai]) continue;
+    if (nb.o > 1.05) continue;
+    const el = mol.atoms[ai].el;
+    if (el === "F" || el === "Cl" || el === "Br" || el === "I"){
+      halogenCount[el] = (halogenCount[el] || 0) + 1;
+      const n = halogenCount[el];
+      const factor = 1 + 0.5 * (n - 1); // 同碳第二个卤素增量约一半（B2）
+      const d = -ACID_K_INDUCTIVE * ACID_SIGMA_I[el] * factor;
+      pKa += d;
+      estimated = true;
+      contributions.push({ zh:"α-" + el + " 诱导（σ_I 标定" + (n > 1 ? "，第 " + n + " 个" : "") + "）", delta:d, ref:"B1/B2" });
+    } else if (el === "O"){
+      let isOH = false;
+      for (const o2 of adj[ai]) if (mol.atoms[o2.j].el === "H") isOH = true;
+      const d = -ACID_K_INDUCTIVE * (isOH ? ACID_SIGMA_I.OH : ACID_SIGMA_I.OMe);
+      pKa += d;
+      estimated = true;
+      contributions.push({ zh:"α-" + (isOH ? "OH" : "OR") + " 诱导（方向性估计）", delta:d, ref:"" });
+    } else if (el === "N"){
+      const d = -ACID_K_INDUCTIVE * ACID_SIGMA_I.NH2;
+      pKa += d;
+      estimated = true;
+      contributions.push({ zh:"α-N 诱导（方向性估计）", delta:d, ref:"" });
+    } else if (el === "C"){
+      if (acidIsCF3Carbon(mol, adj, ai)){
+        pKa += ACID_CF3_DELTA;
+        estimated = true;
+        contributions.push({ zh:"α-CF₃ 诱导（直接值缺失，−3 ± 1.5 方向性估计）", delta:ACID_CF3_DELTA, ref:"B4/B6–B8" });
+      } else if (acidIsAromaticC(mol, adj, ai)){
+        arylCount++;
+      } else {
+        let hasPi = false;
+        for (const c2 of adj[ai]) if (c2.o >= 1.45) hasPi = true;
+        if (hasPi) continue; // 烯/炔共轭：本版不建模（见 docs/ALPHA_H_ACIDITY.md 限制）
+        alkylCount++;
+      }
+    }
+  }
+
+  /* α-碳上的芳基：水相只有腈（−4.0）的 α-C 芳基标定；其余基型（含酮的 α-C 芳基）水相缺失 → 加宽区间 */
+  if (!benzylic && arylCount > 0){
+    const known = ACID_ARYL_WATER[base.key];
+    if (known !== undefined){
+      for (let k = 0; k < arylCount; k++){
+        pKa += known;
+        if (k > 0) estimated = true;
+        contributions.push({ zh:"α-芳基共轭" + (k > 0 ? "（第 " + (k + 1) + " 个，线性外推）" : "（水相标定）"), delta:known, ref:k === 0 ? "B17" : "" });
+      }
+    } else {
+      spread += 2.0;
+      estimated = true;
+      contributions.push({ zh:"α-芳基共轭（该基型水相数据缺失，仅加宽区间）", delta:0, ref:"" });
+    }
+  }
+
+  /* α-烷基：水相硝基烷为负（更酸），酮 ≈0~+0.7；其它基型水相缺失 → +0.5 方向性估计 */
+  if (alkylCount > 0){
+    let d;
+    if (!benzylic && ewgs.length === 1 && ewgs[0].type === "nitro"){
+      d = ACID_ALKYL_NITRO[0] + ACID_ALKYL_NITRO[1] * (alkylCount - 1);
+      pKa += d;
+      contributions.push({ zh:"α-烷基 ×" + alkylCount + "（水相硝基烷：−1.7 / 再 −0.9）", delta:d, ref:"B9/B10" });
+    } else {
+      d = ACID_ALKYL_WATER * alkylCount;
+      pKa += d;
+      estimated = true;
+      contributions.push({ zh:"α-烷基 ×" + alkylCount + "（水相酮 ≈+0.5/个；其它基型为估计）", delta:d, ref:"B13" });
+    }
+  }
+
+  if (estimated) spread += 0.8;
+  if (spread < 0.3) spread = 0.3;
+  const lo0 = pKa - spread, hi0 = pKa + spread;
+  const lo = acidClamp(lo0, ACID_PKA_CLAMP[0], ACID_PKA_CLAMP[1] - 0.1);
+  const hi = acidClamp(hi0, lo + 0.4, ACID_PKA_CLAMP[1]);
+  const p = acidClamp(pKa, ACID_PKA_CLAMP[0], ACID_PKA_CLAMP[1]);
+  const grade = acidGrade(p);
+  return {
+    classKey:base.key, classZh:base.zh,
+    pKa:+p.toFixed(1), pKaRange:[+lo.toFixed(1), +hi.toFixed(1)],
+    grade:grade.key, gradeZh:grade.zh,
+    solvent:ACID_SOLVENT, estimated:estimated,
+    contributions:contributions,
+    ewgTypes:ewgs.map(function (e){ return e.sub; }),
+    ewgCenters:ewgs.map(function (e){ return e.center; }),
+    acceptors:ewgs.reduce(function (a, e){ return a.concat(e.acceptors); }, []),
+    benzylic:benzylic,
+  };
+}
+
+/* 主入口：返回 { sites, count, hCount, ... }；sites 按酸性从强到弱排序 */
+function analyzeAlphaH(mol, opts){
+  const o = opts || {};
+  const includeBenzylic = o.includeBenzylic !== false;
+  const empty = { sites:[], count:0, hCount:0, includeBenzylic:includeBenzylic };
+  if (!mol || !mol.atoms || !mol.atoms.length || !mol.bonds) return empty;
+  const adj = acidAdjacency(mol);
+  const atoms = mol.atoms;
+  const byCarbon = {};
+  let hCount = 0;
+  for (let i = 0; i < atoms.length; i++){
+    if (atoms[i].el !== "H") continue;
+    const nbs = adj[i];
+    if (nbs.length !== 1) continue;
+    const cIdx = nbs[0].j;
+    if (nbs[0].o > 1.05) continue;
+    if (atoms[cIdx].el !== "C") continue;
+    if (!acidIsSp3Carbon(mol, adj, cIdx)) continue;
+    const ewgs = acidEwgsOfCarbon(mol, adj, cIdx);
+    const aryls = acidArylNeighbors(mol, adj, cIdx);
+    if (!ewgs.length && !(includeBenzylic && aryls.length)) continue;
+    let rec = byCarbon[cIdx];
+    if (!rec) rec = byCarbon[cIdx] = { cIdx:cIdx, hIdxs:[], aryls:aryls, ewgs:ewgs };
+    rec.hIdxs.push(i);
+    hCount++;
+  }
+  const sites = [];
+  for (const key in byCarbon){
+    const rec = byCarbon[key];
+    const est = acidEstimateSite(mol, adj, rec.cIdx, rec.ewgs, rec.aryls, o);
+    const site = est;
+    site.id = "site" + sites.length;
+    site.cIdx = rec.cIdx;
+    site.hIdxs = rec.hIdxs;
+    site.hCount = rec.hIdxs.length;
+    site.carbonGroup = atoms[rec.cIdx].fragGroup || null;
+    site.carbonKey = atoms[rec.cIdx].key || "";
+    site.ringPos = atoms[rec.cIdx].ringPos;
+    site.atomIdx = atoms[rec.cIdx].atomIdx;
+    sites.push(site);
+  }
+  sites.sort(function (a, b){ return a.pKa - b.pKa; });
+  for (let i = 0; i < sites.length; i++) sites[i].id = "site" + i;
+  return { sites:sites, count:sites.length, hCount:hCount, includeBenzylic:includeBenzylic, solvent:ACID_SOLVENT };
+}
+
+/* 悬停/点击用：原子 → 位点（H 或 α-碳 都指向同一位点） */
+function acidSiteForAtom(analysis, atomIdx){
+  if (!analysis || !analysis.sites) return null;
+  for (const s of analysis.sites){
+    if (s.cIdx === atomIdx) return s;
+    for (let k = 0; k < s.hIdxs.length; k++) if (s.hIdxs[k] === atomIdx) return s;
+  }
+  return null;
+}
+
+/* 给验证脚本与界面使用的导出对象 */
+const AlphaAcid = {
+  solvent: ACID_SOLVENT,
+  grades: ACID_GRADES,
+  classes: ACID_CLASS,
+  combos: ACID_COMBO,
+  sigmaI: ACID_SIGMA_I,
+  constants: {
+    K_INDUCTIVE:ACID_K_INDUCTIVE, CF3_DELTA:ACID_CF3_DELTA,
+    ALKYL_WATER:ACID_ALKYL_WATER, ALKYL_NITRO:ACID_ALKYL_NITRO,
+    ARYL_WATER:ACID_ARYL_WATER, CARBONYL_ARYL_WATER:ACID_CARBONYL_ARYL_WATER,
+    THIRD_EWG:ACID_THIRD_EWG,
+  },
+  analyzeAlphaH: analyzeAlphaH,
+  acidSiteForAtom: acidSiteForAtom,
+  acidGrade: acidGrade,
+  acidColor: acidColor,
+  acidColorCSS: acidColorCSS,
+  acidStrengthT: acidStrengthT,
+};
 
 /* ================= 量子数据：Gaussian Cube 电子密度导入（纯解析/采样模块，Node 可校验） =================
    第一版只支持「单标量场」电子密度 Cube（.cube/.cub，Gaussian cubegen / Multiwfn 导出）：
@@ -7134,6 +8116,7 @@ function applyMol(next, anchorHint){
   transitionCloud(currentField, anchor);
   rebuildLegend();
   rebuildExplain();
+  if (typeof refreshAcidForMolecule === "function") refreshAcidForMolecule();
 }
 
 /* ================= Explain 教学箭头 ================= */
@@ -7235,6 +8218,379 @@ function rebuildExplain(){
   });
 }
 
+/* ================= α-H 酸性可视化（三层：高亮 / 共轭箭头 / 去质子化示意） ================= */
+const ACID_TIER_KEYS = ["highlight", "arrows", "deprot"];
+const ACID_VIEW = {
+  on: false,
+  includeBenzylic: true,
+  tiers: { highlight: true, arrows: false, deprot: false },
+  selected: -1,
+};
+let acidAnalysis = null;
+let acidGroup = null;
+let acidArrowGroup = null;
+let acidGhostGroup = null;
+let acidGlowTex = null;
+let acidPulseItems = [];
+let acidGhost = null;
+let acidHiddenRec = null;
+let acidHiddenIdx = -1;
+
+function acidEnsureGroups(){
+  if (!acidGroup){ acidGroup = new THREE.Group(); acidGroup.renderOrder = 2; scene.add(acidGroup); }
+  if (!acidArrowGroup){ acidArrowGroup = new THREE.Group(); scene.add(acidArrowGroup); }
+  if (!acidGhostGroup){ acidGhostGroup = new THREE.Group(); scene.add(acidGhostGroup); }
+}
+
+function acidGlowTexture(){
+  if (acidGlowTex) return acidGlowTex;
+  const c = document.createElement("canvas");
+  c.width = 128; c.height = 128;
+  const ctx = c.getContext("2d");
+  const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+  g.addColorStop(0, "rgba(255,255,255,1)");
+  g.addColorStop(0.2, "rgba(255,255,255,0.82)");
+  g.addColorStop(0.55, "rgba(255,255,255,0.26)");
+  g.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 128, 128);
+  acidGlowTex = new THREE.CanvasTexture(c);
+  return acidGlowTex;
+}
+
+/* 只释放自有资源；共享的 glow 贴图与 three.js 内部 Sprite 几何不能 dispose */
+function acidDisposeMaterial(mat){
+  if (!mat) return;
+  if (mat.map && mat.map !== acidGlowTex) mat.map.dispose();
+  mat.dispose();
+}
+function acidDisposeObject(obj){
+  if (!obj) return;
+  if (obj.isSprite){
+    acidDisposeMaterial(obj.material);
+    return;
+  }
+  if (obj.geometry) obj.geometry.dispose();
+  if (obj.material) acidDisposeMaterial(obj.material);
+  if (obj.children) for (let i = obj.children.length - 1; i >= 0; i--) acidDisposeObject(obj.children[i]);
+}
+function acidClearGroup(g){
+  if (!g) return;
+  while (g.children.length){
+    const c = g.children[0];
+    g.remove(c);
+    acidDisposeObject(c);
+  }
+}
+
+function acidClearVisuals(){
+  acidPulseItems = [];
+  acidClearGroup(acidGroup);
+  acidClearGroup(acidArrowGroup);
+  acidResetHTints();
+}
+
+function acidRestoreHiddenH(){
+  if (acidHiddenRec){
+    composeAtom(acidHiddenRec.mesh, acidHiddenRec, 1);
+    acidHiddenRec.acidHidden = false;
+    acidHiddenRec.mesh.instanceMatrix.needsUpdate = true;
+    acidHiddenRec = null;
+    acidHiddenIdx = -1;
+  }
+}
+
+function acidClearGhost(){
+  if (acidGhostGroup) acidClearGroup(acidGhostGroup);
+  acidGhost = null;
+}
+
+/* 选中位点 = 共轭稳定化路径的起点；箭头指向受体原子（羰基 O / 腈 N / 硝基 O） */
+function acidMakeCurvedArrow(from, to, color){
+  const dir = new THREE.Vector3().subVectors(to, from);
+  const len = dir.length();
+  if (len < 0.25) return null;
+  dir.normalize();
+  let up = new THREE.Vector3(0, 0, 1);
+  if (Math.abs(dir.dot(up)) > 0.92) up.set(0, 1, 0);
+  const bend = new THREE.Vector3().crossVectors(dir, up).normalize().multiplyScalar(Math.min(0.85, len * 0.42));
+  const start = from.clone().addScaledVector(dir, 0.24);
+  const end = to.clone().addScaledVector(dir, -0.26);
+  const mid = new THREE.Vector3().addVectors(start, end).multiplyScalar(0.5).add(bend);
+  const curve = new THREE.QuadraticBezierCurve3(start, mid, end);
+  const g = new THREE.Group();
+  const tube = new THREE.Mesh(
+    new THREE.TubeGeometry(curve, 22, 0.02, 8, false),
+    new THREE.MeshBasicMaterial({ color: color, transparent: true, opacity: 0.92, depthWrite: false })
+  );
+  tube.renderOrder = 2;
+  g.add(tube);
+  const tangent = curve.getTangent(1).normalize();
+  const cone = new THREE.Mesh(
+    new THREE.ConeGeometry(0.052, 0.16, 10),
+    new THREE.MeshBasicMaterial({ color: color, transparent: true, opacity: 0.95, depthWrite: false })
+  );
+  cone.position.copy(end).addScaledVector(tangent, 0.02);
+  cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), tangent);
+  cone.renderOrder = 2;
+  g.add(cone);
+  return g;
+}
+
+/* 给 α-H 的 H 球轻微着色（InstancedMesh instanceColor；关闭/重建时恢复白色） */
+function acidResetHTints(){
+  const seen = {};
+  for (const rec of atomRecords){
+    if (rec.el === "H" && rec.mesh && rec.mesh.instanceColor && !seen[rec.mesh.uuid]) seen[rec.mesh.uuid] = rec.mesh;
+  }
+  const white = new THREE.Color(1, 1, 1);
+  for (const k in seen){
+    const m = seen[k];
+    for (let i = 0; i < m.count; i++) m.setColorAt(i, white);
+    m.instanceColor.needsUpdate = true;
+  }
+}
+function acidApplyHTints(){
+  if (!currentMol || !ACID_VIEW.on || !ACID_VIEW.tiers.highlight || !acidAnalysis) return;
+  const groups = {};
+  for (const rec of atomRecords){
+    if (rec.el !== "H" || !rec.mesh) continue;
+    const key = rec.mesh.uuid;
+    if (!groups[key]) groups[key] = { mesh: rec.mesh, recs: [] };
+    groups[key].recs.push(rec);
+  }
+  const white = new THREE.Color(1, 1, 1);
+  for (const key in groups){
+    const g = groups[key];
+    for (const rec of g.recs) g.mesh.setColorAt(rec.instanceIdx, white);
+    for (const site of acidAnalysis.sites){
+      const col = new THREE.Color(acidColorCSS(site.pKa)).lerp(white, 0.12);
+      for (const hIdx of site.hIdxs){
+        for (const rec of g.recs){
+          if (rec.atomIdx === hIdx){ g.mesh.setColorAt(rec.instanceIdx, col); break; }
+        }
+      }
+    }
+    if (g.mesh.instanceColor) g.mesh.instanceColor.needsUpdate = true;
+  }
+}
+
+function acidBuildArrows(){
+  acidClearGroup(acidArrowGroup);
+  if (!ACID_VIEW.on || !currentMol || !acidAnalysis) return;
+  if (!(ACID_VIEW.tiers.arrows || ACID_VIEW.tiers.deprot)) return;
+  const site = acidAnalysis.sites[ACID_VIEW.selected];
+  if (!site) return;
+  const cpos = currentMol.atoms[site.cIdx].pos;
+  const from = new THREE.Vector3(cpos[0], cpos[1], cpos[2]);
+  const color = new THREE.Color(acidColorCSS(site.pKa));
+  for (const ai of site.acceptors){
+    const apos = currentMol.atoms[ai].pos;
+    const to = new THREE.Vector3(apos[0], apos[1], apos[2]);
+    const arrow = acidMakeCurvedArrow(from, to, color);
+    if (arrow) acidArrowGroup.add(arrow);
+  }
+}
+
+/* 去质子化示意：隐藏被选的 α-H（真实分子拓扑不变）→ 幽灵 H⁺ 飘出 + 共轭稳定化箭头 + δ⁻ 标记 */
+function acidBuildDeprot(){
+  acidRestoreHiddenH();
+  acidClearGroup(acidGhostGroup);
+  acidGhost = null;
+  if (!ACID_VIEW.on || !ACID_VIEW.tiers.deprot || !currentMol || !acidAnalysis) return;
+  const site = acidAnalysis.sites[ACID_VIEW.selected];
+  if (!site || !site.hIdxs.length) return;
+  const hIdx = site.hIdxs[0];
+  for (const rec of atomRecords){
+    if (rec.atomIdx === hIdx){
+      composeAtom(rec.mesh, rec, 0.001);
+      rec.mesh.instanceMatrix.needsUpdate = true;
+      rec.acidHidden = true;
+      acidHiddenRec = rec;
+      acidHiddenIdx = hIdx;
+      break;
+    }
+  }
+  const hAtom = currentMol.atoms[hIdx];
+  const cAtom = currentMol.atoms[site.cIdx];
+  const dx = hAtom.pos[0] - cAtom.pos[0];
+  const dy = hAtom.pos[1] - cAtom.pos[1];
+  const dz = hAtom.pos[2] - cAtom.pos[2];
+  const L = Math.hypot(dx, dy, dz) || 1;
+  const from = new THREE.Vector3(hAtom.pos[0], hAtom.pos[1], hAtom.pos[2]);
+  const dir = new THREE.Vector3(dx / L, dy / L, dz / L);
+  const mat = new THREE.SpriteMaterial({
+    map: acidGlowTexture(), color: new THREE.Color(0xd8ecff), transparent: true,
+    opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false,
+  });
+  const spr = new THREE.Sprite(mat);
+  spr.scale.set(0.46, 0.46, 1);
+  spr.position.copy(from);
+  spr.renderOrder = 3;
+  acidGhostGroup.add(spr);
+  const label = makeLabelSprite("−H⁺", "#bcd9ff");
+  label.position.copy(from).add(new THREE.Vector3(0, 0.42, 0));
+  label.renderOrder = 3;
+  acidGhostGroup.add(label);
+  /* α-碳上的负电荷/孤对示意 */
+  const cGlowMat = new THREE.SpriteMaterial({
+    map: acidGlowTexture(), color: new THREE.Color(0x69b8ff), transparent: true,
+    opacity: 0.42, blending: THREE.AdditiveBlending, depthWrite: false,
+  });
+  const cGlow = new THREE.Sprite(cGlowMat);
+  cGlow.position.set(cAtom.pos[0], cAtom.pos[1], cAtom.pos[2]);
+  cGlow.scale.set(0.62, 0.62, 1);
+  cGlow.renderOrder = 3;
+  acidGhostGroup.add(cGlow);
+  const lone = makeLabelSprite("δ⁻", "#8fd0ff");
+  lone.position.set(cAtom.pos[0], cAtom.pos[1] + 0.52, cAtom.pos[2]);
+  lone.renderOrder = 3;
+  acidGhostGroup.add(lone);
+  acidGhost = { spr: spr, label: label, from: from.clone(), dir: dir, t0: simTime };
+}
+
+function acidSelectedSite(){
+  if (!acidAnalysis) return null;
+  if (ACID_VIEW.selected < 0 || ACID_VIEW.selected >= acidAnalysis.sites.length) return null;
+  return acidAnalysis.sites[ACID_VIEW.selected];
+}
+
+/* 重建整个 α-H 视觉层（分子变化 / 开关 / 选择 / 三档切换后调用） */
+function acidRebuildVisuals(){
+  acidRestoreHiddenH();
+  acidClearGhost();
+  acidClearVisuals();
+  acidAnalysis = currentMol ? analyzeAlphaH(currentMol, { includeBenzylic: ACID_VIEW.includeBenzylic }) : null;
+  if (!ACID_VIEW.on || !acidAnalysis){ if (typeof acidPanelRefresh === "function") acidPanelRefresh(); return; }
+  const sites = acidAnalysis.sites;
+  if (ACID_VIEW.selected >= sites.length) ACID_VIEW.selected = sites.length ? 0 : -1;
+  if (ACID_VIEW.selected < 0 && sites.length) ACID_VIEW.selected = 0;
+  acidEnsureGroups();
+  const tex = acidGlowTexture();
+  for (const site of sites){
+    const color = new THREE.Color(acidColorCSS(site.pKa));
+    for (const hIdx of site.hIdxs){
+      const h = currentMol.atoms[hIdx];
+      const c = currentMol.atoms[site.cIdx];
+      const dx = h.pos[0] - c.pos[0];
+      const dy = h.pos[1] - c.pos[1];
+      const dz = h.pos[2] - c.pos[2];
+      const L = Math.hypot(dx, dy, dz) || 1;
+      const mat = new THREE.SpriteMaterial({
+        map: tex, color: color, transparent: true, opacity: 0.72,
+        blending: THREE.AdditiveBlending, depthWrite: false,
+      });
+      const spr = new THREE.Sprite(mat);
+      const base = 0.38 + 0.34 * (1 - acidStrengthT(site.pKa));
+      spr.position.set(h.pos[0] + dx / L * 0.34, h.pos[1] + dy / L * 0.34, h.pos[2] + dz / L * 0.34);
+      spr.scale.set(base, base, 1);
+      spr.renderOrder = 2;
+      spr.visible = !!ACID_VIEW.tiers.highlight;
+      acidGroup.add(spr);
+      acidPulseItems.push({ spr: spr, site: site, base: base, phase: hIdx * 0.77, selected: site === acidSelectedSite() });
+    }
+    if (site === acidSelectedSite()){
+      const cm = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: tex, color: color, transparent: true, opacity: 0.30,
+        blending: THREE.AdditiveBlending, depthWrite: false,
+      }));
+      const c = currentMol.atoms[site.cIdx];
+      cm.position.set(c.pos[0], c.pos[1], c.pos[2]);
+      cm.scale.set(1.05, 1.05, 1);
+      cm.renderOrder = 2;
+      acidGroup.add(cm);
+    }
+  }
+  acidApplyHTints();
+  acidBuildArrows();
+  acidBuildDeprot();
+  if (typeof acidPanelRefresh === "function") acidPanelRefresh();
+}
+
+/* 分子变化后刷新（由 applyMol 调用） */
+function refreshAcidForMolecule(){
+  acidRestoreHiddenH();
+  acidClearGhost();
+  acidClearVisuals();
+  acidAnalysis = currentMol ? analyzeAlphaH(currentMol, { includeBenzylic: ACID_VIEW.includeBenzylic }) : null;
+  if (ACID_VIEW.on) acidRebuildVisuals();
+  else if (typeof acidPanelRefresh === "function") acidPanelRefresh();
+}
+
+/* 开关与设置（06_ui 调用） */
+function setAcidEnabled(on){
+  const want = !!on;
+  if (want && cubeMode){
+    toast("导入模式下原子来自外部文件，α-H 酸性分析不可用");
+    if (typeof acidPanelRefresh === "function") acidPanelRefresh();
+    return false;
+  }
+  ACID_VIEW.on = want;
+  if (!want){
+    ACID_VIEW.selected = -1;
+    acidRestoreHiddenH();
+    acidClearGhost();
+    acidClearVisuals();
+    if (typeof hideAcidHover === "function") hideAcidHover();
+    if (typeof acidPanelRefresh === "function") acidPanelRefresh();
+    return false;
+  }
+  if (!acidAnalysis || !currentMol) acidAnalysis = currentMol ? analyzeAlphaH(currentMol, { includeBenzylic: ACID_VIEW.includeBenzylic }) : null;
+  if (acidAnalysis && acidAnalysis.sites.length && ACID_VIEW.selected < 0) ACID_VIEW.selected = 0;
+  acidRebuildVisuals();
+  return true;
+}
+
+function setAcidTier(key, on){
+  if (ACID_TIER_KEYS.indexOf(key) < 0) return;
+  ACID_VIEW.tiers[key] = !!on;
+  if ((key === "arrows" || key === "deprot") && on && ACID_VIEW.selected < 0 && acidAnalysis && acidAnalysis.sites.length){
+    ACID_VIEW.selected = 0;
+  }
+  if (ACID_VIEW.on) acidRebuildVisuals();
+}
+function setAcidBenzylic(on){
+  ACID_VIEW.includeBenzylic = !!on;
+  if (ACID_VIEW.on) acidRebuildVisuals();
+  else refreshAcidForMolecule();
+}
+function setAcidSelected(idx){
+  if (!acidAnalysis) return;
+  ACID_VIEW.selected = (idx >= 0 && idx < acidAnalysis.sites.length) ? idx : -1;
+  if (ACID_VIEW.on) acidRebuildVisuals();
+}
+
+/* 悬停/点击查询 */
+function acidSiteAtAtom(atomIdx){
+  if (!ACID_VIEW.on || !acidAnalysis) return null;
+  return acidSiteForAtom(acidAnalysis, atomIdx);
+}
+
+/* 每帧动画：光晕呼吸 + 幽灵 H⁺ 飘出 */
+function updateAcidAnim(t){
+  if (!ACID_VIEW.on) return;
+  for (let i = 0; i < acidPulseItems.length; i++){
+    const it = acidPulseItems[i];
+    if (!it.spr.visible) continue;
+    const q = 0.5 + 0.5 * Math.sin(t * 2.1 + it.phase);
+    const mul = (it.selected ? 1.30 : 1.0) * (0.86 + 0.26 * q);
+    it.spr.scale.set(it.base * mul, it.base * mul, 1);
+    it.spr.material.opacity = (it.selected ? 0.95 : 0.70) * (0.78 + 0.22 * q);
+  }
+  if (acidGhost){
+    const cycle = 2.6;
+    const age = Math.max(0, t - acidGhost.t0);
+    const k = (age % cycle) / cycle;
+    const e = easeOutCubic(k);
+    acidGhost.spr.position.copy(acidGhost.from).addScaledVector(acidGhost.dir, 0.12 + 1.35 * e);
+    const s = 0.46 * (1 - 0.22 * k);
+    acidGhost.spr.scale.set(s, s, 1);
+    acidGhost.spr.material.opacity = 0.9 * (1 - k);
+    acidGhost.label.position.copy(acidGhost.spr.position).add(new THREE.Vector3(0, 0.42, 0));
+    acidGhost.label.material.opacity = Math.max(0, 1 - k * 1.15);
+  }
+}
+
 /* ================= 拾取 ================= */
 /* 屏幕投影拾取：原子投影到屏幕做 2D 圆判定，取最近者。
    不依赖网格实例/动画缩放——「生长中」的小球、SwiftShader 慢速 rAF 下依然稳定可点。 */
@@ -7246,6 +8602,7 @@ function pickAtom(event){
   const fovHalf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
   let best = null, bestD = Infinity;
   for (const rec of atomRecords){
+    if (rec.acidHidden) continue; // 去质子化示意：隐藏的 H 不可拾取
     const px = rec.pos[0], py = rec.pos[1], pz = rec.pos[2];
     _pv.set(px, py, pz).project(camera);
     if (_pv.z > 1) continue; // 相机后方
@@ -7619,6 +8976,11 @@ function toast(msg){
 let densityTarget = null;
 function updateDensityHover(){
   const tag = document.getElementById("densityTag");
+  // α-H 酸性开启时：悬停 α-H 或 α-碳优先显示位点信息（ρ 标签保留给普通碳）
+  if (ACID_VIEW.on && hoverRec && hoverRec.atomIdx !== undefined){
+    const site = acidSiteAtAtom(hoverRec.atomIdx);
+    if (site){ showAcidHoverTag(site); return; }
+  }
   const isSkeletonC = hoverRec && hoverRec.el === "C" && hoverRec.rel !== undefined && (hoverRec.ringPos !== undefined || (currentMol && currentMol.isCustom && hoverRec.atomIdx < creatorState.pts.length));
   if (isSkeletonC){
     densityTarget = { pos: hoverRec.pos, rel: hoverRec.rel, ringPos: hoverRec.ringPos };
@@ -7733,7 +9095,7 @@ function buildDebug(){
 
 /* ================= 创造模式：自由绘制碳架 ================= */
 const creatorState = { open:false, pts:[], bonds:[], groups:[], tool:"atom", bondOrder:1, sel:-1, customAtom:-1 };
-const GROUP_LABEL = { CH3:"CH₃", OH:"OH", OMe:"OCH₃", NH2:"NH₂", F:"F", Cl:"Cl", CF3:"CF₃", CN:"CN", NO2:"NO₂", CHO:"CHO", COOH:"COOH" };
+const GROUP_LABEL = { CH3:"CH₃", OH:"OH", OMe:"OCH₃", NH2:"NH₂", F:"F", Cl:"Cl", CF3:"CF₃", CN:"CN", NO2:"NO₂", CHO:"CHO", COOH:"COOH", COCH3:"COCH₃", COOMe:"COOCH₃", CONH2:"CONH₂" };
 /* 创造模式价键工具：剩余价键 = 4 − Σ(键级) − 已挂基团数（键级：单 1 / 芳香 1.5 / 双 2 / 三 3） */
 function crBondOrderSum(graph, i){
   let s = 0;
@@ -7894,6 +9256,10 @@ function toggleCreator(show){
   document.getElementById("creator").classList.toggle("show", creatorState.open);
   document.getElementById("creatorBtn").classList.toggle("active", creatorState.open);
   if (creatorState.open) crRedraw();
+  if (creatorState.open && typeof acidPanelRefresh === "function"){
+    acidPanelRefresh();
+    if (ACID_VIEW.on) acidScrollIntoView();
+  }
   if (creatorState.open) toggleQuantumPanel(false); // 与 Quantum Data 面板互斥
 }
 if (crCanvas){
@@ -7967,6 +9333,170 @@ if (crCanvas){
     creatorState.sel = -1;
     crRedraw();
   });
+}
+
+/* ================= α-H 酸性（创造模式内嵌 UI · 三档可切换） ================= */
+const ACID_EXAMPLE_GRAPHS = {
+  acetone:      { zh:"丙酮",     pts:[[0, 0]], bonds:[], groups:[{ i:0, group:"COCH3" }] },
+  acetylacetone:{ zh:"乙酰丙酮", pts:[[0, 0]], bonds:[], groups:[{ i:0, group:"COCH3" }, { i:0, group:"COCH3" }] },
+  malononitrile:{ zh:"丙二腈",   pts:[[0, 0]], bonds:[], groups:[{ i:0, group:"CN" }, { i:0, group:"CN" }] },
+  nitromethane: { zh:"硝基甲烷", pts:[[0, 0]], bonds:[], groups:[{ i:0, group:"NO2" }] },
+  acetaldehyde: { zh:"乙醛",     pts:[[0, 0]], bonds:[], groups:[{ i:0, group:"CHO" }] },
+};
+
+function acidSiteTitle(site){
+  const mol = currentMol;
+  if (!mol) return "α-H";
+  const c = mol.atoms[site.cIdx];
+  let where;
+  if (c.fragGroup && GROUP_LABEL[c.fragGroup]) where = GROUP_LABEL[c.fragGroup] + " 上的 C–H";
+  else if (mol.isCustom && c.atomIdx !== undefined && c.atomIdx >= 0 && c.atomIdx < creatorState.pts.length) where = "C" + (c.atomIdx + 1) + "–H";
+  else if (c.ringPos !== undefined && c.ringPos >= 0) where = "C" + (c.ringPos + 1) + "–H";
+  else where = "α-碳 #" + (site.cIdx + 1);
+  return where + " ×" + site.hCount;
+}
+
+function acidScrollIntoView(){
+  const body = document.getElementById("acidBody");
+  if (!body) return;
+  try { body.scrollIntoView({ block:"nearest" }); } catch (e){}
+}
+
+function showAcidHoverTag(site){
+  const tag = document.getElementById("densityTag");
+  if (!tag) return;
+  const pos = currentMol.atoms[site.cIdx].pos;
+  densityTarget = { pos: pos };
+  const col = acidColorCSS(site.pKa);
+  tag.innerHTML = "<span class='dt-val'>pKa≈" + site.pKa.toFixed(1) + "</span>"
+    + "<span class='dt-cap'>α-H · " + site.classZh + " · " + site.gradeZh + " · " + site.solvent + "</span>";
+  tag.style.borderColor = col;
+  tag.style.boxShadow = "0 0 22px " + col + ", 0 8px 28px rgba(0,0,0,0.45)";
+  const val = tag.querySelector(".dt-val");
+  if (val) val.style.textShadow = "0 0 6px " + col + ", 0 0 16px " + col;
+  tag.classList.add("show");
+  updateDensityTag();
+}
+function hideAcidHover(){
+  densityTarget = null;
+  const tag = document.getElementById("densityTag");
+  if (tag) tag.classList.remove("show");
+}
+
+function acidPanelRefresh(){
+  const body = document.getElementById("acidBody");
+  const btn = document.getElementById("acidToggle");
+  if (!body || !btn) return;
+  const on = ACID_VIEW.on;
+  btn.classList.toggle("on", on);
+  btn.textContent = on ? "已开启" : "显示";
+  body.style.display = on ? "flex" : "none";
+  document.querySelectorAll("#acidBody .acid-tier").forEach(function (b){
+    b.classList.toggle("active", !!ACID_VIEW.tiers[b.dataset.tier]);
+    const needSite = b.dataset.tier !== "highlight";
+    const hasSite = !!(acidAnalysis && acidAnalysis.sites.length);
+    b.classList.toggle("disabled", needSite && !hasSite && !ACID_VIEW.tiers[b.dataset.tier]);
+    b.title = needSite ? "作用于选中位点（点击下方列表选择）" : "高亮显示所有 α-H 位点";
+  });
+  const cb = document.getElementById("acidBenzylic");
+  if (cb) cb.checked = ACID_VIEW.includeBenzylic;
+  const bar = document.getElementById("acidScaleBar");
+  if (bar){
+    const stops = [];
+    for (let pk = 6; pk <= 48; pk += 2) stops.push(acidColorCSS(pk) + " " + ((pk - 6) / 42 * 100).toFixed(1) + "%");
+    bar.style.background = "linear-gradient(90deg," + stops.join(",") + ")";
+  }
+  const list = document.getElementById("acidList");
+  const empty = document.getElementById("acidEmpty");
+  if (!list || !empty) return;
+  if (!on){ list.innerHTML = ""; empty.style.display = "none"; return; }
+  if (cubeMode){
+    list.innerHTML = "";
+    empty.style.display = "";
+    empty.textContent = "导入模式（Quantum Data）使用外部原子与密度，不进行 α-H 拓扑分析；退出导入后可继续。";
+    return;
+  }
+  const sites = acidAnalysis ? acidAnalysis.sites : [];
+  if (!sites.length){
+    list.innerHTML = "";
+    empty.style.display = "";
+    empty.innerHTML = "当前分子没有 α-H。α-H 需要与 C=O / C≡N / NO₂ / 芳环相邻的 sp³ C–H：在左侧画碳架并挂 COCH₃ / CHO / COOH / CN / NO₂ 等吸电子基，或点下方示例。";
+    return;
+  }
+  empty.style.display = "none";
+  let html = "";
+  for (let i = 0; i < sites.length; i++){
+    const s = sites[i];
+    const col = acidColorCSS(s.pKa);
+    const sel = i === ACID_VIEW.selected;
+    html += "<div class='acid-row" + (sel ? " active" : "") + "' data-acid-site='" + i + "'>"
+      + "<span class='dot' style='background:" + col + ";color:" + col + "'></span>"
+      + "<span class='main'><span class='nm'>" + acidSiteTitle(s) + " · " + s.classZh + "</span>"
+      + "<span class='meta'>" + s.gradeZh + " · pKa≈" + s.pKa.toFixed(1) + "（" + s.pKaRange[0].toFixed(1) + "–" + s.pKaRange[1].toFixed(1) + "）" + (s.estimated ? " · 估算" : "") + " · " + s.solvent + "</span></span>"
+      + "<span class='pka' style='color:" + col + "'>" + s.pKa.toFixed(1) + "</span></div>";
+  }
+  list.innerHTML = html;
+  list.querySelectorAll(".acid-row").forEach(function (row){
+    row.addEventListener("click", function (){
+      setAcidSelected(+row.dataset.acidSite);
+      acidPanelRefresh();
+    });
+  });
+}
+
+function acidLoadExample(key){
+  const ex = ACID_EXAMPLE_GRAPHS[key];
+  if (!ex) return;
+  for (const g of ex.groups){
+    if (!MOLECULE_DATA.fragments[g.group]){
+      toast("示例需要官能团 " + g.group + " 的数据（尚未加载）");
+      return;
+    }
+  }
+  if (cubeMode) exitCubeMode();
+  creatorState.pts = ex.pts.map(function (p){ return p.slice(); });
+  creatorState.bonds = ex.bonds.map(function (b){ return b.slice(); });
+  creatorState.groups = ex.groups.map(function (g){ return { i:g.i, group:g.group }; });
+  creatorState.sel = -1;
+  toggleCreator(true);
+  crRedraw();
+  crApply();
+  if (!ACID_VIEW.on) setAcidEnabled(true);
+  else acidRebuildVisuals();
+  toast("示例：" + ex.zh + " · 检测到 " + (acidAnalysis ? acidAnalysis.count : 0) + " 个 α-H 位点");
+  acidPanelRefresh();
+  acidScrollIntoView();
+}
+
+function setupAcidUI(){
+  const btn = document.getElementById("acidToggle");
+  if (!btn) return;
+  btn.addEventListener("click", function (){
+    const turnedOn = setAcidEnabled(!ACID_VIEW.on);
+    acidPanelRefresh();
+    if (turnedOn) acidScrollIntoView();
+  });
+  document.querySelectorAll("#acidBody .acid-tier").forEach(function (b){
+    b.addEventListener("click", function (){
+      const key = b.dataset.tier;
+      const next = !ACID_VIEW.tiers[key];
+      if (next && key !== "highlight" && (!acidAnalysis || !acidAnalysis.sites.length)){
+        toast("当前分子没有 α-H，无法使用「" + b.textContent.trim() + "」");
+        return;
+      }
+      setAcidTier(key, next);
+      acidPanelRefresh();
+    });
+  });
+  const cb = document.getElementById("acidBenzylic");
+  if (cb) cb.addEventListener("change", function (){
+    setAcidBenzylic(cb.checked);
+    acidPanelRefresh();
+  });
+  document.querySelectorAll(".acid-ex").forEach(function (b){
+    b.addEventListener("click", function (){ acidLoadExample(b.dataset.acidEx); });
+  });
+  acidPanelRefresh();
 }
 
 /* ================= 量子数据：电子密度 Cube 导入面板与状态机 =================
@@ -8212,6 +9742,8 @@ function chipKeyForFrags(frags){
 }
 /* ---------- 导入模式的 UI 锁定：Total/Inductive/Resonance 与 Explain 是半定量功能 ---------- */
 function setCubeModeUI(on){
+  // 导入模式是独立数据源：α-H 酸性分析依赖本地半定量拓扑，进入时关闭（不弹错，因为这是自动状态切换）
+  if (on && typeof setAcidEnabled === "function" && typeof ACID_VIEW !== "undefined" && ACID_VIEW.on) setAcidEnabled(false);
   document.querySelectorAll("#modeSeg .seg-btn").forEach(function (b){
     b.classList.toggle("disabled", on);
     b.title = on ? "导入模式是独立数据源：Total/Inductive/Resonance 仅适用于半定量 σ 模型，已禁用" : "";
@@ -9370,6 +10902,930 @@ const CrystalLab = (() => {
   return {isOpen:()=>lab.classList.contains('open')};
 })();
 
+/* ================= 电子云课堂 · 教学外壳 =================
+   全部 DOM 与样式在运行时注入，避免与既有 global 样式相互覆盖。
+   计算/渲染管线（分子、Cube、Crystal Lab）不在此文件中修改。
+*/
+const Classroom = (function (){
+  "use strict";
+  var CLASSROOM_CSS = "\n/* ================= 电子云课堂 · 教学外壳与整体 UI =================\n   仅由 06d_classroom_ui.js 注入；不改动原有分子 / 晶体 / Cube 计算管线。\n   CSS 约束：不新增外部字体与图片，沿用系统字体、CSS 渐变与内联 SVG。\n*/\n\n:root{\n  --class-paper:#f2ebdc;\n  --class-paper-2:#eadfc9;\n  --class-paper-3:#dfd0b4;\n  --class-ink:#18212c;\n  --class-ink-soft:#4f5b66;\n  --class-ink-faint:#7b8791;\n  --class-copper:#b25f2f;\n  --class-copper-2:#8d421c;\n  --class-copper-soft:#e6b184;\n  --class-teal:#2f7474;\n  --class-green:#3f7659;\n  --class-red:#a44836;\n  --class-line:rgba(24,33,44,.14);\n  --class-line-2:rgba(24,33,44,.26);\n  --class-serif:\"Songti SC\",\"STSong\",\"Noto Serif SC\",\"Source Han Serif SC\",\"SimSun\",Georgia,\"Times New Roman\",serif;\n  --class-sans:\"SF Pro Text\",\"SF Pro Display\",-apple-system,\"PingFang SC\",\"Segoe UI\",\"Microsoft YaHei\",system-ui,sans-serif;\n  --class-mono:\"SFMono-Regular\",\"SF Mono\",Menlo,Consolas,\"Liberation Mono\",monospace;\n  --top-h:62px;\n  color-scheme:dark;\n}\n\n/* ---------- 总览：顶栏 ---------- */\n#topbar.ec-top{\n  top:0;left:0;right:0;transform:none;width:100%;max-width:none;height:var(--top-h);\n  display:flex;align-items:center;gap:18px;padding:0 22px;pointer-events:auto;\n  background:linear-gradient(180deg,rgba(8,12,18,.94),rgba(6,9,14,.82));\n  border-bottom:1px solid rgba(242,235,220,.10);\n  backdrop-filter:blur(18px) saturate(1.15);-webkit-backdrop-filter:blur(18px) saturate(1.15);\n  z-index:50;\n}\n#topbar.ec-top .panel{background:transparent;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:0;padding:0}\n#topbar.ec-top #brand{display:flex;align-items:center;gap:10px;pointer-events:auto;letter-spacing:0}\n.tc-logo{width:32px;height:32px;flex:none;display:grid;place-items:center;border:1px solid rgba(230,177,132,.38);\n  border-radius:10px;background:rgba(178,95,47,.10);color:var(--class-copper-soft)}\n.tc-logo svg{width:19px;height:19px}\n.tc-id{display:flex;flex-direction:column;gap:1px;min-width:0}\n.tc-id b{font-size:13px;font-weight:650;letter-spacing:.14em;color:#f3ecdf;white-space:nowrap}\n.tc-id em{font-style:normal;font-size:9px;letter-spacing:.08em;color:#8d99a6;white-space:nowrap;max-width:250px;overflow:hidden;text-overflow:ellipsis}\n#brand #particleCount{font:9px/1 var(--class-mono);color:#8d99a6;border:1px solid rgba(242,235,220,.14);\n  border-radius:999px;padding:3px 7px;margin-left:8px;white-space:nowrap}\n.tc-group{display:flex;align-items:center;gap:8px;padding-left:16px;border-left:1px solid rgba(242,235,220,.10);min-width:0}\n.tc-label{font-size:8px;letter-spacing:.18em;color:#6d7884;text-transform:uppercase;white-space:nowrap}\n#topbar.ec-top .seg{gap:2px;padding:2px;border:1px solid rgba(242,235,220,.10);border-radius:10px;background:rgba(255,255,255,.025)}\n#topbar.ec-top .seg-btn{border-radius:8px;padding:5px 11px;font-size:10px;letter-spacing:.5px;color:#8d99a6;\n  display:flex;flex-direction:column;align-items:center;gap:1px;min-width:56px;line-height:1.2}\n#topbar.ec-top .seg-btn b{font-size:10px;font-weight:550;letter-spacing:.5px}\n#topbar.ec-top .seg-btn span{font:7px/1.2 var(--class-mono);letter-spacing:.08em;color:#5b6672}\n#topbar.ec-top .seg-btn:hover{color:#dce6f2}\n#topbar.ec-top .seg-btn.active{background:rgba(124,199,255,.13);color:#f4f9ff;box-shadow:inset 0 0 0 1px rgba(124,199,255,.34)}\n#topbar.ec-top .seg-btn.active span{color:#8fc9f0}\n#qualitySeg .seg-btn{min-width:38px;padding:6px 8px}\n#qualitySeg .seg-btn b{font-size:9px}\n.tc-utils{margin-left:auto;display:flex;align-items:center;gap:8px;min-width:0}\n.tc-utils .panel{display:flex;align-items:center;padding:0}\n#topbar.ec-top #explainBtn{font-size:10px;letter-spacing:.5px;color:#8d99a6;border:1px solid rgba(242,235,220,.10);\n  border-radius:9px;padding:6px 9px;gap:5px;height:30px}\n#topbar.ec-top #explainBtn.on{color:#eadcff;background:rgba(184,147,255,.12);box-shadow:inset 0 0 0 1px rgba(184,147,255,.3)}\n#topbar.ec-top .cmap-sel{height:30px;border-color:rgba(242,235,220,.10);border-radius:9px;padding:4px 8px;font-size:9px}\n.tc-course{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;border-radius:9px;cursor:pointer;\n  border:1px solid rgba(230,177,132,.36);background:rgba(178,95,47,.13);color:#f3e6d8;font:10px/1 var(--class-sans);\n  letter-spacing:.1em;font-family:var(--class-sans);transition:all .18s;white-space:nowrap}\n.tc-course:hover{background:rgba(178,95,47,.24);border-color:rgba(230,177,132,.6)}\n.tc-course svg{width:14px;height:14px}\n.tc-proj{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:9px;cursor:pointer;\n  border:1px solid rgba(242,235,220,.10);background:transparent;color:#8d99a6;transition:all .18s}\n.tc-proj:hover{color:#f3ecdf;border-color:rgba(242,235,220,.3)}\n.tc-proj[aria-pressed=true]{color:#f3ecdf;background:rgba(178,95,47,.16);border-color:rgba(230,177,132,.45)}\n.tc-proj svg{width:15px;height:15px}\n.tc-progress{position:absolute;left:0;right:0;bottom:-1px;height:2px;background:transparent;overflow:hidden;opacity:0;transition:opacity .3s}\nbody.lesson-mode .tc-progress{opacity:1}\n.tc-progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--class-copper),var(--class-copper-soft));transition:width .4s ease}\n\n/* ---------- 总览：底部仪器台 ---------- */\n#classDock{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:40;\n  width:min(1240px,calc(100vw - 32px));display:grid;grid-template-columns:285px minmax(0,1fr);\n  background:rgba(7,11,16,.78);border:1px solid rgba(242,235,220,.12);border-radius:16px;\n  box-shadow:0 22px 70px rgba(0,0,0,.5);backdrop-filter:blur(18px) saturate(1.15);-webkit-backdrop-filter:blur(18px) saturate(1.15);\n  overflow:hidden;transition:width .35s ease,left .35s ease,right .35s ease}\nbody.lesson-mode #classDock{left:auto;right:16px;transform:none;width:calc(100vw - 406px);max-width:1240px}\n#classDock #legend{position:static;z-index:auto;max-width:none;width:auto;padding:12px 16px;border:0;border-right:1px solid rgba(242,235,220,.10);\n  border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;align-self:stretch;display:flex;flex-direction:column;justify-content:center}\n#classDock #legend .mol{font-size:10px;letter-spacing:.12em;margin-bottom:5px;gap:7px}\n#classDock #legend .formula{font-size:9px;max-width:150px}\n#classDock #legend .fxrow{gap:4px;margin-top:0}\n#classDock #legend .fx-badge{font-size:8px;padding:2px 7px}\n#classDock #legend .cmaprow{margin-top:7px;gap:5px}\n#classDock #legend .cmapbar{height:4px}\n#classDock #legend .cmaplabel{font-size:7px}\n#classDock #legend .densityhint{font-size:7px;margin-top:4px;line-height:1.5;color:#59636f}\n#bottomBar{position:static;left:auto;bottom:auto;transform:none;display:flex;align-items:center;gap:10px;min-width:0;padding:9px 12px}\n#moleculeBar{flex:1;min-width:0;max-width:none;max-height:76px;overflow:auto;display:flex;flex-wrap:wrap;gap:3px;justify-content:flex-start;padding:0;scrollbar-width:thin;scrollbar-color:#2b3748 transparent}\n#moleculeBar::-webkit-scrollbar{width:5px;height:5px}\n#moleculeBar::-webkit-scrollbar-thumb{background:#2b3748;border-radius:9px}\n.mol-chip{font-size:10px;padding:5px 9px;border-radius:8px;letter-spacing:.2px;color:#8995a2}\n.mol-chip .zh{font-size:8px}\n.mol-chip:hover{border-color:rgba(124,199,255,.22);color:#dce6f2}\n.mol-chip.active{background:rgba(124,199,255,.12);border-color:rgba(124,199,255,.32);box-shadow:none}\n.dock-tool{width:58px!important;height:52px!important;flex:0 0 58px!important;border-radius:12px!important;\n  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;\n  background:rgba(255,255,255,.03)!important;border:1px solid rgba(242,235,220,.10)!important;padding:0!important;color:#9aa6b3!important}\n.dock-tool svg{width:17px!important;height:17px!important}\n.dock-tool .dt-label{font:8px/1 var(--class-sans);letter-spacing:.4px;color:#7c8794;white-space:nowrap}\n.dock-tool:hover{color:#f3ecdf!important;border-color:rgba(242,235,220,.28)!important;background:rgba(255,255,255,.06)!important}\n.dock-tool:hover .dt-label{color:#dce6f2}\n.dock-tool.active{border-color:rgba(124,199,255,.5)!important;background:rgba(124,199,255,.12)!important}\n.dock-tool.active .dt-label{color:#dce6f2}\n#creatorBtn.dock-tool{color:#7cc7ff!important}\n#quantumBtn.dock-tool{color:#b893ff!important}\n#crystalBtn.dock-tool{color:#9ddccf!important;width:58px!important;height:52px!important;flex:0 0 58px!important;border-radius:12px!important}\n#disclaimer{bottom:128px;right:18px;font-size:8px;letter-spacing:.12em;color:#39424e}\nbody.lesson-mode #disclaimer{bottom:128px}\n\n/* ---------- 课程中心 ---------- */\n#classroom{position:fixed;inset:0;z-index:60;display:none;pointer-events:none;color:var(--class-ink);\n  font-family:var(--class-sans);-webkit-font-smoothing:antialiased}\n#classroom.open{display:block}\n#classroom .ch-paper{position:absolute;inset:0 auto 0 0;width:56%;display:flex;flex-direction:column;overflow:hidden;\n  pointer-events:auto;background-color:var(--class-paper);\n  background-image:\n    linear-gradient(rgba(24,33,44,.035) 1px,transparent 1px),\n    linear-gradient(90deg,rgba(24,33,44,.035) 1px,transparent 1px),\n    radial-gradient(120% 90% at 0% 0%,#f7f1e5 0%,#efe4d0 55%,#e7d9c1 100%);\n  background-size:28px 28px,28px 28px,100% 100%;\n  box-shadow:22px 0 70px rgba(0,0,0,.55);\n  animation:chPaperIn .5s cubic-bezier(.22,.9,.32,1) both}\n#classroom .ch-paper::after{content:\"\";position:absolute;top:0;right:0;bottom:0;width:1px;background:rgba(24,33,44,.30)}\n@keyframes chPaperIn{from{transform:translateX(-14px);opacity:.5}to{transform:none;opacity:1}}\n#classroom .ch-head{flex:none;height:72px;display:flex;align-items:center;gap:26px;padding:0 44px;border-bottom:1px solid var(--class-line);background:rgba(247,241,229,.55)}\n#classroom .ch-logo{display:flex;align-items:center;gap:11px;background:none;border:0;padding:0;cursor:pointer;color:inherit;text-align:left}\n#classroom .ch-mark{width:32px;height:32px;display:grid;place-items:center;border:1px solid rgba(24,33,44,.35);border-radius:9px;color:var(--class-copper);background:rgba(178,95,47,.05)}\n#classroom .ch-mark svg{width:19px;height:19px}\n#classroom .ch-logo b{display:block;font-family:var(--class-serif);font-size:16px;font-weight:700;letter-spacing:.12em;line-height:1.1}\n#classroom .ch-logo small{display:block;font:7px/1.4 var(--class-mono);letter-spacing:.18em;color:var(--class-ink-faint);margin-top:2px}\n#classroom .ch-nav{display:flex;align-items:center;gap:2px;margin-left:6px}\n#classroom .ch-nav button{background:none;border:0;font:10px/1 var(--class-sans);letter-spacing:.12em;color:var(--class-ink-faint);\n  padding:8px 11px;border-radius:7px;cursor:pointer;font-family:var(--class-sans);position:relative}\n#classroom .ch-nav button:hover{color:var(--class-ink);background:rgba(24,33,44,.05)}\n#classroom .ch-nav button.on{color:var(--class-ink);font-weight:600}\n#classroom .ch-nav button.on::after{content:\"\";position:absolute;left:11px;right:11px;bottom:2px;height:1px;background:var(--class-copper)}\n#classroom .ch-head-right{margin-left:auto;display:flex;align-items:center;gap:10px}\n#classroom .ch-proj{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border:1px solid var(--class-line-2);\n  background:transparent;border-radius:7px;color:var(--class-ink-soft);font:9px/1 var(--class-sans);letter-spacing:.08em;cursor:pointer;font-family:var(--class-sans)}\n#classroom .ch-proj:hover{background:rgba(24,33,44,.05);color:var(--class-ink)}\n#classroom .ch-proj svg{width:13px;height:13px}\n#classroom .ch-proj[aria-pressed=true]{background:rgba(178,95,47,.12);border-color:rgba(178,95,47,.55);color:var(--class-copper-2)}\n#classroom .ch-skip{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border:1px solid var(--class-ink);\n  background:var(--class-ink);color:var(--class-paper);border-radius:7px;font:9px/1 var(--class-sans);letter-spacing:.1em;cursor:pointer;font-family:var(--class-sans);transition:all .18s}\n#classroom .ch-skip:hover{background:var(--class-copper-2);border-color:var(--class-copper-2)}\n#classroom .ch-scroll{flex:1;min-height:0;overflow:auto;padding:38px 52px 26px;scrollbar-width:thin;scrollbar-color:rgba(24,33,44,.3) transparent}\n#classroom .ch-scroll::-webkit-scrollbar{width:9px}\n#classroom .ch-scroll::-webkit-scrollbar-thumb{background:rgba(24,33,44,.22);border-radius:9px;border:3px solid var(--class-paper)}\n#classroom .ch-hero{max-width:660px;animation:chRise .6s .08s cubic-bezier(.22,.9,.32,1) both}\n@keyframes chRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}\n#classroom .ch-eyebrow{display:flex;align-items:center;gap:10px;font:8px/1 var(--class-mono);letter-spacing:.22em;color:var(--class-copper);text-transform:uppercase}\n#classroom .ch-eyebrow::before{content:\"\";width:30px;height:1px;background:var(--class-copper)}\n#classroom .ch-eyebrow span{color:var(--class-ink-faint);letter-spacing:.12em}\n#classroom h1{font-family:var(--class-serif);font-size:clamp(42px,4.25vw,64px);font-weight:700;line-height:1.08;\n  letter-spacing:-.015em;color:var(--class-ink);margin:18px 0 16px}\n#classroom h1 em{font-style:normal;color:var(--class-copper);position:relative;display:inline-block;z-index:0}\n#classroom h1 em::after{content:\"\";position:absolute;left:0;right:0;bottom:2px;height:5px;background:rgba(178,95,47,.16);z-index:-1}\n#classroom .ch-lead{max-width:540px;font-size:12.5px;line-height:1.95;color:var(--class-ink-soft);letter-spacing:.02em}\n#classroom .ch-cta{display:flex;align-items:center;gap:16px;margin-top:24px}\n#classroom .ch-start{display:inline-flex;align-items:center;gap:12px;height:44px;padding:0 20px;border-radius:999px;\n  border:1px solid var(--class-copper-2);background:var(--class-copper-2);color:#fbf4e8;font:11px/1 var(--class-sans);\n  letter-spacing:.1em;cursor:pointer;font-family:var(--class-sans);box-shadow:0 8px 22px rgba(141,66,28,.24);transition:all .2s}\n#classroom .ch-start:hover{background:#6f3114;border-color:#6f3114;transform:translateY(-1px);box-shadow:0 10px 28px rgba(141,66,28,.32)}\n#classroom .ch-start b{font-weight:500}\n#classroom .ch-start span{font-size:14px;line-height:1}\n#classroom .ch-explore{background:none;border:0;border-bottom:1px solid var(--class-line-2);border-radius:0;padding:2px 0;\n  color:var(--class-ink-soft);font:10px/1.4 var(--class-sans);letter-spacing:.08em;cursor:pointer;font-family:var(--class-sans);transition:all .18s}\n#classroom .ch-explore:hover{color:var(--class-copper-2);border-color:var(--class-copper-2)}\n#classroom .ch-meta{display:flex;align-items:center;gap:18px;margin-top:22px;font:9px/1 var(--class-mono);letter-spacing:.06em;color:var(--class-ink-faint)}\n#classroom .ch-meta b{font-size:13px;color:var(--class-ink);font-weight:600;margin-right:3px}\n#classroom .ch-meta .dot{width:2px;height:2px;border-radius:50%;background:var(--class-ink-faint)}\n#classroom .ch-meta .ch-done{margin-left:auto;display:flex;align-items:center;gap:7px;color:var(--class-ink-soft)}\n#classroom .ch-done .bar{width:64px;height:2px;background:rgba(24,33,44,.16);overflow:hidden;border-radius:2px}\n#classroom .ch-done .bar i{display:block;height:100%;background:var(--class-copper);width:0}\n#classroom .ch-catalog{margin-top:24px;animation:chRise .6s .16s cubic-bezier(.22,.9,.32,1) both}\n#classroom .ch-cat-head{display:flex;align-items:baseline;justify-content:space-between;border-bottom:1px solid var(--class-line-2);padding-bottom:9px}\n#classroom .ch-cat-head h2{font-family:var(--class-serif);font-size:18px;font-weight:700;letter-spacing:.06em;margin:0}\n#classroom .ch-cat-head span{font:8px/1 var(--class-mono);letter-spacing:.14em;color:var(--class-ink-faint)}\n#classroom .ch-unit{margin-top:12px}\n#classroom .ch-unit-head{display:flex;align-items:center;gap:9px;margin-bottom:2px}\n#classroom .ch-unit-no{font:8px/1 var(--class-mono);color:var(--class-copper);letter-spacing:.1em}\n#classroom .ch-unit-title{font:10px/1.4 var(--class-sans);font-weight:650;letter-spacing:.12em;color:var(--class-ink)}\n#classroom .ch-unit-sub{font:8px/1.4 var(--class-sans);color:var(--class-ink-faint);letter-spacing:.03em}\n#classroom .ch-lesson{display:grid;grid-template-columns:30px minmax(0,1fr) 44px 62px 12px;align-items:center;gap:12px;\n  width:100%;padding:7px 4px;border:0;border-top:1px solid var(--class-line);background:transparent;cursor:pointer;\n  text-align:left;color:var(--class-ink);font-family:var(--class-sans);transition:background .18s,padding .18s}\n#classroom .ch-lesson:hover{background:rgba(178,95,47,.055);padding-left:9px;padding-right:9px}\n#classroom .ch-lesson .num{font:9px/1 var(--class-mono);color:var(--class-ink-faint);letter-spacing:.06em}\n#classroom .ch-lesson .body{min-width:0;display:flex;flex-direction:column;gap:1px}\n#classroom .ch-lesson .body b{font-size:12.5px;font-weight:600;letter-spacing:.02em}\n#classroom .ch-lesson .body em{font:7px/1.4 var(--class-mono);font-style:normal;letter-spacing:.12em;color:var(--class-ink-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n#classroom .ch-lesson .min{font:8px/1 var(--class-mono);color:var(--class-ink-faint);text-align:right}\n#classroom .ch-lesson .state{font:8px/1 var(--class-sans);letter-spacing:.06em;text-align:right;color:var(--class-ink-faint)}\n#classroom .ch-lesson .state.done{color:var(--class-green)}\n#classroom .ch-lesson .state.current{color:var(--class-copper)}\n#classroom .ch-lesson .arrow{font:13px/1 var(--class-sans);color:var(--class-ink-faint);transition:transform .18s,color .18s}\n#classroom .ch-lesson:hover .arrow{transform:translateX(3px);color:var(--class-copper)}\n#classroom .ch-lesson.done .num{color:var(--class-green)}\n#classroom .ch-lesson.current{background:rgba(178,95,47,.04)}\n#classroom .ch-foot{display:flex;justify-content:space-between;gap:18px;margin-top:16px;padding-top:10px;border-top:1px solid var(--class-line);\n  font:7.5px/1.5 var(--class-mono);letter-spacing:.06em;color:var(--class-ink-faint)}\n#classroom .ch-reset{background:none;border:0;padding:0;color:var(--class-ink-faint);font:7.5px/1.5 var(--class-mono);letter-spacing:.06em;cursor:pointer;text-decoration:underline;text-underline-offset:3px;font-family:var(--class-mono)}\n#classroom .ch-reset:hover{color:var(--class-red)}\n#classroom .ch-stage{position:absolute;inset:0 0 0 56%;pointer-events:none;z-index:0;overflow:hidden}\n#classroom .ch-stage::before{content:\"\";position:absolute;inset:0;background:\n  linear-gradient(90deg,rgba(4,6,10,.55) 0%,rgba(4,6,10,0) 14%),\n  radial-gradient(80% 70% at 55% 50%,transparent 40%,rgba(4,6,10,.35) 100%)}\n#classroom .ch-live{position:absolute;top:26px;right:30px;display:flex;align-items:center;gap:7px;\n  font:8px/1 var(--class-mono);letter-spacing:.18em;color:rgba(242,235,220,.6)}\n#classroom .ch-live i{width:5px;height:5px;border-radius:50%;background:var(--class-copper-soft);box-shadow:0 0 9px var(--class-copper-soft);animation:chPulse 2.2s infinite}\n@keyframes chPulse{50%{opacity:.35}}\n#classroom .ch-name{position:absolute;left:26px;bottom:30px;color:#f2ebdc}\n#classroom .ch-name b{display:block;font-family:var(--class-serif);font-size:22px;letter-spacing:.12em;font-weight:600}\n#classroom .ch-name span{display:block;font:8px/1.6 var(--class-mono);letter-spacing:.14em;color:rgba(242,235,220,.55);margin-top:3px}\n#classroom .ch-note{position:absolute;font:8px/1.5 var(--class-mono);letter-spacing:.12em;color:rgba(242,235,220,.62);display:flex;align-items:center;gap:8px;white-space:nowrap}\n#classroom .ch-note i{display:block;width:48px;height:1px;background:rgba(242,235,220,.32)}\n#classroom .ch-note b{font-weight:400;color:rgba(242,235,220,.88);letter-spacing:.08em}\n#classroom .ch-note.n1{top:25%;left:7%}\n#classroom .ch-note.n2{top:60%;right:6%;flex-direction:row-reverse;text-align:right}\n#classroom .ch-note.n3{top:72%;left:11%}\n#classroom .ch-stage-foot{position:absolute;right:30px;bottom:30px;font:7.5px/1 var(--class-mono);letter-spacing:.1em;color:rgba(242,235,220,.42);writing-mode:vertical-rl}\n\n/* ---------- 课堂侧栏 ---------- */\n#lessonRail{position:fixed;top:var(--top-h);left:0;bottom:0;width:374px;z-index:52;display:flex;flex-direction:column;\n  background-color:var(--class-paper);background-image:\n    linear-gradient(rgba(24,33,44,.028) 1px,transparent 1px),\n    radial-gradient(120% 80% at 0% 0%,#f7f1e5 0%,#efe4d0 58%,#e8dcc6 100%);\n  background-size:24px 24px,100% 100%;\n  border-right:1px solid rgba(24,33,44,.25);box-shadow:20px 0 60px rgba(0,0,0,.42);\n  color:var(--class-ink);font-family:var(--class-sans);transform:translateX(-104%);pointer-events:none;\n  transition:transform .42s cubic-bezier(.22,.9,.32,1)}\nbody.lesson-mode #lessonRail{transform:none;pointer-events:auto}\n#lessonRail::after{content:\"\";position:absolute;top:0;right:-22px;bottom:0;width:22px;background:linear-gradient(90deg,rgba(0,0,0,.28),transparent);pointer-events:none}\n#lessonRail .lr-head{flex:none;padding:20px 24px 12px;position:relative}\n#lessonRail .lr-crumb{display:flex;justify-content:space-between;gap:10px;padding-right:28px;font:8px/1.4 var(--class-mono);letter-spacing:.12em;color:var(--class-ink-faint);text-transform:uppercase}\n#lessonRail .lr-crumb b{color:var(--class-copper);font-weight:400}\n#lessonRail .lr-close{position:absolute;top:16px;right:16px;width:24px;height:24px;display:grid;place-items:center;\n  border:1px solid var(--class-line);background:transparent;border-radius:50%;color:var(--class-ink-faint);cursor:pointer;font-size:10px;line-height:1}\n#lessonRail .lr-close:hover{color:var(--class-ink);border-color:var(--class-line-2)}\n#lessonRail h2{font-family:var(--class-serif);font-size:27px;line-height:1.18;font-weight:700;letter-spacing:-.01em;margin:12px 0 6px;padding-right:26px}\n#lessonRail .lr-question{font-size:11.5px;line-height:1.7;color:var(--class-ink-soft);font-style:italic;letter-spacing:.01em}\n#lessonRail .lr-progress{height:2px;background:rgba(24,33,44,.12);flex:none;margin:0 24px}\n#lessonRail .lr-progress i{display:block;height:100%;background:var(--lr-accent,var(--class-copper));width:0;transition:width .35s ease}\n#lessonRail .lr-steps{display:flex;gap:4px;padding:12px 20px 10px;flex:none;border-bottom:1px solid var(--class-line)}\n#lessonRail .lr-step{flex:1;min-width:0;border:0;background:transparent;border-top:2px solid transparent;padding:6px 2px 4px;\n  cursor:pointer;text-align:left;font-family:var(--class-sans);color:var(--class-ink-faint);transition:all .18s}\n#lessonRail .lr-step .n{display:block;font:8px/1 var(--class-mono);letter-spacing:.08em;margin-bottom:3px}\n#lessonRail .lr-step .t{display:block;font-size:8.5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n#lessonRail .lr-step:hover{color:var(--class-ink)}\n#lessonRail .lr-step.seen .n{color:var(--class-ink-soft)}\n#lessonRail .lr-step.active{border-top-color:var(--lr-accent,var(--class-copper));color:var(--class-ink)}\n#lessonRail .lr-step.active .n{color:var(--lr-accent,var(--class-copper))}\n#lessonRail .lr-step.ok .n::after{content:\"✓\";margin-left:4px;color:var(--class-green);font-size:8px}\n#lessonRail .lr-scroll{flex:1;min-height:0;overflow:auto;padding:16px 24px 20px;scrollbar-width:thin;scrollbar-color:rgba(24,33,44,.28) transparent}\n#lessonRail .lr-scroll::-webkit-scrollbar{width:8px}\n#lessonRail .lr-scroll::-webkit-scrollbar-thumb{background:rgba(24,33,44,.20);border-radius:9px;border:2px solid var(--class-paper)}\n#lessonRail .lr-kicker{font:8px/1 var(--class-mono);letter-spacing:.14em;color:var(--lr-accent,var(--class-copper));text-transform:uppercase}\n#lessonRail .lr-scroll h3{font-family:var(--class-serif);font-size:21px;line-height:1.25;font-weight:700;margin:8px 0 10px;color:var(--class-ink)}\n#lessonRail .lr-body{font-size:12px;line-height:1.9;color:#3e4a55;letter-spacing:.01em}\n#lessonRail .lr-body b{color:var(--class-ink);font-weight:650}\n#lessonRail .lr-observe,#lessonRail .lr-try{margin-top:14px;padding:10px 12px;border-radius:0 8px 8px 0;background:rgba(178,95,47,.065);border-left:2px solid var(--class-copper)}\n#lessonRail .lr-try{background:rgba(47,116,116,.055);border-left-color:var(--class-teal)}\n#lessonRail .lr-observe .k,#lessonRail .lr-try .k{display:block;font:8px/1 var(--class-mono);letter-spacing:.12em;color:var(--class-copper);margin-bottom:4px}\n#lessonRail .lr-try .k{color:var(--class-teal)}\n#lessonRail .lr-observe p,#lessonRail .lr-try p{margin:0;font-size:10.5px;line-height:1.75;color:#4d5a64}\n#lessonRail .lr-launch{margin-top:14px;padding:11px 12px;border:1px solid var(--lr-accent,var(--class-copper));border-radius:9px;background:rgba(178,95,47,.06)}\n#lessonRail .lr-launch button{width:100%;height:34px;border:0;border-radius:7px;background:var(--lr-accent,var(--class-copper));color:#fbf4e8;font:10px/1 var(--class-sans);letter-spacing:.06em;cursor:pointer;font-family:var(--class-sans)}\n#lessonRail .lr-launch button:hover{filter:brightness(1.08)}\n#lessonRail .lr-launch p{margin:7px 0 0;font-size:9px;line-height:1.65;color:var(--class-ink-faint)}\n#lessonRail .lr-cmap{margin-top:14px;padding:10px 12px;border:1px solid var(--class-line);border-radius:9px;background:rgba(255,255,255,.24)}\n#lessonRail .lr-cmap .k{display:block;font:8px/1 var(--class-mono);letter-spacing:.12em;color:var(--lr-accent,var(--class-copper));margin-bottom:7px}\n#lessonRail .lr-cmap-btns{display:flex;flex-wrap:wrap;gap:4px}\n#lessonRail .lr-cmap-btn{border:1px solid var(--class-line);background:rgba(255,255,255,.3);color:#5b6672;font:8px/1 var(--class-sans);padding:5px 7px;border-radius:999px;cursor:pointer;font-family:var(--class-sans);letter-spacing:.02em}\n#lessonRail .lr-cmap-btn:hover{border-color:var(--lr-accent,var(--class-copper))}\n#lessonRail .lr-cmap-btn.on{border-color:var(--lr-accent,var(--class-copper));background:var(--lr-accent,var(--class-copper));color:#fff}\n#lessonRail .lr-goals{margin:0 0 14px;padding:10px 12px;border:1px solid var(--class-line);border-radius:8px;background:rgba(255,255,255,.24)}\n#lessonRail .lr-goals .k{display:block;font:8px/1 var(--class-mono);letter-spacing:.12em;color:var(--lr-accent,var(--class-copper));margin-bottom:6px}\n#lessonRail .lr-goals ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}\n#lessonRail .lr-goals li{position:relative;padding-left:12px;font-size:10px;line-height:1.6;color:#4d5a64}\n#lessonRail .lr-goals li::before{content:\"·\";position:absolute;left:2px;color:var(--lr-accent,var(--class-copper));font-weight:700}\n#lessonRail .lr-quiz{margin-top:20px;padding-top:16px;border-top:1px solid var(--class-line)}\n#lessonRail .lr-qhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}\n#lessonRail .lr-qhead .k{font:8px/1 var(--class-mono);letter-spacing:.12em;color:var(--lr-accent,var(--class-copper))}\n#lessonRail .lr-qhead .pts{font:8px/1 var(--class-mono);color:var(--class-ink-faint)}\n#lessonRail .lr-q{font-family:var(--class-serif);font-size:15.5px;line-height:1.45;font-weight:700;margin:0 0 10px;color:var(--class-ink)}\n#lessonRail .lr-opt{display:flex;align-items:flex-start;gap:9px;width:100%;padding:9px 10px;margin-bottom:6px;border:1px solid var(--class-line);\n  border-radius:8px;background:rgba(255,255,255,.32);color:#3e4a55;font:10.5px/1.5 var(--class-sans);text-align:left;cursor:pointer;\n  font-family:var(--class-sans);transition:all .16s}\n#lessonRail .lr-opt .k{width:16px;height:16px;flex:none;display:grid;place-items:center;border:1px solid var(--class-line-2);border-radius:50%;\n  font:8px/1 var(--class-mono);color:var(--class-ink-faint);margin-top:1px;transition:all .16s}\n#lessonRail .lr-opt:hover{border-color:var(--lr-accent,var(--class-copper));background:rgba(178,95,47,.055)}\n#lessonRail .lr-opt.sel{border-color:var(--class-line-2);background:rgba(24,33,44,.035)}\n#lessonRail .lr-opt.correct{border-color:rgba(63,118,89,.55);background:rgba(63,118,89,.08)}\n#lessonRail .lr-opt.correct .k{background:var(--class-green);border-color:var(--class-green);color:#fff}\n#lessonRail .lr-opt.wrong{border-color:rgba(164,72,54,.45);background:rgba(164,72,54,.06)}\n#lessonRail .lr-opt.wrong .k{background:var(--class-red);border-color:var(--class-red);color:#fff}\n#lessonRail .lr-feedback{display:none;margin-top:8px;padding:9px 11px;border-radius:8px;font-size:10px;line-height:1.75;color:#4d5a64;background:rgba(24,33,44,.04);border:1px dashed var(--class-line-2)}\n#lessonRail .lr-feedback.show{display:block}\n#lessonRail .lr-feedback b{color:var(--class-green)}\n#lessonRail .lr-feedback.bad b{color:var(--class-red)}\n#lessonRail .lr-foot{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 20px;border-top:1px solid var(--class-line);\n  background:rgba(242,235,220,.86);backdrop-filter:blur(8px)}\n#lessonRail .lr-pos{font:8px/1 var(--class-mono);letter-spacing:.1em;color:var(--class-ink-faint)}\n#lessonRail .lr-nav{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 11px;border-radius:7px;border:1px solid var(--class-line-2);\n  background:transparent;color:var(--class-ink-soft);font:9px/1 var(--class-sans);letter-spacing:.06em;cursor:pointer;font-family:var(--class-sans);transition:all .18s}\n#lessonRail .lr-nav:hover{color:var(--class-ink);border-color:var(--class-ink-soft)}\n#lessonRail .lr-nav[disabled]{opacity:.3;pointer-events:none}\n#lessonRail .lr-nav.primary{background:var(--class-copper-2);border-color:var(--class-copper-2);color:#fbf4e8}\n#lessonRail .lr-nav.primary:hover{background:#6f3114;border-color:#6f3114;color:#fff}\n#lessonRail .lr-complete{padding:22px 0 6px;text-align:center;animation:chRise .4s ease both}\n#lessonRail .lr-stamp{width:62px;height:62px;margin:0 auto 16px;border-radius:50%;display:grid;place-items:center;\n  border:1px solid rgba(63,118,89,.6);color:var(--class-green);font-family:var(--class-serif);font-size:26px;background:rgba(63,118,89,.06);\n  box-shadow:0 0 0 6px rgba(63,118,89,.035)}\n#lessonRail .lr-complete h3{font-size:24px;margin:0 0 6px}\n#lessonRail .lr-complete .lr-kicker{display:block;margin-bottom:4px}\n#lessonRail .lr-takeaway{margin:16px 0;padding:14px 16px;border:1px solid var(--class-line);background:rgba(255,255,255,.32);border-radius:10px;\n  font-size:11px;line-height:1.85;color:#3e4a55;text-align:left}\n#lessonRail .lr-takeaway .k{display:block;font:8px/1 var(--class-mono);letter-spacing:.12em;color:var(--class-copper);margin-bottom:5px}\n#lessonRail .lr-complete-actions{display:flex;flex-direction:column;gap:7px;margin-top:16px}\n#lessonRail .lr-complete-actions .lr-nav{justify-content:center;height:34px}\n#lessonRail .lr-review{margin-top:8px;color:var(--class-ink-faint);font-size:9px;background:none;border:0;cursor:pointer;font-family:var(--class-sans);text-decoration:underline;text-underline-offset:3px}\n\n/* ---------- 现有左侧面板在课堂中的位置 ---------- */\nbody.lesson-mode #creator,body.lesson-mode #quantumPanel{left:390px;top:calc(var(--top-h) + 14px);max-height:calc(100dvh - var(--top-h) - 144px);z-index:35}\n#creator,#quantumPanel{top:calc(var(--top-h) + 14px);max-height:calc(100dvh - var(--top-h) - 144px)}\n#infoCard{top:calc(var(--top-h) + 14px)}\n#toast{top:calc(var(--top-h) + 12px)}\n#debugPanel{bottom:132px}\nbody.classroom-open #topbar,body.classroom-open #classDock,body.classroom-open #disclaimer,body.classroom-open #densityTag,body.classroom-open #popover,body.classroom-open #infoCard{display:none!important}\nbody.classroom-open #creator,body.classroom-open #quantumPanel{display:none!important}\n\n/* ---------- 投影模式 ---------- */\nbody.projector #topbar.ec-top #brand .tc-id b{font-size:15px}\nbody.projector #lessonRail{width:430px}\nbody.projector #lessonRail h2{font-size:30px}\nbody.projector #lessonRail .lr-body{font-size:13.5px;line-height:1.95}\nbody.projector #lessonRail .lr-observe p,body.projector #lessonRail .lr-try p{font-size:12px}\nbody.projector #lessonRail .lr-opt{font-size:12px;padding:11px 12px}\nbody.projector #lessonRail .lr-q{font-size:18px}\nbody.projector.lesson-mode #classDock{width:calc(100vw - 462px)}\nbody.projector #classroom h1{font-size:clamp(48px,4.8vw,72px)}\nbody.projector #classroom .ch-lead{font-size:14px}\nbody.projector #classroom .ch-lesson .body b{font-size:14px}\nbody.projector #classroom .ch-lesson{padding-top:11px;padding-bottom:11px}\n\n/* ---------- 响应式 ---------- */\n@media (max-width:1320px){\n  #classDock{grid-template-columns:248px minmax(0,1fr)}\n  #classDock #legend .densityhint{display:none}\n  #classroom .ch-paper{width:58%}\n  #classroom .ch-stage{left:58%}\n  body.lesson-mode #classDock{width:calc(100vw - 406px)}\n}\n@media (max-width:1180px){\n  #topbar.ec-top{gap:10px;padding:0 14px}\n  #topbar.ec-top .tc-label{display:none}\n  #topbar.ec-top .tc-group{padding-left:10px;gap:4px}\n  #topbar.ec-top .seg-btn{min-width:44px;padding:5px 7px}\n  #topbar.ec-top .seg-btn span{display:none}\n  #qualitySeg{display:none!important}\n  #topbar.ec-top .tc-utils > .tc-explain{display:none!important}\n  #topbar.ec-top .tc-course{width:32px;justify-content:center;padding:0}\n  #topbar.ec-top .tc-course span{display:none}\n  #classroom .ch-nav{display:none}\n  #classroom .ch-head{padding:0 32px;gap:16px}\n  #classDock{grid-template-columns:minmax(0,1fr)}\n  #classDock #legend{display:none}\n  body.lesson-mode #classDock{width:calc(100vw - 406px)}\n  #classroom h1{font-size:48px}\n  #classroom .ch-scroll{padding:32px 40px 24px}\n}\n@media (max-width:900px){\n  :root{--top-h:56px}\n  #topbar.ec-top{height:var(--top-h);flex-wrap:nowrap;gap:8px;padding:0 10px;align-content:center}\n  #topbar.ec-top .tc-utils{display:flex!important;margin-left:auto;gap:4px}\n  #topbar.ec-top .tc-utils > .panel{display:none!important}\n  #topbar.ec-top .tc-group{padding-left:0;border-left:0;gap:0}\n  #topbar.ec-top .tc-group .tc-label{display:none}\n  #topbar.ec-top #brand{flex:0 1 auto;min-width:0;gap:7px}\n  #topbar.ec-top #brand .tc-logo{width:26px;height:26px;border-radius:8px}\n  #topbar.ec-top #brand #particleCount{display:none}\n  .tc-id b{font-size:11px;letter-spacing:.08em}\n  .tc-id em{display:none}\n  #topbar.ec-top .seg-btn{min-width:42px;padding:3px 5px}\n  #topbar.ec-top .seg-btn span{display:none}\n  #topbar.ec-top .seg-btn b{font-size:9px}\n  #qualitySeg{display:none!important}\n  .tc-course{width:30px;height:28px;padding:0;justify-content:center;display:inline-flex!important}\n  .tc-course span{display:none}\n  .tc-proj{display:none}\n  #classDock{bottom:8px;width:calc(100vw - 16px);grid-template-columns:minmax(0,1fr);border-radius:13px}\n  #classDock #legend{display:none}\n  #bottomBar{padding:6px 8px;gap:6px}\n  #moleculeBar{flex-wrap:nowrap;overflow-x:auto;max-height:none;padding:0}\n  .mol-chip{flex:none;font-size:9px;padding:5px 8px}\n  .mol-chip .zh{display:none}\n  .dock-tool{width:38px!important;height:38px!important;flex:0 0 38px!important;border-radius:10px!important}\n  .dock-tool .dt-label{display:none}\n  #crystalBtn.dock-tool{width:38px!important;height:38px!important;flex:0 0 38px!important}\n  #disclaimer{display:none}\n  body.lesson-mode #classDock{display:none}\n  body.lesson-mode #creator,body.lesson-mode #quantumPanel{left:8px;z-index:56;top:calc(var(--top-h) + 8px);width:calc(100vw - 16px);max-height:calc(100dvh - var(--top-h) - 16px)}\n  #creator,#quantumPanel{left:8px;top:calc(var(--top-h) + 8px);width:calc(100vw - 16px);max-height:calc(100dvh - var(--top-h) - 16px)}\n  #infoCard{top:calc(var(--top-h) + 8px);right:8px}\n  #toast{top:calc(var(--top-h) + 6px)}\n  #lessonRail{top:auto;bottom:0;left:0;right:0;width:100%;height:54dvh;min-height:338px;border-right:0;border-top:1px solid rgba(24,33,44,.25);box-shadow:0 -18px 55px rgba(0,0,0,.55);transform:translateY(105%);border-radius:16px 16px 0 0}\n  body.lesson-mode #lessonRail{transform:none}\n  #lessonRail::after{display:none}\n  #lessonRail::before{content:\"\";position:absolute;top:7px;left:50%;width:36px;height:3px;margin-left:-18px;border-radius:3px;background:rgba(24,33,44,.22)}\n  #lessonRail .lr-head{padding:20px 18px 8px}\n  #lessonRail .lr-crumb{padding-right:28px}\n  #lessonRail h2{font-size:22px;margin:7px 0 4px}\n  #lessonRail .lr-question{font-size:10px;line-height:1.55}\n  #lessonRail .lr-progress{margin:0 18px}\n  #lessonRail .lr-steps{display:none}\n  #lessonRail .lr-scroll{padding:12px 18px 16px}\n  #lessonRail .lr-foot{padding:8px 14px}\n  #lessonRail .lr-nav{height:32px}\n  #classroom .ch-paper{width:100%}\n  #classroom .ch-head{height:64px;padding:0 18px;gap:12px}\n  #classroom .ch-nav{display:none}\n  #classroom .ch-head-right{margin-left:auto}\n  #classroom .ch-proj{display:none}\n  #classroom .ch-scroll{padding:26px 20px 22px}\n  #classroom h1{font-size:38px;margin-top:14px}\n  #classroom .ch-lead{font-size:11.5px}\n  #classroom .ch-stage{display:none}\n  #classroom .ch-cta{flex-wrap:wrap;gap:12px}\n  #classroom .ch-meta{flex-wrap:wrap;gap:10px}\n  #classroom .ch-meta .ch-done{margin-left:0}\n  #classroom .ch-lesson{grid-template-columns:26px minmax(0,1fr) 44px 12px;gap:9px}\n  #classroom .ch-lesson .state{display:none}\n  #classroom .ch-foot{flex-direction:column;gap:4px}\n}\n#creator.acid-focus #crCanvas,\n#creator.acid-focus .cr-tools,\n#creator.acid-focus .cr-bordseg,\n#creator.acid-focus .cr-actions,\n#creator.acid-focus .cr-hint,\n#creator.acid-focus .cr-sep{display:none}\n#creator.acid-focus{max-height:calc(100dvh - var(--top-h) - 176px)}\n#creator.acid-focus .cr-acid-head{margin-top:2px}\n\n@media (prefers-reduced-motion:reduce){\n  #classroom .ch-paper,#classroom .ch-hero,#classroom .ch-catalog,#lessonRail,#lessonRail .lr-progress i,#classroom .ch-live i{animation:none!important;transition:none!important}\n}\n";
+  var STORE_KEY = "ec_classroom_v2";
+  var LESSON_ORDER = CLASSROOM_LESSONS.map(function (l){ return l.id; });
+  var LESSON_BY_ID = {};
+  CLASSROOM_LESSONS.forEach(function (l){ LESSON_BY_ID[l.id] = l; });
+  var UNIT_BY_ID = {};
+  CLASSROOM_UNITS.forEach(function (u){ UNIT_BY_ID[u.id] = u; });
+
+  var store = {
+    completed: {}, answers: {}, visited: {},
+    lastLesson: null, lastStep: 0, projector: false
+  };
+  var S = { hub: false, lessonId: null, step: 0, complete: false, projector: false };
+  var refs = {};
+  var introHidden = false;
+
+  var ICON_ORBIT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2.1" fill="currentColor" stroke="none"/><ellipse cx="12" cy="12" rx="9.2" ry="4.2" transform="rotate(-28 12 12)"/><ellipse cx="12" cy="12" rx="9.2" ry="4.2" transform="rotate(28 12 12)"/><circle cx="18.6" cy="7.5" r="1.15" fill="currentColor" stroke="none"/></svg>';
+  var ICON_GRID = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.4"/><rect x="14" y="14" width="7" height="7" rx="1.4"/></svg>';
+  var ICON_PROJ = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>';
+
+  function pad(n){ return n < 10 ? "0" + n : String(n); }
+  function $(sel, root){ return (root || document).querySelector(sel); }
+  function $$(sel, root){ return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function safeCall(fn, args){
+    try { return fn.apply(null, args || []); } catch (e){ return undefined; }
+  }
+
+  /* ---------- 进度存储 ---------- */
+  function loadStore(){
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return;
+      var parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object") return;
+      if (parsed.completed && typeof parsed.completed === "object") store.completed = parsed.completed;
+      if (parsed.answers && typeof parsed.answers === "object") store.answers = parsed.answers;
+      if (parsed.visited && typeof parsed.visited === "object") store.visited = parsed.visited;
+      if (typeof parsed.lastLesson === "string" && LESSON_BY_ID[parsed.lastLesson]) store.lastLesson = parsed.lastLesson;
+      if (typeof parsed.lastStep === "number" && parsed.lastStep >= 0) store.lastStep = parsed.lastStep;
+      store.projector = !!parsed.projector;
+    } catch (e){}
+  }
+  function saveStore(){
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e){}
+  }
+  function completedCount(){
+    var n = 0;
+    LESSON_ORDER.forEach(function (id){ if (store.completed[id]) n++; });
+    return n;
+  }
+  function answerKey(lessonId, stepIndex){ return lessonId + ":" + stepIndex; }
+  function answerFor(lessonId, stepIndex){ return store.answers[answerKey(lessonId, stepIndex)] || null; }
+
+  /* ---------- 顶栏 ---------- */
+  function buildChrome(){
+    var topbar = document.getElementById("topbar");
+    if (!topbar) return;
+    topbar.classList.add("ec-top");
+    var brand = document.getElementById("brand");
+    if (brand){
+      brand.innerHTML = '<span class="tc-logo">' + ICON_ORBIT + '</span>'
+        + '<span class="tc-id"><b>电子云课堂</b><em id="tcContext">自由探索 · 实验台</em></span>';
+    }
+
+    var mode = document.getElementById("modeSeg");
+    if (mode){
+      var modeGroup = document.createElement("div");
+      modeGroup.className = "tc-group";
+      modeGroup.innerHTML = '<span class="tc-label">显示</span>';
+      mode.parentNode.insertBefore(modeGroup, mode);
+      modeGroup.appendChild(mode);
+      $$(".seg-btn", mode).forEach(function (b){
+        var zh = { total:"总电子云", inductive:"诱导", resonance:"共轭" }[b.dataset.mode] || b.textContent;
+        var en = { total:"TOTAL", inductive:"INDUCTIVE", resonance:"RESONANCE" }[b.dataset.mode] || "";
+        b.innerHTML = "<b>" + zh + "</b><span>" + en + "</span>";
+      });
+    }
+
+    var quality = document.getElementById("qualitySeg");
+    if (quality){
+      var qGroup = document.createElement("div");
+      qGroup.className = "tc-group";
+      qGroup.innerHTML = '<span class="tc-label">画质</span>';
+      quality.parentNode.insertBefore(qGroup, quality);
+      qGroup.appendChild(quality);
+      $$(".seg-btn", quality).forEach(function (b){
+        var zh = { LOW:"精简", MEDIUM:"标准", HIGH:"高清", ULTRA:"极致" }[b.dataset.q] || b.textContent;
+        b.innerHTML = "<b>" + zh + "</b>";
+        b.setAttribute("title", "粒子数：" + (QUALITY[b.dataset.q] ? QUALITY[b.dataset.q].count : ""));
+      });
+    }
+
+    var explain = document.getElementById("explainBtn");
+    if (explain){
+      explain.innerHTML = '<span class="dot"></span>说明';
+      explain.setAttribute("title", "显示 / 隐藏诱导与共轭的说明标注");
+    }
+
+    var utils = document.createElement("div");
+    utils.className = "tc-utils";
+    var explainPanel = explain && explain.parentNode;
+    if (explainPanel){ explainPanel.classList.add("tc-explain"); utils.appendChild(explainPanel); }
+    var cmap = document.getElementById("cmapSel");
+    var cmapPanel = cmap && cmap.parentNode;
+    if (cmapPanel) utils.appendChild(cmapPanel);
+
+    var course = document.createElement("button");
+    course.id = "tcCourse";
+    course.className = "tc-course";
+    course.type = "button";
+    course.innerHTML = ICON_GRID + '<span>课程</span>';
+    course.title = "返回课程中心";
+    utils.appendChild(course);
+
+    var proj = document.createElement("button");
+    proj.id = "tcProjector";
+    proj.className = "tc-proj";
+    proj.type = "button";
+    proj.innerHTML = ICON_PROJ;
+    proj.title = "投影模式：放大课堂字号";
+    proj.setAttribute("aria-pressed", "false");
+    utils.appendChild(proj);
+
+    topbar.appendChild(utils);
+    var progress = document.createElement("div");
+    progress.className = "tc-progress";
+    progress.innerHTML = '<i id="tcProgressBar"></i>';
+    topbar.appendChild(progress);
+
+    refs.tcCourse = course;
+    refs.tcProjector = proj;
+    course.addEventListener("click", function (){ openHub(); });
+    proj.addEventListener("click", function (){ setProjector(!S.projector); });
+  }
+
+  function setContext(text){
+    var el = document.getElementById("tcContext");
+    if (el) el.textContent = text;
+  }
+  function setTopProgress(pct){
+    var bar = document.getElementById("tcProgressBar");
+    if (bar) bar.style.width = Math.max(0, Math.min(100, pct)) + "%";
+  }
+
+  /* ---------- 底部仪器台 ---------- */
+  function buildDock(){
+    var dock = document.createElement("div");
+    dock.id = "classDock";
+    var legend = document.getElementById("legend");
+    var bottom = document.getElementById("bottomBar");
+    if (legend) dock.appendChild(legend);
+    if (bottom) dock.appendChild(bottom);
+    document.body.appendChild(dock);
+    refs.dock = dock;
+
+    var labels = { creatorBtn:"搭建", quantumBtn:"导入", crystalBtn:"晶体" };
+    Object.keys(labels).forEach(function (id){
+      var b = document.getElementById(id);
+      if (!b) return;
+      b.classList.add("dock-tool");
+      b.removeAttribute("class");
+      b.classList.add("panel", "dock-tool");
+      if (!b.querySelector(".dt-label")){
+        var span = document.createElement("span");
+        span.className = "dt-label";
+        span.textContent = labels[id];
+        b.appendChild(span);
+      }
+    });
+  }
+
+  /* ---------- 课程中心 ---------- */
+  function buildHub(){
+    var hub = document.createElement("section");
+    hub.id = "classroom";
+    hub.setAttribute("aria-hidden", "true");
+    hub.setAttribute("aria-label", "电子云课堂课程中心");
+    var h = "";
+    h += '<div class="ch-paper">';
+    h += '<header class="ch-head">';
+    h += '<button class="ch-logo" id="chLogo" type="button" aria-label="回到课程中心顶部">';
+    h += '<span class="ch-mark">' + ICON_ORBIT + '</span>';
+    h += '<span><b>电子云课堂</b><small>ELECTRON CLOUD CLASSROOM</small></span>';
+    h += '</button>';
+    h += '<nav class="ch-nav" aria-label="课堂导航">';
+    h += '<button type="button" class="on" data-ch="course">课程</button>';
+    h += '<button type="button" data-ch="free">实验台</button>';
+    h += '<button type="button" data-ch="crystal">晶体实验室</button>';
+    h += '</nav>';
+    h += '<div class="ch-head-right">';
+    h += '<button class="ch-proj" id="chProjector" type="button" aria-pressed="false" title="放大课堂字号，适合投影">' + ICON_PROJ + '<span>投影</span></button>';
+    h += '<button class="ch-skip" id="chSkip" type="button">自由探索 →</button>';
+    h += '</div>';
+    h += '</header>';
+    h += '<div class="ch-scroll" id="chScroll">';
+    h += '<div class="ch-hero">';
+    h += '<div class="ch-eyebrow">有机化学 · 交互实验课程 <span>2026</span></div>';
+    h += '<h1>看见电子，<br><em>再理解性质。</em></h1>';
+    h += '<p class="ch-lead">从苯环的 π 云到晶体中的周期排列，8 节短课把诱导、共轭、芳香性与 α-H 酸性连成一条可操作的证据链。每一个结论，都能在电子云里找到对应的观察。</p>';
+    h += '<div class="ch-cta"><button class="ch-start" id="chStart" type="button"><b id="chStartLabel">开始第 01 课</b><span>→</span></button><button class="ch-explore" id="chExplore" type="button">自由探索实验台</button></div>';
+    h += '<div class="ch-meta"><span><b>8</b>节课</span><span class="dot"></span><span><b>≈45</b>分钟</span><span class="dot"></span><span><b>0</b>安装</span><span class="ch-done"><span id="chDoneText">已完成 0 / 8</span><span class="bar"><i id="chDoneBar"></i></span></span></div>';
+    h += '</div>';
+    h += '<div class="ch-catalog" id="chCatalog">';
+    h += '<div class="ch-cat-head"><h2>课程目录</h2><span>每课 3 步 · 24 个检查点</span></div>';
+    h += '<div id="chUnits"></div>';
+    h += '<footer class="ch-foot"><span>v' + CLASSROOM_VERSION + ' · 半定量教学模型 · 非量子化学计算</span><span>真实电子密度请经 Quantum Data 导入 DFT Cube / CHGCAR</span><button class="ch-reset" id="chReset" type="button">重置进度</button></footer>';
+    h += '</div>';
+    h += '</div>';
+    h += '</div>';
+    h += '<div class="ch-stage" aria-hidden="true">';
+    h += '<div class="ch-live"><i></i>LIVE SPECIMEN</div>';
+    h += '<div class="ch-note n1"><span><b>π 电子云</b><br>环平面上下</span><i></i></div>';
+    h += '<div class="ch-note n2"><span><b>σ 骨架</b><br>C–C 与 C–H</span><i></i></div>';
+    h += '<div class="ch-note n3"><span><b>相对密度 ρ</b><br>苯环基准 = 1.00</span><i></i></div>';
+    h += '<div class="ch-name"><b>BENZENE</b><span>C₆H₆ · 半定量电子密度场</span></div>';
+    h += '<div class="ch-stage-foot">DRAG TO ORBIT · SCROLL TO ZOOM</div>';
+    h += '</div>';
+    hub.innerHTML = h;
+    document.body.appendChild(hub);
+
+    refs.hub = hub;
+    refs.chScroll = $("#chScroll", hub);
+    refs.chUnits = $("#chUnits", hub);
+    refs.chCatalog = $("#chCatalog", hub);
+    refs.chStart = $("#chStart", hub);
+    refs.chStartLabel = $("#chStartLabel", hub);
+    refs.chExplore = $("#chExplore", hub);
+    refs.chSkip = $("#chSkip", hub);
+    refs.chDoneText = $("#chDoneText", hub);
+    refs.chDoneBar = $("#chDoneBar", hub);
+    refs.chProjector = $("#chProjector", hub);
+    refs.chLogo = $("#chLogo", hub);
+    var resetBtn = $("#chReset", hub);
+    if (resetBtn) resetBtn.addEventListener("click", function (){
+      if (!window.confirm("清除本机保存的全部课堂进度？此操作不可撤销。")) return;
+      store.completed = {}; store.answers = {}; store.visited = {};
+      store.lastLesson = null; store.lastStep = 0;
+      saveStore(); renderHub();
+      safeCall(toast, ["课堂进度已重置"]);
+    });
+
+    refs.chStart.addEventListener("click", function (){
+      var next = suggestedLesson();
+      startLesson(next.id, next.step);
+    });
+    refs.chExplore.addEventListener("click", function (){ leaveHub(true); });
+    refs.chSkip.addEventListener("click", function (){ leaveHub(true); });
+    refs.chProjector.addEventListener("click", function (){ setProjector(!S.projector); });
+    refs.chLogo.addEventListener("click", function (){
+      if (refs.chScroll) refs.chScroll.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    $$(".ch-nav button", hub).forEach(function (b){
+      b.addEventListener("click", function (){
+        if (b.dataset.ch === "course"){
+          if (refs.chCatalog) refs.chCatalog.scrollIntoView({ behavior: "smooth", block: "start" });
+        } else if (b.dataset.ch === "free"){
+          leaveHub(true);
+        } else if (b.dataset.ch === "crystal"){
+          leaveHub(true);
+          setTimeout(function (){
+            var cb = document.getElementById("crystalBtn");
+            if (cb) cb.click();
+          }, 220);
+        }
+      });
+    });
+  }
+
+  function suggestedLesson(){
+    if (store.lastLesson && LESSON_BY_ID[store.lastLesson] && !store.completed[store.lastLesson]){
+      return { id: store.lastLesson, step: Math.max(0, Math.min(store.lastStep || 0, LESSON_BY_ID[store.lastLesson].steps.length - 1)) };
+    }
+    for (var i = 0; i < LESSON_ORDER.length; i++){
+      if (!store.completed[LESSON_ORDER[i]]) return { id: LESSON_ORDER[i], step: 0 };
+    }
+    return { id: LESSON_ORDER[0], step: 0 };
+  }
+
+  function renderHub(){
+    if (!refs.hub) return;
+    var html = "";
+    CLASSROOM_UNITS.forEach(function (u){
+      var lessons = CLASSROOM_LESSONS.filter(function (l){ return l.unit === u.id; });
+      html += '<div class="ch-unit">';
+      html += '<div class="ch-unit-head"><span class="ch-unit-no">UNIT ' + u.no + '</span><span class="ch-unit-title">' + u.title + '</span><span class="ch-unit-sub">' + u.subtitle + '</span></div>';
+      lessons.forEach(function (l){
+        var done = !!store.completed[l.id];
+        var current = !done && store.lastLesson === l.id;
+        var state = done ? "已完成" : (current ? "继续" : "开始");
+        var stateCls = done ? " done" : (current ? " current" : "");
+        var rowCls = "ch-lesson" + (done ? " done" : (current ? " current" : ""));
+        html += '<button type="button" class="' + rowCls + '" data-lesson="' + l.id + '">';
+        html += '<span class="num">' + pad(l.no) + '</span>';
+        html += '<span class="body"><b>' + l.title + '</b><em>' + l.en + '</em></span>';
+        html += '<span class="min">' + l.minutes + ' min</span>';
+        html += '<span class="state' + stateCls + '">' + state + '</span>';
+        html += '<span class="arrow">→</span>';
+        html += '</button>';
+      });
+      html += '</div>';
+    });
+    refs.chUnits.innerHTML = html;
+    $$(".ch-lesson", refs.chUnits).forEach(function (b){
+      b.addEventListener("click", function (){
+        var id = b.dataset.lesson;
+        var step = 0;
+        if (id === store.lastLesson && !store.completed[id] && store.lastStep) step = store.lastStep;
+        startLesson(id, step);
+      });
+    });
+    var n = completedCount();
+    if (refs.chDoneText) refs.chDoneText.textContent = "已完成 " + n + " / " + LESSON_ORDER.length;
+    if (refs.chDoneBar) refs.chDoneBar.style.width = (n / LESSON_ORDER.length * 100) + "%";
+    var next = suggestedLesson();
+    var lesson = LESSON_BY_ID[next.id];
+    if (refs.chStartLabel && lesson){
+      var label = n >= LESSON_ORDER.length ? "复习第 01 课" : (store.lastLesson === next.id ? "继续第 " + pad(lesson.no) + " 课" : "开始第 " + pad(lesson.no) + " 课");
+      refs.chStartLabel.textContent = label;
+    }
+  }
+
+  function hideIntro(){
+    if (introHidden) return;
+    introHidden = true;
+    var intro = document.getElementById("intro");
+    if (!intro) return;
+    try { intro.click(); } catch (e){}
+    intro.classList.add("out");
+    intro.style.display = "none";
+  }
+
+  function openHub(opts){
+    opts = opts || {};
+    if (S.hub) return;
+    if (S.lessonId){
+      store.lastStep = S.step;
+      saveStore();
+    }
+    closePanels();
+    S.hub = true;
+    S.lessonId = null;
+    S.step = 0;
+    S.complete = false;
+    document.body.classList.remove("lesson-mode");
+    document.body.classList.add("classroom-open");
+    if (refs.rail) refs.rail.setAttribute("aria-hidden", "true");
+    if (refs.hub){
+      refs.hub.classList.add("open");
+      refs.hub.setAttribute("aria-hidden", "false");
+    }
+    if (opts.initial) hideIntro();
+    resetStageView();
+    setStageOffset(true);
+    renderHub();
+    setContext("课程中心");
+    document.title = "电子云课堂 · 课程中心";
+    setTimeout(function (){ if (refs.chStart) refs.chStart.focus({ preventScroll: true }); }, 320);
+  }
+
+  function leaveHub(showToast){
+    if (!S.hub) return;
+    S.hub = false;
+    if (refs.hub){
+      refs.hub.classList.remove("open");
+      refs.hub.setAttribute("aria-hidden", "true");
+    }
+    document.body.classList.remove("classroom-open");
+    setStageOffset(false);
+    setContext("自由探索 · 实验台");
+    document.title = "Electron Cloud · 有机化合物电子效应可视化";
+    if (showToast) safeCall(toast, ["已进入自由探索：选择底部样本，或点击分子中的碳替换基团"]);
+  }
+
+  /* ---------- 课堂侧栏 ---------- */
+  function buildRail(){
+    var rail = document.createElement("aside");
+    rail.id = "lessonRail";
+    rail.setAttribute("aria-hidden", "true");
+    rail.setAttribute("aria-label", "当前课程步骤");
+    rail.setAttribute("tabindex", "-1");
+    var h = "";
+    h += '<div class="lr-head">';
+    h += '<button class="lr-close" id="lrClose" type="button" aria-label="退出课堂，返回课程中心">✕</button>';
+    h += '<div class="lr-crumb"><span id="lrUnit">单元 01 · 电子云的语言</span><span id="lrCount">01 / 08</span></div>';
+    h += '<h2 id="lrTitle">电子云不是轨道</h2>';
+    h += '<p class="lr-question" id="lrQuestion"></p>';
+    h += '</div>';
+    h += '<div class="lr-progress"><i id="lrBar"></i></div>';
+    h += '<div class="lr-steps" id="lrSteps"></div>';
+    h += '<div class="lr-scroll" id="lrBody"></div>';
+    h += '<div class="lr-foot"><button class="lr-nav" id="lrPrev" type="button">← 上一步</button><span class="lr-pos" id="lrPos">1 / 3</span><button class="lr-nav primary" id="lrNext" type="button">下一步 →</button></div>';
+    rail.innerHTML = h;
+    document.body.appendChild(rail);
+    refs.rail = rail;
+    refs.lrUnit = $("#lrUnit", rail);
+    refs.lrCount = $("#lrCount", rail);
+    refs.lrTitle = $("#lrTitle", rail);
+    refs.lrQuestion = $("#lrQuestion", rail);
+    refs.lrBar = $("#lrBar", rail);
+    refs.lrSteps = $("#lrSteps", rail);
+    refs.lrBody = $("#lrBody", rail);
+    refs.lrPos = $("#lrPos", rail);
+    refs.lrPrev = $("#lrPrev", rail);
+    refs.lrNext = $("#lrNext", rail);
+    $("#lrClose", rail).addEventListener("click", function (){ openHub(); });
+    refs.lrPrev.addEventListener("click", prevStep);
+    refs.lrNext.addEventListener("click", nextStep);
+  }
+
+  function startLesson(id, step, opts){
+    opts = opts || {};
+    var lesson = LESSON_BY_ID[id];
+    if (!lesson) return false;
+    if (S.hub) leaveHub(false);
+    closePanels();
+    document.body.classList.remove("classroom-open");
+    document.body.classList.add("lesson-mode");
+    S.hub = false;
+    S.lessonId = id;
+    S.step = Math.max(0, Math.min(step || 0, lesson.steps.length - 1));
+    S.complete = false;
+    store.lastLesson = id;
+    store.lastStep = S.step;
+    saveStore();
+    if (refs.rail) refs.rail.setAttribute("aria-hidden", "false");
+    if (opts.initial) hideIntro();
+    resetStageView();
+    setStageOffset(true);
+    setContext("第 " + pad(lesson.no) + " 课 · " + lesson.title);
+    document.title = lesson.title + " · 电子云课堂";
+    renderStep(true);
+    setTimeout(function (){
+      if (refs.rail) refs.rail.focus({ preventScroll: true });
+    }, 260);
+    return true;
+  }
+
+  function goStep(index){
+    var lesson = LESSON_BY_ID[S.lessonId];
+    if (!lesson) return;
+    S.step = Math.max(0, Math.min(index, lesson.steps.length - 1));
+    S.complete = false;
+    store.lastStep = S.step;
+    saveStore();
+    renderStep(true);
+  }
+
+  function renderStep(enter){
+    var lesson = LESSON_BY_ID[S.lessonId];
+    if (!lesson || !refs.rail) return;
+    var unit = UNIT_BY_ID[lesson.unit] || { no:"", title:"" };
+    refs.lrUnit.textContent = "单元 " + unit.no + " · " + unit.title;
+    refs.lrCount.textContent = pad(lesson.no) + " / " + pad(CLASSROOM_LESSONS.length);
+    refs.lrTitle.textContent = lesson.title;
+    refs.lrQuestion.textContent = lesson.question;
+    var toneMap = { cyan:"#2f7f8f", violet:"#7a5fb0", copper:"#b25f2f", teal:"#2f7474" };
+    refs.rail.style.setProperty("--lr-accent", toneMap[lesson.tone] || "#b25f2f");
+    var pct = ((S.step + (S.complete ? 1 : 0)) / lesson.steps.length) * 100;
+    refs.lrBar.style.width = Math.max(8, Math.min(100, pct)) + "%";
+    setTopProgress(((S.step + (S.complete ? 1 : 0)) / lesson.steps.length) * 100);
+    if (!S.complete){
+      store.visited[answerKey(lesson.id, S.step)] = 1;
+      saveStore();
+    }
+    renderStepChips();
+    if (S.complete){ renderComplete(); return; }
+    var step = lesson.steps[S.step];
+    var html = "";
+    html += '<div class="lr-kicker">步骤 ' + pad(S.step + 1) + ' / ' + pad(lesson.steps.length) + '</div>';
+    html += '<h3>' + step.title + '</h3>';
+    if (S.step === 0 && lesson.goals && lesson.goals.length){
+      html += '<div class="lr-goals"><span class="k">本课目标 · GOALS</span><ul>';
+      lesson.goals.forEach(function (g){ html += '<li>' + g + '</li>'; });
+      html += '</ul></div>';
+    }
+    html += '<div class="lr-body"><p>' + step.body + '</p></div>';
+    if (step.observe){
+      html += '<div class="lr-observe"><span class="k">观察 · OBSERVE</span><p>' + step.observe + '</p></div>';
+    }
+    if (step.try){
+      html += '<div class="lr-try"><span class="k">试一试 · TRY</span><p>' + step.try + '</p></div>';
+    }
+    if (step.setup && step.setup.crystal){
+      html += '<div class="lr-launch"><button type="button" id="lrLaunchCrystal">打开晶体实验室 · ' + step.setup.crystal + ' →</button><p>全屏打开；看完点右上角 ✕ 返回课堂，再完成检查点。</p></div>';
+    }
+    if (step.setup && step.setup.colormap){
+      html += '<div class="lr-cmap"><span class="k">色图 · COLORMAP</span><div class="lr-cmap-btns">';
+      var cmapLabels = { plasma:"Plasma", inferno:"Inferno", viridis:"Viridis", coolwarm:"Cool-Warm", ice:"Cyan" };
+      Object.keys(cmapLabels).forEach(function (k){
+        var on = (step.setup.colormap || SETTINGS.colormap) === k ? " on" : "";
+        html += '<button type="button" class="lr-cmap-btn' + on + '" data-cmap="' + k + '">' + cmapLabels[k] + '</button>';
+      });
+      html += '</div></div>';
+    }
+    if (step.quiz){
+      html += quizHTML(step.quiz, lesson.id, S.step);
+    }
+    refs.lrBody.innerHTML = html;
+    refs.lrBody.scrollTop = 0;
+    bindQuiz(step.quiz, lesson.id, S.step);
+    var lc = document.getElementById("lrLaunchCrystal");
+    if (lc) lc.addEventListener("click", function (){
+      if (step.setup && step.setup.crystal) openCrystalSetup(step.setup.crystal);
+    });
+    $$(".lr-cmap-btn", refs.lrBody).forEach(function (b){
+      b.addEventListener("click", function (){
+        safeCall(setColormap, [b.dataset.cmap]);
+        syncCmapButtons();
+      });
+    });
+    syncCmapButtons();
+    refs.lrPos.textContent = (S.step + 1) + " / " + lesson.steps.length;
+    refs.lrPrev.disabled = S.step === 0;
+    refs.lrNext.textContent = S.step === lesson.steps.length - 1 ? "完成本课 →" : "下一步 →";
+    refs.lrNext.classList.add("primary");
+    if (enter) runSetup(step.setup);
+  }
+
+  function renderStepChips(){
+    var lesson = LESSON_BY_ID[S.lessonId];
+    if (!lesson || !refs.lrSteps) return;
+    var html = "";
+    lesson.steps.forEach(function (st, i){
+      var seen = !!store.visited[answerKey(lesson.id, i)];
+      var a = answerFor(lesson.id, i);
+      var cls = "lr-step";
+      if (seen) cls += " seen";
+      if (a && a.correct) cls += " ok";
+      if (i === S.step && !S.complete) cls += " active";
+      html += '<button type="button" class="' + cls + '" data-step="' + i + '"><span class="n">' + pad(i + 1) + '</span><span class="t">' + st.title + '</span></button>';
+    });
+    refs.lrSteps.innerHTML = html;
+    $$(".lr-step", refs.lrSteps).forEach(function (b){
+      b.addEventListener("click", function (){ goStep(parseInt(b.dataset.step, 10)); });
+    });
+  }
+
+  function quizHTML(q, lessonId, stepIndex){
+    var saved = answerFor(lessonId, stepIndex);
+    var html = "";
+    html += '<div class="lr-quiz" id="lrQuiz">';
+    html += '<div class="lr-qhead"><span class="k">检查点 · CHECKPOINT</span><span class="pts">选一个答案</span></div>';
+    html += '<p class="lr-q">' + q.q + '</p>';
+    q.options.forEach(function (opt, i){
+      var cls = "lr-opt";
+      if (saved){
+        if (i === saved.choice) cls += saved.correct ? " correct" : " wrong";
+      }
+      html += '<button type="button" class="' + cls + '" data-opt="' + i + '"><span class="k">' + String.fromCharCode(65 + i) + '</span><span>' + opt + '</span></button>';
+    });
+    var fbCls = "lr-feedback";
+    if (saved) fbCls += " show";
+    if (saved && !saved.correct) fbCls += " bad";
+    html += '<div class="' + fbCls + '" id="lrFeedback" role="status" aria-live="polite">';
+    if (saved){
+      html += '<b>' + (saved.correct ? "回答正确。" : "再想一想。") + '</b>' + q.explain;
+    }
+    html += '</div></div>';
+    return html;
+  }
+
+  function bindQuiz(q, lessonId, stepIndex){
+    if (!q || !refs.lrBody) return;
+    $$(".lr-opt", refs.lrBody).forEach(function (b){
+      b.addEventListener("click", function (){
+        answerQuiz(parseInt(b.dataset.opt, 10));
+      });
+    });
+  }
+
+  function answerQuiz(choice){
+    var lesson = LESSON_BY_ID[S.lessonId];
+    if (!lesson) return;
+    var step = lesson.steps[S.step];
+    var q = step.quiz;
+    if (!q) return;
+    var key = answerKey(lesson.id, S.step);
+    var prev = store.answers[key];
+    if (prev && prev.correct) return;
+    var correct = choice === q.answer;
+    store.answers[key] = { choice: choice, correct: correct };
+    saveStore();
+    if (!refs.lrBody) return;
+    $$(".lr-opt", refs.lrBody).forEach(function (b){
+      b.classList.remove("sel", "correct", "wrong");
+      if (parseInt(b.dataset.opt, 10) === choice) b.classList.add(correct ? "correct" : "wrong");
+    });
+    var fb = document.getElementById("lrFeedback");
+    if (fb){
+      fb.classList.add("show");
+      fb.classList.toggle("bad", !correct);
+      fb.innerHTML = "<b>" + (correct ? "回答正确。" : "再想一想。") + "</b>" + q.explain;
+      try { fb.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e){}
+    }
+    renderStepChips();
+    if (correct) safeCall(toast, ["检查点通过"]);
+  }
+
+  function syncCmapButtons(){
+    var current = (typeof SETTINGS !== "undefined" && SETTINGS.colormap) || "plasma";
+    $$(".lr-cmap-btn").forEach(function (b){
+      b.classList.toggle("on", b.dataset.cmap === current);
+    });
+  }
+
+  function runSetup(setup){
+    if (!setup) return;
+    closePopover();
+    if (typeof cubeMode !== "undefined" && cubeMode) safeCall(exitCubeMode);
+    if (setup.creator) safeCall(toggleCreator, [true]); else safeCall(toggleCreator, [false]);
+    if (setup.quantum) safeCall(toggleQuantumPanel, [true]); else safeCall(toggleQuantumPanel, [false]);
+    if (setup.molecule) safeCall(selectMolecule, [setup.molecule]);
+    if (setup.mode) safeCall(setMode, [setup.mode]);
+    if (setup.quality) safeCall(setQuality, [setup.quality, false]);
+    if (setup.colormap) safeCall(setColormap, [setup.colormap]);
+    syncCmapButtons();
+    if (setup.creatorLoad === "benzene"){
+      safeCall(toggleCreator, [true]);
+      setTimeout(function (){
+        var b = document.getElementById("crLoadBz");
+        if (b) b.click();
+      }, 160);
+    }
+    if (setup.acidExample){
+      safeCall(toggleCreator, [true]);
+      setTimeout(function (){
+        try { acidLoadExample(setup.acidExample); } catch (e){}
+        var cr = document.getElementById("creator");
+        if (cr) cr.classList.add("acid-focus");
+      }, 220);
+    } else {
+      var cr0 = document.getElementById("creator");
+      if (cr0 && !setup.creatorLoad) cr0.classList.remove("acid-focus");
+    }
+    if (setup.info){
+      setTimeout(function (){
+        var b = document.querySelector('.fx-badge[data-g="' + setup.info + '"]');
+        if (b) b.click();
+      }, 480);
+    }
+  }
+
+  function openCrystalSetup(name){
+    var btn = document.getElementById("crystalBtn");
+    if (!btn) return;
+    setTimeout(function (){
+      try { btn.click(); } catch (e){}
+      if (!name) return;
+      setTimeout(function (){
+        var sel = document.getElementById("cl-template");
+        if (!sel) return;
+        var opt = Array.prototype.slice.call(sel.options).filter(function (o){
+          return (o.textContent || "").indexOf(name) >= 0;
+        })[0];
+        if (!opt) return;
+        sel.value = opt.value;
+        sel.dispatchEvent(new Event("change", { bubbles: true }));
+        setTimeout(function (){
+          var load = document.getElementById("cl-load-template");
+          if (load && !load.disabled) load.click();
+        }, 160);
+      }, 700);
+    }, 260);
+  }
+
+  function nextStep(){
+    var lesson = LESSON_BY_ID[S.lessonId];
+    if (!lesson) return;
+    if (S.complete){
+      var idx = LESSON_ORDER.indexOf(lesson.id);
+      if (idx >= 0 && idx < LESSON_ORDER.length - 1) startLesson(LESSON_ORDER[idx + 1], 0);
+      else openHub();
+      return;
+    }
+    if (S.step >= lesson.steps.length - 1){
+      completeLesson();
+      return;
+    }
+    goStep(S.step + 1);
+  }
+
+  function prevStep(){
+    var lesson = LESSON_BY_ID[S.lessonId];
+    if (!lesson) return;
+    if (S.complete){
+      S.complete = false;
+      renderStep(false);
+      return;
+    }
+    if (S.step > 0) goStep(S.step - 1);
+  }
+
+  function completeLesson(){
+    var lesson = LESSON_BY_ID[S.lessonId];
+    if (!lesson) return;
+    var last = lesson.steps[lesson.steps.length - 1];
+    if (last.quiz){
+      var a = answerFor(lesson.id, lesson.steps.length - 1);
+      if (!a || !a.correct){
+        safeCall(toast, ["先完成最后一个检查点，再结束本课"]);
+        var box = document.getElementById("lrQuiz");
+        if (box) box.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+    }
+    store.completed[lesson.id] = Date.now();
+    store.lastStep = S.step;
+    saveStore();
+    S.complete = true;
+    closePanels();
+    setStageOffset(true);
+    renderStep(false);
+    renderHub();
+    safeCall(toast, ["第 " + pad(lesson.no) + " 课完成 · 进度已保存"]);
+  }
+
+  function renderComplete(){
+    var lesson = LESSON_BY_ID[S.lessonId];
+    if (!lesson || !refs.lrBody) return;
+    var idx = LESSON_ORDER.indexOf(lesson.id);
+    var next = idx >= 0 && idx < LESSON_ORDER.length - 1 ? LESSON_BY_ID[LESSON_ORDER[idx + 1]] : null;
+    var html = "";
+    html += '<div class="lr-complete">';
+    html += '<div class="lr-stamp">✓</div>';
+    html += '<span class="lr-kicker">LESSON COMPLETE</span>';
+    html += '<h3>本课完成</h3>';
+    html += '<p style="font-size:10.5px;line-height:1.8;color:#5b6672;margin:2px 0 0">第 ' + pad(lesson.no) + ' 课 · ' + lesson.title + '</p>';
+    html += '<div class="lr-takeaway"><span class="k">带走这一句</span>' + lesson.takeaway + '</div>';
+    html += '<div class="lr-complete-actions">';
+    if (next) html += '<button class="lr-nav primary" type="button" id="lrNextLesson">下一课：' + next.title + ' →</button>';
+    else html += '<button class="lr-nav primary" type="button" id="lrNextLesson">回到课程中心 →</button>';
+    html += '<button class="lr-nav" type="button" id="lrBackCourse">返回课程目录</button>';
+    html += '</div>';
+    html += '<button class="lr-review" type="button" id="lrReview">重新查看本课步骤</button>';
+    html += '</div>';
+    refs.lrBody.innerHTML = html;
+    refs.lrBody.scrollTop = 0;
+    refs.lrPos.textContent = "已完成";
+    refs.lrPrev.disabled = false;
+    refs.lrPrev.textContent = "← 复习上一步";
+    refs.lrNext.textContent = next ? "下一课 →" : "返回课程";
+    var nextBtn = document.getElementById("lrNextLesson");
+    if (nextBtn) nextBtn.addEventListener("click", function (){
+      if (next) startLesson(next.id, 0);
+      else openHub();
+    });
+    var backBtn = document.getElementById("lrBackCourse");
+    if (backBtn) backBtn.addEventListener("click", function (){ openHub(); });
+    var review = document.getElementById("lrReview");
+    if (review) review.addEventListener("click", function (){ S.complete = false; goStep(0); });
+  }
+
+  /* ---------- 相机舞台偏移 ---------- */
+  function resetStageView(){
+    try {
+      camera.position.set(0, 0.6, 11);
+      if (typeof controls !== "undefined" && controls.target){
+        controls.target.set(0, 0, 0);
+        controls.update();
+      }
+    } catch (e){}
+  }
+
+  function setStageOffset(on){
+    try {
+      var w = window.innerWidth, h = window.innerHeight;
+      if (on) {
+        var lessonMode = document.body.classList.contains("lesson-mode");
+        if (lessonMode && w <= 900){
+          var railH = Math.max(338, h * 0.54);
+          var visibleCenter = (56 + (h - railH)) / 2;
+          var yShift = Math.max(0, h / 2 - visibleCenter);
+          camera.zoom = 0.58;
+          camera.setViewOffset(w, h, 0, yShift, w, h);
+        } else {
+          camera.zoom = 1;
+          var railWidth = document.body.classList.contains("projector") ? 430 : 374;
+          var panelOpen = false;
+          if (lessonMode && w > 900){
+            var cp = document.getElementById("creator");
+            var qp = document.getElementById("quantumPanel");
+            panelOpen = !!((cp && cp.classList.contains("show")) || (qp && qp.classList.contains("show")));
+          }
+          var stageW = lessonMode ? Math.max(200, w - railWidth - (panelOpen ? 378 : 0)) : (w * 0.42);
+          var fit = stageW / (lessonMode ? 700 : 640);
+          camera.zoom = Math.min(1, Math.max(0.62, fit));
+          var x = lessonMode ? -(railWidth / 2 + (panelOpen ? 189 : 0)) : -(w * 0.28);
+          camera.setViewOffset(w, h, x, 0, w, h);
+        }
+      } else {
+        camera.zoom = w <= 900 ? 0.7 : 1;
+        camera.clearViewOffset();
+      }
+      camera.updateProjectionMatrix();
+    } catch (e){}
+  }
+
+  /* ---------- 投影模式 ---------- */
+  function setProjector(on){
+    S.projector = !!on;
+    store.projector = S.projector;
+    saveStore();
+    document.body.classList.toggle("projector", S.projector);
+    syncProjector();
+    if (S.lessonId && !S.hub) setStageOffset(true);
+  }
+  function syncProjector(){
+    [refs.tcProjector, refs.chProjector].forEach(function (b){
+      if (!b) return;
+      b.setAttribute("aria-pressed", S.projector ? "true" : "false");
+      b.classList.toggle("on", S.projector);
+    });
+  }
+
+  /* ---------- 开关面板 / 全局事件 ---------- */
+  function closePanels(){
+    var cr = document.getElementById("creator");
+    if (cr) cr.classList.remove("acid-focus");
+    safeCall(toggleCreator, [false]);
+    safeCall(toggleQuantumPanel, [false]);
+    if (typeof closePopover === "function") closePopover();
+    var ic = document.getElementById("infoCard");
+    if (ic) ic.classList.remove("show");
+  }
+
+  function bindGlobal(){
+    document.addEventListener("keydown", function (e){
+      var tag = (e.target && e.target.tagName) || "";
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      var lab = document.getElementById("crystalLab");
+      if (lab && lab.classList.contains("open")) return;
+      if (e.key === "Escape"){
+        if (S.hub){ e.preventDefault(); leaveHub(false); }
+        else if (S.lessonId){ e.preventDefault(); openHub(); }
+        return;
+      }
+      if (!S.lessonId || S.hub) return;
+      if (e.key === "ArrowRight"){ e.preventDefault(); nextStep(); }
+      if (e.key === "ArrowLeft"){ e.preventDefault(); prevStep(); }
+    });
+    window.addEventListener("resize", function (){
+      if (S.hub || S.lessonId) setStageOffset(true);
+      else setStageOffset(false);
+    });
+    try {
+      var mo = new MutationObserver(function (){
+        if (S.lessonId && !S.hub) setStageOffset(true);
+      });
+      ["creator", "quantumPanel"].forEach(function (id){
+        var el = document.getElementById(id);
+        if (el) mo.observe(el, { attributes: true, attributeFilter: ["class"] });
+      });
+    } catch (e){}
+  }
+
+  /* ---------- 初始化 ---------- */
+  function init(){
+    var style = document.createElement("style");
+    style.id = "classroomStyles";
+    style.textContent = CLASSROOM_CSS;
+    document.head.appendChild(style);
+
+    loadStore();
+    S.projector = !!store.projector;
+    buildChrome();
+    buildDock();
+    buildHub();
+    buildRail();
+    document.body.classList.toggle("projector", S.projector);
+    syncProjector();
+    bindGlobal();
+
+    var params = new URLSearchParams(location.search);
+    var lessonParam = params.get("lesson");
+    var free = params.get("free") === "1" || params.get("classroom") === "0";
+    var hasAcid = params.has("acid");
+    if (lessonParam && LESSON_BY_ID[lessonParam]){
+      hideIntro();
+      startLesson(lessonParam, 0, { initial: true });
+    } else if (free || hasAcid){
+      setContext("自由探索 · 实验台");
+      document.title = "Electron Cloud · 有机化合物电子效应可视化";
+      setStageOffset(false);
+    } else {
+      openHub({ initial: true });
+    }
+    renderHub();
+  }
+
+  return {
+    init: init,
+    openHub: openHub,
+    startLesson: function (id, step){ return startLesson(id, step || 0); },
+    nextStep: nextStep,
+    prevStep: prevStep,
+    toFree: function (){ leaveHub(true); },
+    setProjector: setProjector,
+    resetProgress: function (){
+      store.completed = {}; store.answers = {}; store.visited = {};
+      store.lastLesson = null; store.lastStep = 0; saveStore(); renderHub();
+    },
+    getState: function (){
+      return {
+        hub: S.hub,
+        lessonId: S.lessonId,
+        step: S.step,
+        complete: S.complete,
+        projector: S.projector,
+        completed: Object.keys(store.completed),
+        answers: Object.keys(store.answers).length
+      };
+    },
+    lessons: CLASSROOM_LESSONS,
+    units: CLASSROOM_UNITS
+  };
+})();
+window.Classroom = Classroom;
+
 /* ================= 主循环 ================= */
 const clock = new THREE.Clock();
 let simTime = 0;
@@ -9414,6 +11870,7 @@ function tick(){
   controls.update();
   updateDying(simTime);
   updateMoleculeAnims(simTime);
+  if (typeof updateAcidAnim === "function") updateAcidAnim(simTime);
   cloud.uniforms.uTime.value = simTime;
   cloud.uniforms.uCloudAlpha.value = SETTINGS.cloudAlpha;
   cloud.uniforms.uNoiseAmp.value = SETTINGS.noiseAmp;
@@ -9480,7 +11937,22 @@ buildMoleculeBar();
 wireSegments();
 buildDebug();
 setupColormapUI();
+setupAcidUI();
+/* 演示深链接：?acid=1 打开创造模式并启用 α-H 面板；?acid=<示例key> 同时载入示例（如 acetone） */
+(function acidDeepLink(){
+  try {
+    const spec = new URLSearchParams(location.search).get("acid");
+    if (!spec) return;
+    if (spec === "1"){
+      toggleCreator(true);
+      setAcidEnabled(true);
+    } else {
+      acidLoadExample(spec);
+    }
+  } catch (e){}
+})();
 document.getElementById("intro").addEventListener("click", function (){ introT = INTRO_DUR; camera.position.copy(camTo); });
+Classroom.init();
 {
   const brand = document.getElementById("brand");
   const span = document.createElement("span");
@@ -9506,6 +11978,24 @@ window.__APP = {
   setParticleCount: setParticleCount,
   setColormap: setColormap,
   getMol: function (){ return currentMol; },
+  getAcidSites: function (){
+    return acidAnalysis ? acidAnalysis.sites.map(function (s){
+      return { cIdx:s.cIdx, hIdxs:s.hIdxs.slice(), classKey:s.classKey, pKa:s.pKa, range:s.pKaRange, grade:s.gradeZh };
+    }) : [];
+  },
+  getAcidState: function (){
+    return {
+      on: ACID_VIEW.on, includeBenzylic: ACID_VIEW.includeBenzylic,
+      tiers: { highlight: ACID_VIEW.tiers.highlight, arrows: ACID_VIEW.tiers.arrows, deprot: ACID_VIEW.tiers.deprot },
+      selected: ACID_VIEW.selected,
+      count: acidAnalysis ? acidAnalysis.count : 0,
+      hCount: acidAnalysis ? acidAnalysis.hCount : 0,
+    };
+  },
+  setAcidEnabled: setAcidEnabled,
+  setAcidTier: setAcidTier,
+  setAcidSelected: setAcidSelected,
+  acidLoadExample: function (key){ acidLoadExample(key); },
   crApply: crApply,
   toggleCreator: toggleCreator,
   toggleQuantumPanel: toggleQuantumPanel,
@@ -9534,6 +12024,7 @@ window.__APP = {
         rhoMax: cubeUI.volume ? cubeUI.volume.rhoMax : 0,
         keptFraction: cubeUI.volume ? +cubeUI.volume.keptFraction.toFixed(4) : 0,
       },
+      classroom: window.Classroom ? window.Classroom.getState() : null,
     };
   },
 };

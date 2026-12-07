@@ -236,6 +236,11 @@ function toast(msg){
 let densityTarget = null;
 function updateDensityHover(){
   const tag = document.getElementById("densityTag");
+  // α-H 酸性开启时：悬停 α-H 或 α-碳优先显示位点信息（ρ 标签保留给普通碳）
+  if (ACID_VIEW.on && hoverRec && hoverRec.atomIdx !== undefined){
+    const site = acidSiteAtAtom(hoverRec.atomIdx);
+    if (site){ showAcidHoverTag(site); return; }
+  }
   const isSkeletonC = hoverRec && hoverRec.el === "C" && hoverRec.rel !== undefined && (hoverRec.ringPos !== undefined || (currentMol && currentMol.isCustom && hoverRec.atomIdx < creatorState.pts.length));
   if (isSkeletonC){
     densityTarget = { pos: hoverRec.pos, rel: hoverRec.rel, ringPos: hoverRec.ringPos };
@@ -350,7 +355,7 @@ function buildDebug(){
 
 /* ================= 创造模式：自由绘制碳架 ================= */
 const creatorState = { open:false, pts:[], bonds:[], groups:[], tool:"atom", bondOrder:1, sel:-1, customAtom:-1 };
-const GROUP_LABEL = { CH3:"CH₃", OH:"OH", OMe:"OCH₃", NH2:"NH₂", F:"F", Cl:"Cl", CF3:"CF₃", CN:"CN", NO2:"NO₂", CHO:"CHO", COOH:"COOH" };
+const GROUP_LABEL = { CH3:"CH₃", OH:"OH", OMe:"OCH₃", NH2:"NH₂", F:"F", Cl:"Cl", CF3:"CF₃", CN:"CN", NO2:"NO₂", CHO:"CHO", COOH:"COOH", COCH3:"COCH₃", COOMe:"COOCH₃", CONH2:"CONH₂" };
 /* 创造模式价键工具：剩余价键 = 4 − Σ(键级) − 已挂基团数（键级：单 1 / 芳香 1.5 / 双 2 / 三 3） */
 function crBondOrderSum(graph, i){
   let s = 0;
@@ -511,6 +516,10 @@ function toggleCreator(show){
   document.getElementById("creator").classList.toggle("show", creatorState.open);
   document.getElementById("creatorBtn").classList.toggle("active", creatorState.open);
   if (creatorState.open) crRedraw();
+  if (creatorState.open && typeof acidPanelRefresh === "function"){
+    acidPanelRefresh();
+    if (ACID_VIEW.on) acidScrollIntoView();
+  }
   if (creatorState.open) toggleQuantumPanel(false); // 与 Quantum Data 面板互斥
 }
 if (crCanvas){
@@ -584,4 +593,168 @@ if (crCanvas){
     creatorState.sel = -1;
     crRedraw();
   });
+}
+
+/* ================= α-H 酸性（创造模式内嵌 UI · 三档可切换） ================= */
+const ACID_EXAMPLE_GRAPHS = {
+  acetone:      { zh:"丙酮",     pts:[[0, 0]], bonds:[], groups:[{ i:0, group:"COCH3" }] },
+  acetylacetone:{ zh:"乙酰丙酮", pts:[[0, 0]], bonds:[], groups:[{ i:0, group:"COCH3" }, { i:0, group:"COCH3" }] },
+  malononitrile:{ zh:"丙二腈",   pts:[[0, 0]], bonds:[], groups:[{ i:0, group:"CN" }, { i:0, group:"CN" }] },
+  nitromethane: { zh:"硝基甲烷", pts:[[0, 0]], bonds:[], groups:[{ i:0, group:"NO2" }] },
+  acetaldehyde: { zh:"乙醛",     pts:[[0, 0]], bonds:[], groups:[{ i:0, group:"CHO" }] },
+};
+
+function acidSiteTitle(site){
+  const mol = currentMol;
+  if (!mol) return "α-H";
+  const c = mol.atoms[site.cIdx];
+  let where;
+  if (c.fragGroup && GROUP_LABEL[c.fragGroup]) where = GROUP_LABEL[c.fragGroup] + " 上的 C–H";
+  else if (mol.isCustom && c.atomIdx !== undefined && c.atomIdx >= 0 && c.atomIdx < creatorState.pts.length) where = "C" + (c.atomIdx + 1) + "–H";
+  else if (c.ringPos !== undefined && c.ringPos >= 0) where = "C" + (c.ringPos + 1) + "–H";
+  else where = "α-碳 #" + (site.cIdx + 1);
+  return where + " ×" + site.hCount;
+}
+
+function acidScrollIntoView(){
+  const body = document.getElementById("acidBody");
+  if (!body) return;
+  try { body.scrollIntoView({ block:"nearest" }); } catch (e){}
+}
+
+function showAcidHoverTag(site){
+  const tag = document.getElementById("densityTag");
+  if (!tag) return;
+  const pos = currentMol.atoms[site.cIdx].pos;
+  densityTarget = { pos: pos };
+  const col = acidColorCSS(site.pKa);
+  tag.innerHTML = "<span class='dt-val'>pKa≈" + site.pKa.toFixed(1) + "</span>"
+    + "<span class='dt-cap'>α-H · " + site.classZh + " · " + site.gradeZh + " · " + site.solvent + "</span>";
+  tag.style.borderColor = col;
+  tag.style.boxShadow = "0 0 22px " + col + ", 0 8px 28px rgba(0,0,0,0.45)";
+  const val = tag.querySelector(".dt-val");
+  if (val) val.style.textShadow = "0 0 6px " + col + ", 0 0 16px " + col;
+  tag.classList.add("show");
+  updateDensityTag();
+}
+function hideAcidHover(){
+  densityTarget = null;
+  const tag = document.getElementById("densityTag");
+  if (tag) tag.classList.remove("show");
+}
+
+function acidPanelRefresh(){
+  const body = document.getElementById("acidBody");
+  const btn = document.getElementById("acidToggle");
+  if (!body || !btn) return;
+  const on = ACID_VIEW.on;
+  btn.classList.toggle("on", on);
+  btn.textContent = on ? "已开启" : "显示";
+  body.style.display = on ? "flex" : "none";
+  document.querySelectorAll("#acidBody .acid-tier").forEach(function (b){
+    b.classList.toggle("active", !!ACID_VIEW.tiers[b.dataset.tier]);
+    const needSite = b.dataset.tier !== "highlight";
+    const hasSite = !!(acidAnalysis && acidAnalysis.sites.length);
+    b.classList.toggle("disabled", needSite && !hasSite && !ACID_VIEW.tiers[b.dataset.tier]);
+    b.title = needSite ? "作用于选中位点（点击下方列表选择）" : "高亮显示所有 α-H 位点";
+  });
+  const cb = document.getElementById("acidBenzylic");
+  if (cb) cb.checked = ACID_VIEW.includeBenzylic;
+  const bar = document.getElementById("acidScaleBar");
+  if (bar){
+    const stops = [];
+    for (let pk = 6; pk <= 48; pk += 2) stops.push(acidColorCSS(pk) + " " + ((pk - 6) / 42 * 100).toFixed(1) + "%");
+    bar.style.background = "linear-gradient(90deg," + stops.join(",") + ")";
+  }
+  const list = document.getElementById("acidList");
+  const empty = document.getElementById("acidEmpty");
+  if (!list || !empty) return;
+  if (!on){ list.innerHTML = ""; empty.style.display = "none"; return; }
+  if (cubeMode){
+    list.innerHTML = "";
+    empty.style.display = "";
+    empty.textContent = "导入模式（Quantum Data）使用外部原子与密度，不进行 α-H 拓扑分析；退出导入后可继续。";
+    return;
+  }
+  const sites = acidAnalysis ? acidAnalysis.sites : [];
+  if (!sites.length){
+    list.innerHTML = "";
+    empty.style.display = "";
+    empty.innerHTML = "当前分子没有 α-H。α-H 需要与 C=O / C≡N / NO₂ / 芳环相邻的 sp³ C–H：在左侧画碳架并挂 COCH₃ / CHO / COOH / CN / NO₂ 等吸电子基，或点下方示例。";
+    return;
+  }
+  empty.style.display = "none";
+  let html = "";
+  for (let i = 0; i < sites.length; i++){
+    const s = sites[i];
+    const col = acidColorCSS(s.pKa);
+    const sel = i === ACID_VIEW.selected;
+    html += "<div class='acid-row" + (sel ? " active" : "") + "' data-acid-site='" + i + "'>"
+      + "<span class='dot' style='background:" + col + ";color:" + col + "'></span>"
+      + "<span class='main'><span class='nm'>" + acidSiteTitle(s) + " · " + s.classZh + "</span>"
+      + "<span class='meta'>" + s.gradeZh + " · pKa≈" + s.pKa.toFixed(1) + "（" + s.pKaRange[0].toFixed(1) + "–" + s.pKaRange[1].toFixed(1) + "）" + (s.estimated ? " · 估算" : "") + " · " + s.solvent + "</span></span>"
+      + "<span class='pka' style='color:" + col + "'>" + s.pKa.toFixed(1) + "</span></div>";
+  }
+  list.innerHTML = html;
+  list.querySelectorAll(".acid-row").forEach(function (row){
+    row.addEventListener("click", function (){
+      setAcidSelected(+row.dataset.acidSite);
+      acidPanelRefresh();
+    });
+  });
+}
+
+function acidLoadExample(key){
+  const ex = ACID_EXAMPLE_GRAPHS[key];
+  if (!ex) return;
+  for (const g of ex.groups){
+    if (!MOLECULE_DATA.fragments[g.group]){
+      toast("示例需要官能团 " + g.group + " 的数据（尚未加载）");
+      return;
+    }
+  }
+  if (cubeMode) exitCubeMode();
+  creatorState.pts = ex.pts.map(function (p){ return p.slice(); });
+  creatorState.bonds = ex.bonds.map(function (b){ return b.slice(); });
+  creatorState.groups = ex.groups.map(function (g){ return { i:g.i, group:g.group }; });
+  creatorState.sel = -1;
+  toggleCreator(true);
+  crRedraw();
+  crApply();
+  if (!ACID_VIEW.on) setAcidEnabled(true);
+  else acidRebuildVisuals();
+  toast("示例：" + ex.zh + " · 检测到 " + (acidAnalysis ? acidAnalysis.count : 0) + " 个 α-H 位点");
+  acidPanelRefresh();
+  acidScrollIntoView();
+}
+
+function setupAcidUI(){
+  const btn = document.getElementById("acidToggle");
+  if (!btn) return;
+  btn.addEventListener("click", function (){
+    const turnedOn = setAcidEnabled(!ACID_VIEW.on);
+    acidPanelRefresh();
+    if (turnedOn) acidScrollIntoView();
+  });
+  document.querySelectorAll("#acidBody .acid-tier").forEach(function (b){
+    b.addEventListener("click", function (){
+      const key = b.dataset.tier;
+      const next = !ACID_VIEW.tiers[key];
+      if (next && key !== "highlight" && (!acidAnalysis || !acidAnalysis.sites.length)){
+        toast("当前分子没有 α-H，无法使用「" + b.textContent.trim() + "」");
+        return;
+      }
+      setAcidTier(key, next);
+      acidPanelRefresh();
+    });
+  });
+  const cb = document.getElementById("acidBenzylic");
+  if (cb) cb.addEventListener("change", function (){
+    setAcidBenzylic(cb.checked);
+    acidPanelRefresh();
+  });
+  document.querySelectorAll(".acid-ex").forEach(function (b){
+    b.addEventListener("click", function (){ acidLoadExample(b.dataset.acidEx); });
+  });
+  acidPanelRefresh();
 }

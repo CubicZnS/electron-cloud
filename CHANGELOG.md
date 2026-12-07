@@ -1,5 +1,49 @@
 本项目采用语义化版本（SemVer）：主版本号 = 功能里程碑，次版本号 = 兼容性新功能，补丁号 = 修复。
 
+## [v2.11.0] — 2026-12-07 · 新增：电子云课堂（课程中心 / 8 节引导课 / 整体 UI 重构）与 α-H 酸性可视化
+
+### 电子云课堂（教学外壳）
+
+- 新增默认**课程中心**：4 个单元、8 节课、24 个步骤、24 个检查点；左侧为纸面讲义与课程目录，右侧实时电子云作为“标本窗”。开始课程后自动切换分子、Total / Inductive / Resonance、创造模式、α-H 面板、晶体实验室与 Quantum Data，让每个结论都有对应观察。
+- 新增**引导式课堂侧栏**：本课目标、观察提示、试一试提示、检查点即时反馈、步骤进度、完成页与下一课入口。最后一个检查点答对后才记录完成；完成记录与答案保存在本机。
+- 新增**学习进度**：localStorage 键 `ec_classroom_v2`，保存 completed / answers / visited / lastLesson / lastStep / projector；课程中心显示“已完成 n / 8”，并提供重置进度。
+- 新增**投影模式**：课堂侧栏加宽至 430px、字号放大、底部仪器台让位；偏好在本机记住。
+- 整体 UI 重构：全宽仪器顶栏（中文显示模式 / 画质 / 色图 / 课程入口）、底部仪器台（图例 + 分子样本 + 三个工具）、课程中心纸面视觉、统一焦点与滚动条；不改动 three.js 计算、分子、Cube 与晶体渲染管线。
+- 响应式课堂：≤900px 时顶栏压缩为 56px，课堂侧栏变为 54dvh 的可滚动底部抽屉，3D 相机自动放大并上移，使分子位于顶栏与抽屉之间；桌面和手机均无横向溢出。
+- 新增深链接 `?lesson=cloud|induction|resonance|aromatic|substituents|acid|crystal|quantum` 与 `?free=1`；原有 `?acid=` 保留。默认打开课程中心。
+- 新增课程数据 `parts/02b_classroom_lessons.js`（纯数据，无 DOM / three.js）与课堂外壳 `parts/06d_classroom_ui.js`（运行时注入 DOM / CSS）；无新增前端依赖、字体或图片。
+- 新增 `tools/validate-classroom.mjs` 与 `docs/CLASSROOM.md`（课程地图、数据格式、科学边界与维护清单）。
+- 特殊课堂：晶体课通过侧栏「打开晶体实验室」按钮载入 NaCl 岩盐模板（先阅读步骤，再全屏观察）；α-H 课打开紧凑酸性面板（隐藏该示例下空白的 2D 碳架画布）；Quantum 课打开导入面板。导入/计算状态仍是真实状态，不伪造引擎在线或 Cube 结果。
+
+### α-H 酸性半定量可视化（创造模式 · 三档可切换）
+
+- 创造模式内嵌「α-H 酸性」分析：识别与 C=O / C≡N / NO₂ / 芳环相邻的 sp³ C–H，按文献水相 pKa 锚点做半定量估算（丙酮 19.3、乙醛 16.7、乙酸乙酯 24、乙腈 25、硝基甲烷 10.2、乙酰丙酮 9.0、甲苯 41…），输出酸性等级与参考区间。
+- 三档可切换视觉：① 高亮（H 球 instanceColor 着色 + additive 光晕 + 呼吸脉冲，悬停显示 pKa / 基型 / 等级 / 溶剂）；② 共轭稳定化箭头（α-C → 羰基 O / 腈 N / 硝基 O）；③ 去质子化示意（真实 H 暂时隐藏、幽灵 H⁺ 外移淡出、α-C δ⁻ 光晕；不改分子拓扑、不改粒子密度场）。
+- 创造模式面板新增 α-H 区：位点列表（按酸性排序、点击选中）、酸性色阶、模型/溶剂说明、「包含苄位 C–H」开关、一键示例（丙酮 / 乙酰丙酮 / 丙二腈 / 硝基甲烷 / 乙醛）；可悬停 3D 中高亮 H 查看 pKa。导入模式（Quantum Data）自动关闭 α-H 分析并说明原因。
+- 新增演示深链接：`?acid=1` 打开创造模式并启用 α-H 面板；`?acid=acetone` 同时载入示例（也支持 acetylacetone / malononitrile / nitromethane / acetaldehyde）。
+- 新增羰基官能团 COCH₃（酮）/ COOMe（酯）/ CONH₂（酰胺）：PubChem 3D SDF 提取碎片（attach 1.454 Å、C=O 1.238–1.244 Å），GROUP_KEYS 11→14；可在创造/替换模式直接搭出酮/酯/酰胺 α-H。不新增预设分子。
+- 新增 `tools/merge-acid-fragments.mjs`（可幂等重跑，网络/几何失败自动回退理想几何）与 `tools/validate-acid.mjs`（vm 直接执行 parts/03e_acid.js，26 组断言）。
+
+### 模型与科学边界
+
+- 课堂层只重排已有能力，不改变半定量模型、Crystal Lab 与 Quantum Data 的数据来源；课程中的粒子云仍是 σ 参数驱动的教学模型，ρ 是相对读数，不是电子计数。
+- 晶体课按钮载入 NaCl 仅是模板演示；MACE 弛豫输出结构量，不生成电子密度。真实密度仍需外部 DFT 导出 Cube / CHGCAR 后经 Quantum Data 导入。
+- α-H：水相参考标度（~25 °C），锚点与校正逐条来自 [docs/ALPHA_H_ACIDITY.md](docs/ALPHA_H_ACIDITY.md) 表 A/B；水相与 DMSO pKa 不可换算，UI 明示；水相缺失数据不硬改数值，只加宽区间并标「估算」。明确非量子 pKa 计算，不把粒子电子密度映射为 pKa；不处理温度/位阻/溶剂效应、芳环取代基 Hammett 影响、烯/炔共轭。
+
+### 文件
+
+- 新增：`parts/02b_classroom_lessons.js`、`parts/06d_classroom_ui.js`、`docs/CLASSROOM.md`、`tools/validate-classroom.mjs`、`parts/03e_acid.js`、`tools/validate-acid.mjs`、`tools/merge-acid-fragments.mjs`、`docs/ALPHA_H_ACIDITY.md`
+- 修改：`parts/01_head.html`、`parts/02_data.js`、`parts/03_core.js`、`parts/05_render.js`、`parts/06_ui.js`、`parts/06b_cube_ui.js`、`parts/07_main.js`、`tools/build.mjs`、`tools/gen-molecules.mjs`、`tools/validate-engine-ui.mjs`、`index.html`、README / CHANGELOG / MEMORY / AGENTS
+- 构建顺序加入 02b 与 06d；single-file 产物仍由 tools/build.mjs 生成。
+
+### 验证
+
+- `node tools/build.mjs`：SYNTAX_OK；`node tools/validate-classroom.mjs`：课程数据全量通过（版本、8 课 / 24 步 / 24 检查点、setup 字段与分子 key、特殊课堂覆盖、README/CHANGELOG 一致性）。
+- `node tools/validate-acid.mjs` 26/26；`validate-sigma` 15/15；`validate-cube` 80/80；`validate-crystal` 22/22；`validate-engine-ui` 23/23（以实际运行结果为准）。
+- 无头 Chrome（1600×1000，真实 three.js CDN）：课程中心 8 行完整、开始第 1 课、检查点答对/答错与下一步、完成页、课程中心进度、投影模式、自由探索；?lesson=acid 紧凑 α-H 面板；?lesson=crystal 点击侧栏按钮载入 NaCl；?lesson=quantum 打开导入面板；?free=1；课程相机偏移下的碳原子悬停 ρ 读数仍可命中。
+- 无头 Chrome（390×844）：课程中心无横向溢出；课堂为上方 3D + 下方 54dvh 抽屉；自由探索完整显示苯环；控制台无未捕获异常。
+- **未验证**：真实触摸设备上的拖拽/滚动与高 DPI 观感；本地引擎在线时的晶体课完整流程；真实 Cube 导入时的课堂禁用提示；Windows 真机浏览器。相关说明保持诚实，不以无头截图替代实机验证。
+
 ## [v2.10.0] — 2026-09-14 · 新增：Windows 兼容（.bat 入口 + 跨平台共享启动器）
 
 - 新增 `tools/start_crystal_lab.py`（只用标准库的跨平台启动器：建 venv、装固定依赖、起停 8080 预览与 8765 引擎、等 `/v1/health` 就绪、按需开浏览器，含 status / stop）与 `tools/start-crystal-lab.bat`（Windows 双击入口：纯 ASCII 批处理，因为 cmd 按 OEM 代码页读取 .bat；先用 `py -3.12/3.11/3.10` 找解释器，都没有时用 `winget install -e --id Python.Python.3.12`，再调用共享启动器）。macOS/Linux 仍用 `tools/启动晶体实验室.command`。

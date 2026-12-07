@@ -233,6 +233,7 @@ def dependencies_ok(venv_py):
 def ensure_dependencies(runtime, run_dir):
     requirements = ROOT / "crystal-engine" / "requirements.txt"
     venv_py = venv_python(runtime)
+    run_dir.mkdir(parents=True, exist_ok=True)
     stamp = run_dir / "requirements.sha256"
     want = file_sha256(requirements)
     have = stamp.read_text().strip() if stamp.exists() else ""

@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-<title>Electron Cloud · 有机电子效应可视化</title>
+<title>电子云课堂 · Electron Cloud</title>
+<meta name="description" content="面向有机化学教学的电子云可视化实验台：8 节引导课、诱导与共轭、α-H 酸性、Crystal Lab 与 Quantum Data。半定量教学模型，非量子化学计算。" />
 <link rel="stylesheet" href="/api/worktable/template/dshell.css" onerror="(function(){var s=document.createElement('style');s.textContent='.dshell-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid rgba(124,199,255,0.35);background:rgba(124,199,255,0.10);color:#eaf6ff;border-radius:8px;padding:6px 14px;font-size:12px;font-family:inherit;cursor:pointer;letter-spacing:1px;transition:all .15s}.dshell-btn:hover{background:rgba(124,199,255,0.20);border-color:rgba(124,199,255,0.55)}.dshell-btnGhost{background:transparent;border-color:rgba(163,182,214,0.22);color:#8b96a8}.dshell-btnGhost:hover{color:#d9e8ff;border-color:rgba(124,199,255,0.4)}';document.head.appendChild(s);})()" />
 <style>
 :root{
@@ -134,6 +135,43 @@ html,body{height:100%;overflow:hidden;background:#04060a;color:var(--ink);
 #creatorBtn:hover{color:#eaf6ff;border-color:rgba(124,199,255,0.5);box-shadow:0 0 18px rgba(124,199,255,0.18)}
 #creatorBtn.active{color:#eaf6ff;background:rgba(124,199,255,0.16);border-color:rgba(124,199,255,0.55);
   box-shadow:0 0 22px rgba(124,199,255,0.30)}
+/* ================= α-H 酸性（创造模式内嵌，三档可切换） ================= */
+#creator .cr-sep{border-top:1px solid var(--stroke);margin:4px 0 1px}
+#creator .cr-acid-head{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:1px;color:#eaf6ff}
+#creator .cr-acid-head b{font-weight:600}
+#creator .cr-acid-sub{font-size:9px;color:var(--faint);letter-spacing:.5px;flex:1;white-space:nowrap}
+.acid-switch{border:1px solid rgba(255,139,92,.4);background:rgba(255,139,92,.08);color:#ffc9a8;font-size:10px;padding:3px 10px;border-radius:7px;cursor:pointer;font-family:inherit;letter-spacing:1px;transition:all .15s}
+.acid-switch:hover{background:rgba(255,139,92,.18);color:#ffe1cf}
+.acid-switch.on{background:rgba(255,120,74,.22);border-color:rgba(255,120,74,.7);color:#ffe9dc;box-shadow:0 0 12px rgba(255,120,74,.18)}
+.acid-body{display:flex;flex-direction:column;gap:7px}
+.acid-note{font-size:9px;color:var(--faint);line-height:1.7;letter-spacing:.3px}
+.acid-note b{color:#ffb38a;font-weight:600}
+.acid-tiers{display:flex;gap:4px}
+.acid-tier{flex:1;border:1px solid var(--stroke);background:rgba(255,255,255,.04);color:var(--dim);font-size:10px;padding:4px 0;border-radius:7px;cursor:pointer;font-family:inherit;letter-spacing:.5px;transition:all .15s}
+.acid-tier:hover{color:#d9e8ff}
+.acid-tier.active{color:#ffe6d6;background:rgba(255,138,80,.14);border-color:rgba(255,138,80,.55)}
+.acid-tier.disabled{opacity:.38;cursor:not-allowed}
+.acid-chk{display:flex;align-items:center;gap:6px;font-size:9px;color:var(--faint);letter-spacing:.5px;cursor:pointer}
+.acid-chk input{accent-color:#ff8a50;width:11px;height:11px;cursor:pointer}
+.acid-scale{display:flex;flex-direction:column;gap:3px}
+.acid-scale-bar{height:7px;border-radius:4px;border:1px solid var(--stroke)}
+.acid-scale-lab{display:flex;justify-content:space-between;font-size:8px;color:var(--faint);letter-spacing:.5px}
+.acid-list{display:flex;flex-direction:column;gap:4px;max-height:150px;overflow-y:auto}
+.acid-row{display:flex;align-items:center;gap:7px;padding:5px 8px;border:1px solid var(--stroke);border-radius:8px;background:rgba(255,255,255,.03);cursor:pointer;transition:all .15s}
+.acid-row:hover{border-color:rgba(255,150,100,.45);background:rgba(255,150,100,.07)}
+.acid-row.active{border-color:rgba(255,140,84,.75);background:rgba(255,140,84,.12);box-shadow:0 0 10px rgba(255,140,84,.12)}
+.acid-row .dot{width:8px;height:8px;border-radius:50%;flex:none;box-shadow:0 0 8px currentColor}
+.acid-row .main{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.acid-row .nm{font-size:10px;color:#e8f2ff;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acid-row .meta{font-size:8px;color:var(--faint);letter-spacing:.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acid-row .pka{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;flex:none}
+.acid-empty{font-size:9px;color:var(--faint);line-height:1.7;letter-spacing:.3px}
+.acid-examples{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.acid-examples-label{font-size:8px;color:var(--faint);letter-spacing:1px;margin-right:2px}
+.acid-ex{border:1px solid var(--stroke);background:rgba(255,255,255,.04);color:var(--dim);font-size:9px;padding:3px 7px;border-radius:999px;cursor:pointer;font-family:inherit;transition:all .15s}
+.acid-ex:hover{color:#ffe6d6;border-color:rgba(255,150,100,.5);background:rgba(255,150,100,.10)}
+.acid-hint{font-size:8px;color:#4a5364;line-height:1.6;letter-spacing:.3px}
+@media (max-width:640px){ .acid-list{max-height:120px} }
 /* ================= Quantum Data（电子密度 Cube 导入） ================= */
 /* —— 设计规格（统一，延续既有开源素材语言：dshell 皮肤 / Lucide 图标 / matplotlib·ChimeraX 色规范）——
    面板：深色玻璃 .panel 基底；左侧面板统一「顶对齐 top:76px」（避开顶部栏），
@@ -308,8 +346,37 @@ html,body{height:100%;overflow:hidden;background:#04060a;color:var(--ink);
     <button class="dshell-btn dshell-btnGhost" id="crLoadBz">载入苯</button>
     <button class="dshell-btn dshell-btnGhost" id="crClear">清空</button>
   </div>
-  <div class="cr-hint">画布只画碳架：加碳 · 连键（先选键级 单/双/三）· 擦除 · 环烷自动 sp³ · 交替单双六元环自动芳香化 · 应用后点 3D 分子中的碳取代 H 挂官能团</div>
+  <div class="cr-hint">画布只画碳架：加碳 · 连键（先选键级 单/双/三）· 擦除 · 环烷自动 sp³ · 交替单双六元环自动芳香化 · 应用后点 3D 分子中的碳取代 H 挂官能团 · 下方可开启 α-H 酸性显示</div>
 <div class="cr-hint" id="crIdentify" style="color:#9fe0b0"></div>
+<div class="cr-sep"></div>
+<div class="cr-acid-head">
+  <b>α-H 酸性</b><span class="cr-acid-sub">半定量 · 水相参考</span>
+  <button class="acid-switch" id="acidToggle" title="识别并显示当前分子的 α-H 酸性">显示</button>
+</div>
+<div id="acidBody" class="acid-body" style="display:none">
+  <div class="acid-note">识别与 C=O / C≡N / NO₂ / 芳环相邻的 sp³ C–H，按文献水相锚点估算 pKa 区间。<b>不是量子计算</b>：未做温度 / 位阻校正；水相与 DMSO 标度不可换算，只适合同标度内相对比较。</div>
+  <div class="acid-tiers">
+    <button class="acid-tier active" data-tier="highlight">① 高亮</button>
+    <button class="acid-tier" data-tier="arrows">② 共轭箭头</button>
+    <button class="acid-tier" data-tier="deprot">③ 去质子示意</button>
+  </div>
+  <label class="acid-chk"><input type="checkbox" id="acidBenzylic" checked> 包含苄位 C–H（极弱、非典型 α-H）</label>
+  <div class="acid-scale">
+    <div class="acid-scale-bar" id="acidScaleBar"></div>
+    <div class="acid-scale-lab"><span>强（pKa 小）</span><span>弱（pKa 大）</span></div>
+  </div>
+  <div class="acid-list" id="acidList"></div>
+  <div class="acid-empty" id="acidEmpty"></div>
+  <div class="acid-examples">
+    <span class="acid-examples-label">示例</span>
+    <button class="acid-ex" data-acid-ex="acetone">丙酮</button>
+    <button class="acid-ex" data-acid-ex="acetylacetone">乙酰丙酮</button>
+    <button class="acid-ex" data-acid-ex="malononitrile">丙二腈</button>
+    <button class="acid-ex" data-acid-ex="nitromethane">硝基甲烷</button>
+    <button class="acid-ex" data-acid-ex="acetaldehyde">乙醛</button>
+  </div>
+  <div class="acid-hint">点击列表位点选中；②③ 档作用于选中位点。悬停 3D 中高亮 H 可看 pKa。</div>
+</div>
 </div>
 <div class="panel" id="quantumPanel">
   <div class="qd-head"><b>Quantum Data</b><span class="qd-close" id="qdClose">✕</span></div>

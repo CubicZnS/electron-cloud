@@ -47,8 +47,21 @@ const GROUPS = {
   NO2:  { name:"Nitro",             zh:"硝基",     sigmaM:+0.71, sigmaP:+0.78, sigmaPlus:+0.79, sigmaMinus:+1.27, sigmaI:+0.67, desc:"强 −I（σI=+0.67）+ 强 −M（σR 常态 +0.42，推-拉时增强至 +0.92）。" },
   CHO:  { name:"Formyl",            zh:"醛基",     sigmaM:+0.35, sigmaP:+0.42, sigmaPlus:+0.73, sigmaMinus:+1.03, sigmaI:+0.30, desc:"−I（σI=+0.30）+ −M（σR 常态 +0.24，推-拉时增强至 +0.85）。" },
   COOH: { name:"Carboxyl",          zh:"羧基",     sigmaM:+0.37, sigmaP:+0.45, sigmaPlus:+0.45, sigmaMinus:+0.75, sigmaI:+0.30, desc:"−I（σI=+0.30）+ −M（σR 常态 +0.27，推-拉时增强至 +0.57）。" },
+  /* 羰基碎片（α-H 酸性来源；不新增预设分子，经 GROUP_KEYS 在创造/替换模式使用）：
+     σm/σp 取自 Hansch, Leo & Taft, Chem. Rev. 1991, 91, 165–195, Table I（COMe/COOMe/CONH2 行）；
+     σ⁺/σ⁻ 取自同文 Table V（COOR 行、COCH3 行、CONH2 行）。COCH3 与 CONH2 的 σ⁺ 文献未收录 →
+     保守回退 sigmaPlus = sigmaP（该分量不参与供体端推-拉增强，不编造数值）；两者 σ⁻ 仍有文献值，
+     受体端推-拉增强照常生效。COOMe 用 Table V 的 COOR 通用行（σ⁺=+0.48, σ⁻=+0.64；C&S 表对
+     CH3OCO 记 +0.49/+0.74，取词条更接近的 COOR 行，差异不影响受体定性）。
+     σI 取自 Carey & Sundberg, Advanced Organic Chemistry, 5th ed., Table 3.26（σI/σR 源自
+     Charton, Prog. Phys. Org. Chem. 1981, 13, 119）：Acetyl +0.28、Methoxycarbonyl +0.32；
+     CONH2 未被该表收录 → 取 HLT Table I 的 Swain–Lupton 场参数 F=+0.26 作为诱导强度代理。
+     desc 中的 σR 按引擎约定 σR = σp − 0.5σm 计算，推-拉值用 σ⁻ 代入。 */
+  COCH3:{ name:"Acetyl",            zh:"乙酰基",   sigmaM:+0.38, sigmaP:+0.50, sigmaPlus:+0.50, sigmaMinus:+0.84, sigmaI:+0.28, desc:"−I（σI=+0.28）+ −M（σR 常态 +0.31，推-拉时增强至 +0.65）：酮羰基经 π* 接受邻/对位电子密度，α-H 受活化。" },
+  COOMe:{ name:"Methoxycarbonyl",   zh:"甲氧羰基", sigmaM:+0.37, sigmaP:+0.45, sigmaPlus:+0.48, sigmaMinus:+0.64, sigmaI:+0.32, desc:"−I（σI=+0.32）+ −M（σR 常态 +0.27，推-拉时增强至 +0.46）：酯羰基吸电子，弱于酮；α-H 受活化。" },
+  CONH2:{ name:"Carbamoyl",         zh:"氨甲酰基", sigmaM:+0.28, sigmaP:+0.36, sigmaPlus:+0.36, sigmaMinus:+0.61, sigmaI:+0.26, desc:"−I（σI=+0.26）+ −M（σR 常态 +0.22，推-拉时增强至 +0.47）：酰胺 N 孤对给电子削弱羰基吸电子能力，α-H 酸性弱于酮/酯。" },
 };
-const GROUP_KEYS = ["CH3","OH","OMe","NH2","F","Cl","CF3","CN","NO2","CHO","COOH"];
+const GROUP_KEYS = ["CH3","OH","OMe","NH2","F","Cl","CF3","CN","NO2","CHO","COOH","COCH3","COOMe","CONH2"];
 const MODE_COLORS = {
   total:     { a:[0.49,0.76,1.00], b:[0.82,0.92,1.00] },
   inductive: { a:[1.00,0.70,0.36], b:[1.00,0.86,0.64] },

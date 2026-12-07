@@ -1,13 +1,25 @@
-# Electron Cloud · 有机化合物电子效应可视化
+# Electron Cloud · 电子云课堂
 
-GPU 粒子电子云交互可视化：分子 · 电子云 · 诱导效应 / 共轭效应 · 自由碳架创造模式 · Quantum Data 电子密度 Cube 导入。
+面向有机化学教学的 GPU 粒子电子云实验台：课程中心 · 8 节引导课 · 分子 · 诱导效应 / 共轭效应 · 自由碳架创造模式 · Quantum Data 电子密度 Cube 导入。
 半定量教学演示（非量子化学计算），密度着色、官能团取代、σ 骨架电子流全部实时；也可导入 Gaussian cubegen / Multiwfn 导出的真实电子密度 Cube（.cube/.cub）驱动粒子云（本地解析，不上传）。
 
 独立的 **Crystal Lab 晶体实验室**支持周期晶格、掺杂与空位编辑，通过可选的本地 ASE / MACE-MPA-0 引擎计算结构弛豫，比较原子位移、能量、力与晶胞变化。
 
 > by CubicZnS · 单文件 HTML 产物，无构建依赖（three.js 由 CDN 加载）
 >
-> **当前版本：v2.6.0（全屏晶体实验室与本地结构弛豫）** · 版本历史见 [CHANGELOG.md](CHANGELOG.md)
+> **当前版本：v2.11.0（电子云课堂 + α-H 酸性可视化）** · 版本历史见 [CHANGELOG.md](CHANGELOG.md) · 课程说明见 [docs/CLASSROOM.md](docs/CLASSROOM.md)
+
+## 电子云课堂（v2.11.0）
+
+打开页面默认进入课程中心：左侧是课程目录与学习进度，右侧保留实时电子云作为“标本窗”。8 节课分 4 个单元，覆盖电子云读法、诱导、共轭、芳香性、取代基、α-H 酸性、晶体周期与真实 Quantum Data。
+
+- **引导式课堂**：每课 3 步、3 个检查点；步骤会自动切换分子 / Total·Inductive·Resonance / 创造模式 / α-H 面板 / 晶体实验室 / Quantum Data，右侧同步显示对应证据。
+- **学习进度**：完成情况保存在 `localStorage`（键 `ec_classroom_v2`），课程中心显示已完成进度；可一键重置。
+- **投影模式**：放大课堂侧栏字号、加宽阅读区，适合投影；偏好会在本机记住。
+- **响应式**：桌面为左侧讲义 + 右侧 3D；手机为上方 3D + 下方可滚动讲义抽屉，避免把电子云完全遮住。
+- **深链接**：`?lesson=cloud` 直接进入指定课；`?free=1` 跳过课程中心进入自由探索；`?acid=acetone` 保留 α-H 示例演示。
+
+课程数据在 [`parts/02b_classroom_lessons.js`](parts/02b_classroom_lessons.js)，教学外壳在 [`parts/06d_classroom_ui.js`](parts/06d_classroom_ui.js)，不新增前端依赖。
 
 ## 功能
 
@@ -15,11 +27,12 @@ GPU 粒子电子云交互可视化：分子 · 电子云 · 诱导效应 / 共�
 - **化学引擎（σ 数据驱动 / LFER）**：Hammett σ 加和、Taft σ_I/σ_R 分解、Yukawa–Tsuno σ⁺/σ⁻ 推-拉增强；密度因子 = exp(−K·Σσ)，多取代加和
 - **电子密度着色**：36³ 体素网格 + 对数压缩，matplotlib 科学色图（Plasma/Inferno/Viridis）+ 静电势 Cool-Warm + Cyan Glow；悬停碳原子显示相对密度（预置分子：苯环=1.00；创造模式：碳均=1.00）
 - **σ 骨架电子流**：分子变化时粒子严格沿 C–C 键路径（途经原子）流动，骨架弯折处不切角；含杂原子路径
-- **官能团取代**：11 种常见基团（CH₃/OH/OMe/NH₂/F/Cl/CF₃/CN/NO₂/CHO/COOH），点击原子/取代 H 挂载，多取代按剩余价键限制，价键超 4 自动拦截
+- **官能团取代**：14 种基团（CH₃/OH/OMe/NH₂/F/Cl/CF₃/CN/NO₂/CHO/COOH + 羰基类 COCH₃/COOMe/CONH₂），点击原子/取代 H 挂载，多取代按剩余价键限制，价键超 4 自动拦截
 - **创造模式（自由碳架）**：六方网格绘制碳架，支持单/双/三键；交替单双 4n+2 环按 Hückel 规则自动芳香化（环烷保持 sp³）；力松弛嵌入给出标准键长/键角（sp³ 109.47° 正四面体、sp² 120°、sp 180°）；canonical SMILES 唯一拓扑识别（苯/硝基苯/烷烃/烯/炔…）
 - **碳架本征密度基线**：杂化轨道电负性（Hinze–Jaffé）+ C–H 极化（Pauling），初始碳架密度即不均匀（CH₃ 富 > CH₂ > CH > 季碳；芳香 > 烷基）
 - **前线轨道可视化**：导入 HOMO/LUMO 等带符号轨道 Cube 自动进入轨道模式——粒子按 |ψ| 分布、正相位暖色 / 负相位冷色双 LUT、节点面 ψ=0 处呈空隙；轨道标注（HOMO/LUMO/其他）由用户指定，不假装自动推断
 - **Quantum Data（电子密度 Cube 导入）**：底部 Quantum Data 入口导入 Gaussian cubegen / Multiwfn 导出的单标量场电子密度 `.cube/.cub`（64 MB / 400 万体素上限，本地解析不上传）；bohr→Å 换算并按网格中心居中；粒子按真实密度权重采样（对数密度加权；低密度截断 = max(95% 总质量阈值, 0.1%×峰值) 双保险，松包围盒/非零背景也不会弥散）；复用现有粒子过渡 / 色图 LUT / Bloom / 画质切换；图例标注 `Imported electron density`；导入模式下 Total/Inductive/Resonance 与官能团替换禁用并说明原因，可一键退出回半定量模式；另支持 VASP CHGCAR/CHG 电荷密度（自旋极化取总密度块，无元素行时骨架灰球）
+- **α-H 酸性半定量可视化（创造模式内）**：识别与 C=O / C≡N / NO₂ / 芳环相邻的 sp³ C–H，按文献水相 pKa 锚点估算酸性等级与参考区间（丙酮 19.3、乙醛 16.7、乙酸乙酯 24、乙腈 25、硝基甲烷 10.2、乙酰丙酮 9.0、甲苯 41…）；三档可切换：① H 球着色 + 光晕 + 悬停 pKa 标签；② 共轭稳定化箭头；③ 去质子化示意（幽灵 H⁺ + δ⁻，不改分子拓扑）。面板含位点列表、色阶、苄位开关与丙酮/乙酰丙酮/丙二腈/硝基甲烷/乙醛示例；新增羰基基团 COCH₃/COOCH₃/CONH₂ 可搭酮/酯/酰胺。**非量子 pKa 计算**；水相与 DMSO 标度不可换算；锚点/校正/缺失清单见 [docs/ALPHA_H_ACIDITY.md](docs/ALPHA_H_ACIDITY.md)
 - Explain 模式 / 诱导-共轭分解模式 / 性能自适应降级 / 悬停密度标签
 
 ## Crystal Lab 晶体实验室（v2.6.0）
@@ -115,6 +128,8 @@ python3 -m http.server 8080
 ```
 
 - three.js 0.161.0 由 jsdelivr CDN 提供（`importmap` 已内嵌）
+- 默认打开**课程中心**；`http://127.0.0.1:8080/index.html?free=1` 直接进入自由探索，`?lesson=cloud` 直接进入指定课（课 id：cloud / induction / resonance / aromatic / substituents / acid / crystal / quantum）
+- α-H 面板演示深链接：`http://127.0.0.1:8080/index.html?acid=acetone` 直接打开创造模式并载入丙酮示例（`?acid=1` 只打开面板；示例 key：acetone / acetylacetone / malononitrile / nitromethane / acetaldehyde）
 - 在 DSH 工作台内运行时使用工作台原生皮肤；独立打开时自动注入等价的极简按钮皮肤（`dshell-btn` 兜底）
 
 开发修改 `parts/` 后重新组装并验证：
@@ -125,6 +140,8 @@ node tools/validate-sigma.mjs
 node tools/validate-cube.mjs
 node tools/validate-crystal.mjs
 node tools/validate-engine-ui.mjs
+node tools/validate-acid.mjs
+node tools/validate-classroom.mjs
 ```
 
 Windows 用户：双击 `tools\start-crystal-lab.bat` 即可完成同样的一键部署与启动；手动步骤见 [crystal-engine/README.md](crystal-engine/README.md) 的 Windows 小节。
@@ -136,13 +153,15 @@ Windows 用户：双击 `tools\start-crystal-lab.bat` 即可完成同样的一�
 | 路径 | 说明 |
 |---|---|
 | `index.html` | **单文件产物**（自包含：样式/着色器/数据/逻辑全部内嵌） |
-| `parts/` | 源码分片（01_head → 08_tail；新增 03b_cube.js 纯 Cube 解析/采样模块、06b_cube_ui.js 导入面板），`tools/build.mjs` 组装 |
+| `parts/` | 源码分片（01_head → 08_tail；02b_classroom_lessons.js 课程内容数据、03b_cube.js 纯 Cube 解析/采样、03e_acid.js α-H 酸性模型、06b_cube_ui.js 导入面板、06d_classroom_ui.js 课堂外壳），`tools/build.mjs` 组装 |
 | `parts/03c_crystal.js` | 晶体几何、周期边界、镜像折算与结果校验 |
 | `parts/05c_crystal_render.js` / `parts/06c_crystal_ui.js` | 独立晶体场景、全屏交互与本地引擎请求 |
 | `crystal-engine/` | ASE / MACE 本地服务、固定版本依赖、测试与运行说明 |
-| `tools/` | 构建（build.mjs）、数据生成（gen-molecules.mjs）、σ 校验（validate-sigma.mjs，15/15 通过）、Cube 校验（validate-cube.mjs，73/73 通过） |
-| `tools/validate-crystal.mjs` | 晶体校验（17/17），含边界权重、非正交晶胞与结果追溯 |
+| `tools/` | 构建（build.mjs）、数据生成（gen-molecules.mjs，含羰基碎片合并 merge-acid-fragments.mjs）、σ 校验（validate-sigma.mjs，15/15）、Cube 校验（validate-cube.mjs，80/80）、α-H 酸性校验（validate-acid.mjs，26/26） |
+| `tools/validate-crystal.mjs` | 晶体校验（22/22），含边界权重、非正交晶胞与结果追溯 |
 | `tools/validate-engine-ui.mjs` | 引擎部署向导与连接诊断校验（23/23）：DOM id 交叉核对 + 五种引擎状态文案 + macOS/Windows 双平台命令与下载 + 启动器文件（编码/行尾/Windows 分支）（无需浏览器与网络） |
+| `tools/validate-classroom.mjs` | 课堂课程数据校验：8 课 / 24 步 / 24 个检查点、setup 字段与分子 key、版本与 README/CHANGELOG 一致性（无需浏览器） |
+| `docs/CLASSROOM.md` | 课堂课程地图、交互说明、添加新课的数据格式与科学边界 |
 | `tools/启动晶体实验室.command` | macOS / Linux 一键部署并启动：仓库外 Python 环境、固定依赖、8080 页面、8765 引擎，含 status / stop |
 | `tools/start-crystal-lab.bat` | Windows 一键入口（纯 ASCII 批处理：先找 Python 3.10–3.12，缺失时用 winget 安装 3.12），调用下面的共享启动器 |
 | `tools/start_crystal_lab.py` | 跨平台共享启动器（只用标准库）：建 venv、装固定依赖、起停两个环回服务、等 `/v1/health` ready、按需开浏览器 |
@@ -155,7 +174,8 @@ Windows 用户：双击 `tools\start-crystal-lab.bat` 即可完成同样的一�
 - Hammett 方程 / Jaffé 汇编 σ 常数；Taft 双参数（σ_I / σ_R）；Yukawa–Tsuno、Brown–Okamoto σ⁺/σ⁻
 - Hinze & Jaffé (1962) 杂化轨道电负性（sp³ 7.98 / sp² 8.79 / sp 10.39 eV）；Pauling 电负性（C 2.55 / H 2.20）
 - Hückel 4n+2 芳香性；Bent's rule（s 成分 ↑ 电负性 ↑）
-- PubChem 3D 构象数据（11 个碎片几何）
+- PubChem 3D 构象数据（14 个碎片几何；COCH₃/COOMe/CONH₂ 来自苯乙酮/苯甲酸甲酯/苯甲酰胺）
+- α-H 酸性锚点与校正：Evans/Ripin pKa 表、Reich–Bordwell DMSO pKa 表、Williams 水相汇编、Hansch–Leo–Taft σ 常数；逐条来源见 [docs/ALPHA_H_ACIDITY.md](docs/ALPHA_H_ACIDITY.md)
 - 详细来源见 `docs/REFERENCES.md`（Resource 1–25）
 
 ## 许可证

@@ -337,3 +337,45 @@ Crystal Lab graphics reuse Resource 1 (three.js/OrbitControls) and the existing 
 - Modified parts: 密度文件未修改；HOMO/LUMO 仅将 ORCA 单轨道标记的负原子数 `-50` 改为 `50`，并移除其后的 `1 108` / `1 109` 轨道描述行，以适配当前解析器的单标量场格式；坐标、网格和体素数据未修改
 - Used for: 统一 UI 设计规格——左侧面板顶对齐（top:76px，max-height 为底部工具区留 ≥82px，避免重叠遮挡）；文字层级：面板标题 12px/字距1.5、描述 10px/字距.3、辅助提示统一 9px/faint/字距.5/行高1.7、状态与元数据 10px、主按钮 dshell-btn；面板打开时隐藏左下角图例防遮挡
 - Modified parts: 本项目样式实现（未复制第三方 CSS）
+
+## Resource 48
+- Name: Hansch, Leo & Taft, `The Substituent Constant Approach`（Chem. Rev. 1991, 91, 165–195）—— 取代基常数汇编
+- URL: https://doi.org/10.1021/cr00002a004
+- License: ACS 期刊论文（引用与常数摘录，未复制全文）
+- Used for: 新增羰基基团 COCH₃/COOMe/CONH₂ 的 σ_m / σ_p / σ_p⁺ / σ_p⁻（Table I / Table V）；原 11 基团 σ 数据同源
+- Modified parts: 数值摘录进 `parts/03_core.js` GROUPS（COCH₃/COOMe/CONH₂ 条目），并在代码注释中记录缺项与保守回退
+
+## Resource 49
+- Name: Evans / Ripin pKa Table（ACS Organic Division, updated 2024-04-16）
+- URL: https://organicchemistrydata.org/hansreich/resources/pka/pka_data/evans_pKa_table.pdf
+- License: 公开教学汇编（引用数值）
+- Used for: α-H 酸性的水相参考锚点与排序（酮/酯/腈/硝基烷/β-二羰基/苄位等）；α-F 酮与部分 DMSO 对照值
+- Modified parts: 数值摘录进 `docs/ALPHA_H_ACIDITY.md` 表 A/B 与 `parts/03e_acid.js` ACID_CLASS/ACID_COMBO
+
+## Resource 50
+- Name: Reich–Bordwell Equilibrium pKa Table（DMSO，updated 2024-07-26）与 Bordwell, Acc. Chem. Res. 1988, 21, 456
+- URL: https://organicchemistrydata.org/hansreich/resources/pka/pka_data/pka-compilation-reich-bordwell.pdf ；DOI https://doi.org/10.1021/ar00156a004
+- License: 公开学术汇编（引用数值）
+- Used for: 水相缺失时的对照与方向性判断（本实现不混用 DMSO 数值）；校准 α-取代基效应量级
+- Modified parts: 仅记录在 `docs/ALPHA_H_ACIDITY.md`（水/DMSO 分列，UI 明示不可换算）
+
+## Resource 51
+- Name: Williams 水相 pKa 汇编（updated 2022-04-07）
+- URL: https://organicchemistrydata.org/hansreich/resources/pka/pka_data/pka-compilation-williams.pdf
+- License: 公开学术汇编（引用数值）
+- Used for: 水相锚点的交叉核对（硝基烷同系物、酰胺、羧酸 α-C–H 等）
+- Modified parts: 数值摘录进 `docs/ALPHA_H_ACIDITY.md` 表 A
+
+## Resource 52
+- Name: Carey & Sundberg, `Advanced Organic Chemistry` 5th ed., Table 3.26（σ_I 引自 Charton, Prog. Phys. Org. Chem. 1981）
+- URL: https://www.ntnu.no/documents/10425/1271142875/tkj4180-07-h-b.pdf/94f26a80-20a5-4278-ad2b-1b15ba779ab1
+- License: 教科书表格（引用数值）
+- Used for: COCH₃（Acetyl +0.28）与 COOMe（Methoxycarbonyl +0.32）的 σ_I；CONH₂ 缺项时以 Swain–Lupton F=+0.26 作诱导代理并注明
+- Modified parts: 数值摘录进 `parts/03_core.js` GROUPS 的 sigmaI 字段与注释
+
+## Resource 53
+- Name: PubChem 3D SDF 构象数据（acetophenone / methyl benzoate / benzamide）
+- URL: https://pubchem.ncbi.nlm.nih.gov/ （REST PUG: `/rest/pug/compound/name/<name>/SDF?record_type=3d`）
+- License: 公开数据库（PubChem 使用条款）
+- Used for: 新增羰基碎片 COCH₃ / COOMe / CONH₂ 的原子坐标与键级（attach 1.454 Å、C=O 1.238–1.244 Å）
+- Modified parts: 由 `tools/merge-acid-fragments.mjs` 提取并写入 `parts/02_data.js` fragments；`gen-molecules.mjs` 保留离线理想几何回退

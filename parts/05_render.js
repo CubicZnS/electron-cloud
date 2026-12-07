@@ -990,6 +990,7 @@ function applyMol(next, anchorHint){
   transitionCloud(currentField, anchor);
   rebuildLegend();
   rebuildExplain();
+  if (typeof refreshAcidForMolecule === "function") refreshAcidForMolecule();
 }
 
 /* ================= Explain 教学箭头 ================= */
@@ -1091,6 +1092,379 @@ function rebuildExplain(){
   });
 }
 
+/* ================= α-H 酸性可视化（三层：高亮 / 共轭箭头 / 去质子化示意） ================= */
+const ACID_TIER_KEYS = ["highlight", "arrows", "deprot"];
+const ACID_VIEW = {
+  on: false,
+  includeBenzylic: true,
+  tiers: { highlight: true, arrows: false, deprot: false },
+  selected: -1,
+};
+let acidAnalysis = null;
+let acidGroup = null;
+let acidArrowGroup = null;
+let acidGhostGroup = null;
+let acidGlowTex = null;
+let acidPulseItems = [];
+let acidGhost = null;
+let acidHiddenRec = null;
+let acidHiddenIdx = -1;
+
+function acidEnsureGroups(){
+  if (!acidGroup){ acidGroup = new THREE.Group(); acidGroup.renderOrder = 2; scene.add(acidGroup); }
+  if (!acidArrowGroup){ acidArrowGroup = new THREE.Group(); scene.add(acidArrowGroup); }
+  if (!acidGhostGroup){ acidGhostGroup = new THREE.Group(); scene.add(acidGhostGroup); }
+}
+
+function acidGlowTexture(){
+  if (acidGlowTex) return acidGlowTex;
+  const c = document.createElement("canvas");
+  c.width = 128; c.height = 128;
+  const ctx = c.getContext("2d");
+  const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+  g.addColorStop(0, "rgba(255,255,255,1)");
+  g.addColorStop(0.2, "rgba(255,255,255,0.82)");
+  g.addColorStop(0.55, "rgba(255,255,255,0.26)");
+  g.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 128, 128);
+  acidGlowTex = new THREE.CanvasTexture(c);
+  return acidGlowTex;
+}
+
+/* 只释放自有资源；共享的 glow 贴图与 three.js 内部 Sprite 几何不能 dispose */
+function acidDisposeMaterial(mat){
+  if (!mat) return;
+  if (mat.map && mat.map !== acidGlowTex) mat.map.dispose();
+  mat.dispose();
+}
+function acidDisposeObject(obj){
+  if (!obj) return;
+  if (obj.isSprite){
+    acidDisposeMaterial(obj.material);
+    return;
+  }
+  if (obj.geometry) obj.geometry.dispose();
+  if (obj.material) acidDisposeMaterial(obj.material);
+  if (obj.children) for (let i = obj.children.length - 1; i >= 0; i--) acidDisposeObject(obj.children[i]);
+}
+function acidClearGroup(g){
+  if (!g) return;
+  while (g.children.length){
+    const c = g.children[0];
+    g.remove(c);
+    acidDisposeObject(c);
+  }
+}
+
+function acidClearVisuals(){
+  acidPulseItems = [];
+  acidClearGroup(acidGroup);
+  acidClearGroup(acidArrowGroup);
+  acidResetHTints();
+}
+
+function acidRestoreHiddenH(){
+  if (acidHiddenRec){
+    composeAtom(acidHiddenRec.mesh, acidHiddenRec, 1);
+    acidHiddenRec.acidHidden = false;
+    acidHiddenRec.mesh.instanceMatrix.needsUpdate = true;
+    acidHiddenRec = null;
+    acidHiddenIdx = -1;
+  }
+}
+
+function acidClearGhost(){
+  if (acidGhostGroup) acidClearGroup(acidGhostGroup);
+  acidGhost = null;
+}
+
+/* 选中位点 = 共轭稳定化路径的起点；箭头指向受体原子（羰基 O / 腈 N / 硝基 O） */
+function acidMakeCurvedArrow(from, to, color){
+  const dir = new THREE.Vector3().subVectors(to, from);
+  const len = dir.length();
+  if (len < 0.25) return null;
+  dir.normalize();
+  let up = new THREE.Vector3(0, 0, 1);
+  if (Math.abs(dir.dot(up)) > 0.92) up.set(0, 1, 0);
+  const bend = new THREE.Vector3().crossVectors(dir, up).normalize().multiplyScalar(Math.min(0.85, len * 0.42));
+  const start = from.clone().addScaledVector(dir, 0.24);
+  const end = to.clone().addScaledVector(dir, -0.26);
+  const mid = new THREE.Vector3().addVectors(start, end).multiplyScalar(0.5).add(bend);
+  const curve = new THREE.QuadraticBezierCurve3(start, mid, end);
+  const g = new THREE.Group();
+  const tube = new THREE.Mesh(
+    new THREE.TubeGeometry(curve, 22, 0.02, 8, false),
+    new THREE.MeshBasicMaterial({ color: color, transparent: true, opacity: 0.92, depthWrite: false })
+  );
+  tube.renderOrder = 2;
+  g.add(tube);
+  const tangent = curve.getTangent(1).normalize();
+  const cone = new THREE.Mesh(
+    new THREE.ConeGeometry(0.052, 0.16, 10),
+    new THREE.MeshBasicMaterial({ color: color, transparent: true, opacity: 0.95, depthWrite: false })
+  );
+  cone.position.copy(end).addScaledVector(tangent, 0.02);
+  cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), tangent);
+  cone.renderOrder = 2;
+  g.add(cone);
+  return g;
+}
+
+/* 给 α-H 的 H 球轻微着色（InstancedMesh instanceColor；关闭/重建时恢复白色） */
+function acidResetHTints(){
+  const seen = {};
+  for (const rec of atomRecords){
+    if (rec.el === "H" && rec.mesh && rec.mesh.instanceColor && !seen[rec.mesh.uuid]) seen[rec.mesh.uuid] = rec.mesh;
+  }
+  const white = new THREE.Color(1, 1, 1);
+  for (const k in seen){
+    const m = seen[k];
+    for (let i = 0; i < m.count; i++) m.setColorAt(i, white);
+    m.instanceColor.needsUpdate = true;
+  }
+}
+function acidApplyHTints(){
+  if (!currentMol || !ACID_VIEW.on || !ACID_VIEW.tiers.highlight || !acidAnalysis) return;
+  const groups = {};
+  for (const rec of atomRecords){
+    if (rec.el !== "H" || !rec.mesh) continue;
+    const key = rec.mesh.uuid;
+    if (!groups[key]) groups[key] = { mesh: rec.mesh, recs: [] };
+    groups[key].recs.push(rec);
+  }
+  const white = new THREE.Color(1, 1, 1);
+  for (const key in groups){
+    const g = groups[key];
+    for (const rec of g.recs) g.mesh.setColorAt(rec.instanceIdx, white);
+    for (const site of acidAnalysis.sites){
+      const col = new THREE.Color(acidColorCSS(site.pKa)).lerp(white, 0.12);
+      for (const hIdx of site.hIdxs){
+        for (const rec of g.recs){
+          if (rec.atomIdx === hIdx){ g.mesh.setColorAt(rec.instanceIdx, col); break; }
+        }
+      }
+    }
+    if (g.mesh.instanceColor) g.mesh.instanceColor.needsUpdate = true;
+  }
+}
+
+function acidBuildArrows(){
+  acidClearGroup(acidArrowGroup);
+  if (!ACID_VIEW.on || !currentMol || !acidAnalysis) return;
+  if (!(ACID_VIEW.tiers.arrows || ACID_VIEW.tiers.deprot)) return;
+  const site = acidAnalysis.sites[ACID_VIEW.selected];
+  if (!site) return;
+  const cpos = currentMol.atoms[site.cIdx].pos;
+  const from = new THREE.Vector3(cpos[0], cpos[1], cpos[2]);
+  const color = new THREE.Color(acidColorCSS(site.pKa));
+  for (const ai of site.acceptors){
+    const apos = currentMol.atoms[ai].pos;
+    const to = new THREE.Vector3(apos[0], apos[1], apos[2]);
+    const arrow = acidMakeCurvedArrow(from, to, color);
+    if (arrow) acidArrowGroup.add(arrow);
+  }
+}
+
+/* 去质子化示意：隐藏被选的 α-H（真实分子拓扑不变）→ 幽灵 H⁺ 飘出 + 共轭稳定化箭头 + δ⁻ 标记 */
+function acidBuildDeprot(){
+  acidRestoreHiddenH();
+  acidClearGroup(acidGhostGroup);
+  acidGhost = null;
+  if (!ACID_VIEW.on || !ACID_VIEW.tiers.deprot || !currentMol || !acidAnalysis) return;
+  const site = acidAnalysis.sites[ACID_VIEW.selected];
+  if (!site || !site.hIdxs.length) return;
+  const hIdx = site.hIdxs[0];
+  for (const rec of atomRecords){
+    if (rec.atomIdx === hIdx){
+      composeAtom(rec.mesh, rec, 0.001);
+      rec.mesh.instanceMatrix.needsUpdate = true;
+      rec.acidHidden = true;
+      acidHiddenRec = rec;
+      acidHiddenIdx = hIdx;
+      break;
+    }
+  }
+  const hAtom = currentMol.atoms[hIdx];
+  const cAtom = currentMol.atoms[site.cIdx];
+  const dx = hAtom.pos[0] - cAtom.pos[0];
+  const dy = hAtom.pos[1] - cAtom.pos[1];
+  const dz = hAtom.pos[2] - cAtom.pos[2];
+  const L = Math.hypot(dx, dy, dz) || 1;
+  const from = new THREE.Vector3(hAtom.pos[0], hAtom.pos[1], hAtom.pos[2]);
+  const dir = new THREE.Vector3(dx / L, dy / L, dz / L);
+  const mat = new THREE.SpriteMaterial({
+    map: acidGlowTexture(), color: new THREE.Color(0xd8ecff), transparent: true,
+    opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false,
+  });
+  const spr = new THREE.Sprite(mat);
+  spr.scale.set(0.46, 0.46, 1);
+  spr.position.copy(from);
+  spr.renderOrder = 3;
+  acidGhostGroup.add(spr);
+  const label = makeLabelSprite("−H⁺", "#bcd9ff");
+  label.position.copy(from).add(new THREE.Vector3(0, 0.42, 0));
+  label.renderOrder = 3;
+  acidGhostGroup.add(label);
+  /* α-碳上的负电荷/孤对示意 */
+  const cGlowMat = new THREE.SpriteMaterial({
+    map: acidGlowTexture(), color: new THREE.Color(0x69b8ff), transparent: true,
+    opacity: 0.42, blending: THREE.AdditiveBlending, depthWrite: false,
+  });
+  const cGlow = new THREE.Sprite(cGlowMat);
+  cGlow.position.set(cAtom.pos[0], cAtom.pos[1], cAtom.pos[2]);
+  cGlow.scale.set(0.62, 0.62, 1);
+  cGlow.renderOrder = 3;
+  acidGhostGroup.add(cGlow);
+  const lone = makeLabelSprite("δ⁻", "#8fd0ff");
+  lone.position.set(cAtom.pos[0], cAtom.pos[1] + 0.52, cAtom.pos[2]);
+  lone.renderOrder = 3;
+  acidGhostGroup.add(lone);
+  acidGhost = { spr: spr, label: label, from: from.clone(), dir: dir, t0: simTime };
+}
+
+function acidSelectedSite(){
+  if (!acidAnalysis) return null;
+  if (ACID_VIEW.selected < 0 || ACID_VIEW.selected >= acidAnalysis.sites.length) return null;
+  return acidAnalysis.sites[ACID_VIEW.selected];
+}
+
+/* 重建整个 α-H 视觉层（分子变化 / 开关 / 选择 / 三档切换后调用） */
+function acidRebuildVisuals(){
+  acidRestoreHiddenH();
+  acidClearGhost();
+  acidClearVisuals();
+  acidAnalysis = currentMol ? analyzeAlphaH(currentMol, { includeBenzylic: ACID_VIEW.includeBenzylic }) : null;
+  if (!ACID_VIEW.on || !acidAnalysis){ if (typeof acidPanelRefresh === "function") acidPanelRefresh(); return; }
+  const sites = acidAnalysis.sites;
+  if (ACID_VIEW.selected >= sites.length) ACID_VIEW.selected = sites.length ? 0 : -1;
+  if (ACID_VIEW.selected < 0 && sites.length) ACID_VIEW.selected = 0;
+  acidEnsureGroups();
+  const tex = acidGlowTexture();
+  for (const site of sites){
+    const color = new THREE.Color(acidColorCSS(site.pKa));
+    for (const hIdx of site.hIdxs){
+      const h = currentMol.atoms[hIdx];
+      const c = currentMol.atoms[site.cIdx];
+      const dx = h.pos[0] - c.pos[0];
+      const dy = h.pos[1] - c.pos[1];
+      const dz = h.pos[2] - c.pos[2];
+      const L = Math.hypot(dx, dy, dz) || 1;
+      const mat = new THREE.SpriteMaterial({
+        map: tex, color: color, transparent: true, opacity: 0.72,
+        blending: THREE.AdditiveBlending, depthWrite: false,
+      });
+      const spr = new THREE.Sprite(mat);
+      const base = 0.38 + 0.34 * (1 - acidStrengthT(site.pKa));
+      spr.position.set(h.pos[0] + dx / L * 0.34, h.pos[1] + dy / L * 0.34, h.pos[2] + dz / L * 0.34);
+      spr.scale.set(base, base, 1);
+      spr.renderOrder = 2;
+      spr.visible = !!ACID_VIEW.tiers.highlight;
+      acidGroup.add(spr);
+      acidPulseItems.push({ spr: spr, site: site, base: base, phase: hIdx * 0.77, selected: site === acidSelectedSite() });
+    }
+    if (site === acidSelectedSite()){
+      const cm = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: tex, color: color, transparent: true, opacity: 0.30,
+        blending: THREE.AdditiveBlending, depthWrite: false,
+      }));
+      const c = currentMol.atoms[site.cIdx];
+      cm.position.set(c.pos[0], c.pos[1], c.pos[2]);
+      cm.scale.set(1.05, 1.05, 1);
+      cm.renderOrder = 2;
+      acidGroup.add(cm);
+    }
+  }
+  acidApplyHTints();
+  acidBuildArrows();
+  acidBuildDeprot();
+  if (typeof acidPanelRefresh === "function") acidPanelRefresh();
+}
+
+/* 分子变化后刷新（由 applyMol 调用） */
+function refreshAcidForMolecule(){
+  acidRestoreHiddenH();
+  acidClearGhost();
+  acidClearVisuals();
+  acidAnalysis = currentMol ? analyzeAlphaH(currentMol, { includeBenzylic: ACID_VIEW.includeBenzylic }) : null;
+  if (ACID_VIEW.on) acidRebuildVisuals();
+  else if (typeof acidPanelRefresh === "function") acidPanelRefresh();
+}
+
+/* 开关与设置（06_ui 调用） */
+function setAcidEnabled(on){
+  const want = !!on;
+  if (want && cubeMode){
+    toast("导入模式下原子来自外部文件，α-H 酸性分析不可用");
+    if (typeof acidPanelRefresh === "function") acidPanelRefresh();
+    return false;
+  }
+  ACID_VIEW.on = want;
+  if (!want){
+    ACID_VIEW.selected = -1;
+    acidRestoreHiddenH();
+    acidClearGhost();
+    acidClearVisuals();
+    if (typeof hideAcidHover === "function") hideAcidHover();
+    if (typeof acidPanelRefresh === "function") acidPanelRefresh();
+    return false;
+  }
+  if (!acidAnalysis || !currentMol) acidAnalysis = currentMol ? analyzeAlphaH(currentMol, { includeBenzylic: ACID_VIEW.includeBenzylic }) : null;
+  if (acidAnalysis && acidAnalysis.sites.length && ACID_VIEW.selected < 0) ACID_VIEW.selected = 0;
+  acidRebuildVisuals();
+  return true;
+}
+
+function setAcidTier(key, on){
+  if (ACID_TIER_KEYS.indexOf(key) < 0) return;
+  ACID_VIEW.tiers[key] = !!on;
+  if ((key === "arrows" || key === "deprot") && on && ACID_VIEW.selected < 0 && acidAnalysis && acidAnalysis.sites.length){
+    ACID_VIEW.selected = 0;
+  }
+  if (ACID_VIEW.on) acidRebuildVisuals();
+}
+function setAcidBenzylic(on){
+  ACID_VIEW.includeBenzylic = !!on;
+  if (ACID_VIEW.on) acidRebuildVisuals();
+  else refreshAcidForMolecule();
+}
+function setAcidSelected(idx){
+  if (!acidAnalysis) return;
+  ACID_VIEW.selected = (idx >= 0 && idx < acidAnalysis.sites.length) ? idx : -1;
+  if (ACID_VIEW.on) acidRebuildVisuals();
+}
+
+/* 悬停/点击查询 */
+function acidSiteAtAtom(atomIdx){
+  if (!ACID_VIEW.on || !acidAnalysis) return null;
+  return acidSiteForAtom(acidAnalysis, atomIdx);
+}
+
+/* 每帧动画：光晕呼吸 + 幽灵 H⁺ 飘出 */
+function updateAcidAnim(t){
+  if (!ACID_VIEW.on) return;
+  for (let i = 0; i < acidPulseItems.length; i++){
+    const it = acidPulseItems[i];
+    if (!it.spr.visible) continue;
+    const q = 0.5 + 0.5 * Math.sin(t * 2.1 + it.phase);
+    const mul = (it.selected ? 1.30 : 1.0) * (0.86 + 0.26 * q);
+    it.spr.scale.set(it.base * mul, it.base * mul, 1);
+    it.spr.material.opacity = (it.selected ? 0.95 : 0.70) * (0.78 + 0.22 * q);
+  }
+  if (acidGhost){
+    const cycle = 2.6;
+    const age = Math.max(0, t - acidGhost.t0);
+    const k = (age % cycle) / cycle;
+    const e = easeOutCubic(k);
+    acidGhost.spr.position.copy(acidGhost.from).addScaledVector(acidGhost.dir, 0.12 + 1.35 * e);
+    const s = 0.46 * (1 - 0.22 * k);
+    acidGhost.spr.scale.set(s, s, 1);
+    acidGhost.spr.material.opacity = 0.9 * (1 - k);
+    acidGhost.label.position.copy(acidGhost.spr.position).add(new THREE.Vector3(0, 0.42, 0));
+    acidGhost.label.material.opacity = Math.max(0, 1 - k * 1.15);
+  }
+}
+
 /* ================= 拾取 ================= */
 /* 屏幕投影拾取：原子投影到屏幕做 2D 圆判定，取最近者。
    不依赖网格实例/动画缩放——「生长中」的小球、SwiftShader 慢速 rAF 下依然稳定可点。 */
@@ -1102,6 +1476,7 @@ function pickAtom(event){
   const fovHalf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
   let best = null, bestD = Infinity;
   for (const rec of atomRecords){
+    if (rec.acidHidden) continue; // 去质子化示意：隐藏的 H 不可拾取
     const px = rec.pos[0], py = rec.pos[1], pz = rec.pos[2];
     _pv.set(px, py, pz).project(camera);
     if (_pv.z > 1) continue; // 相机后方

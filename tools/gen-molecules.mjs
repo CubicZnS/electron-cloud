@@ -1,12 +1,15 @@
 // gen-molecules.mjs — 从 PubChem 3D conformer 生成分子数据（失败回退到标准键长/键角几何）
 // 输出: parts/02_data.js  (const MOLECULE_DATA = {...})
+// 羰基碎片 COCH3/COOMe/CONH2 由 tools/merge-acid-fragments.mjs 拉取并合并；此处同步登记来源分子
+// （FRAGMENT_ONLY：只取碎片，不写入预设分子列表、不参与 ringR 平均，避免改变既有生成结果）。
 import fs from "node:fs";
 import path from "node:path";
 
-const NAMES = ["benzene","toluene","anisole","phenol","aniline","fluorobenzene","chlorobenzene","benzonitrile","nitrobenzene","benzaldehyde"];
-const ZH = { benzene:["苯","C6H6"], toluene:["甲苯","C7H8"], anisole:["苯甲醚","C7H8O"], phenol:["苯酚","C6H6O"], aniline:["苯胺","C6H7N"], fluorobenzene:["氟苯","C6H5F"], chlorobenzene:["氯苯","C6H5Cl"], benzonitrile:["苯甲腈","C7H5N"], nitrobenzene:["硝基苯","C6H5NO2"], benzaldehyde:["苯甲醛","C7H6O"] };
-const GROUP_OF = { toluene:"CH3", anisole:"OMe", phenol:"OH", aniline:"NH2", fluorobenzene:"F", chlorobenzene:"Cl", benzonitrile:"CN", nitrobenzene:"NO2", benzaldehyde:"CHO" };
-const EN = { benzene:"Benzene", toluene:"Toluene", anisole:"Anisole", phenol:"Phenol", aniline:"Aniline", fluorobenzene:"Fluorobenzene", chlorobenzene:"Chlorobenzene", benzonitrile:"Benzonitrile", nitrobenzene:"Nitrobenzene", benzaldehyde:"Benzaldehyde" };
+const NAMES = ["benzene","toluene","anisole","phenol","aniline","fluorobenzene","chlorobenzene","benzonitrile","nitrobenzene","benzaldehyde","acetophenone","methyl benzoate","benzamide"];
+const FRAGMENT_ONLY = new Set(["acetophenone","methyl benzoate","benzamide"]);
+const ZH = { benzene:["苯","C6H6"], toluene:["甲苯","C7H8"], anisole:["苯甲醚","C7H8O"], phenol:["苯酚","C6H6O"], aniline:["苯胺","C6H7N"], fluorobenzene:["氟苯","C6H5F"], chlorobenzene:["氯苯","C6H5Cl"], benzonitrile:["苯甲腈","C7H5N"], nitrobenzene:["硝基苯","C6H5NO2"], benzaldehyde:["苯甲醛","C7H6O"], acetophenone:["苯乙酮","C8H8O"], "methyl benzoate":["苯甲酸甲酯","C8H8O2"], benzamide:["苯甲酰胺","C7H7NO"] };
+const GROUP_OF = { toluene:"CH3", anisole:"OMe", phenol:"OH", aniline:"NH2", fluorobenzene:"F", chlorobenzene:"Cl", benzonitrile:"CN", nitrobenzene:"NO2", benzaldehyde:"CHO", acetophenone:"COCH3", "methyl benzoate":"COOMe", benzamide:"CONH2" };
+const EN = { benzene:"Benzene", toluene:"Toluene", anisole:"Anisole", phenol:"Phenol", aniline:"Aniline", fluorobenzene:"Fluorobenzene", chlorobenzene:"Chlorobenzene", benzonitrile:"Benzonitrile", nitrobenzene:"Nitrobenzene", benzaldehyde:"Benzaldehyde", acetophenone:"Acetophenone", "methyl benzoate":"Methyl benzoate", benzamide:"Benzamide" };
 
 // ---------- SDF ----------
 async function fetchSDF(name) {
@@ -163,6 +166,8 @@ function extractFragments(mol) {
 function idealFragments() {
   const tetra = [[0.3333, 0.9428, 0], [0.3333, -0.4714, 0.8165], [0.3333, -0.4714, -0.8165]];
   const mk = (arr) => arr.map((p) => ({ p: p.map((v) => +v.toFixed(4)) }));
+  // mkE：带元素符号的理想回退（新碎片必须带 el，否则离线回退时元素无法识别）
+  const mkE = (arr) => arr.map((item) => ({ el: item[0], p: item[1].map((v) => +v.toFixed(4)) }));
   return {
     CH3:  { atoms: mk([[1.51, 0, 0], [1.51 + 1.09 * 0.3333, 1.09 * 0.9428, 0], [1.51 + 1.09 * 0.3333, -1.09 * 0.4714, 1.09 * 0.8165], [1.51 + 1.09 * 0.3333, -1.09 * 0.4714, -1.09 * 0.8165]]), bonds: [[0, 1, 1], [0, 2, 1], [0, 3, 1]] },
     OH:   { atoms: mk([[1.36, 0, 0], [1.0554, 0.9104, 0]]), bonds: [[0, 1, 1]] },
@@ -175,6 +180,12 @@ function idealFragments() {
     NO2:  { atoms: mk([[1.47, 0, 0], [0.897, 1.077, 0], [0.897, -1.077, 0]]), bonds: [[0, 1, 2], [0, 2, 2]] },
     CHO:  { atoms: mk([[1.47, 0, 0], [2.68, 0, 0], [0.915, 0.961, 0]]), bonds: [[0, 1, 2], [0, 2, 1]] },
     COOH: { atoms: mk([[1.48, 0, 0], [2.69, 0, 0], [0.825, 1.134, 0], [1.153, 2.036, 0]]), bonds: [[0, 1, 2], [0, 2, 1], [2, 3, 1]] },
+    // 羰基碎片离线回退（标准键长/键角：attach C–C 1.45 Å，C=O 1.22–1.23 Å，C–O 1.37/1.44 Å，
+    // C–N 1.35 Å，C–H 1.09 Å，N–H 1.01 Å；羰基 C=O 与环平面成 ±60° 扭转以接近 PubChem 3D 构象，
+    // 避免甲基/氨基氢与邻位环原子重叠）。原子 0 = 与环相连的羰基碳。
+    COCH3:{ atoms: mkE([["C",[1.45,0,0]], ["O",[2.06,-1.0566,0]], ["C",[2.205,1.3077,0]], ["H",[3.2766,1.1085,0]], ["H",[1.9417,1.8793,0.89]], ["H",[1.9417,1.8793,-0.89]]]), bonds: [[1,0,2],[0,2,1],[2,3,1],[2,4,1],[2,5,1]] },
+    COOMe:{ atoms: mkE([["C",[1.45,0,0]], ["O",[2.135,-1.1865,0]], ["O",[2.065,1.0652,0]], ["C",[3.5715,-1.086,0]], ["H",[4.0056,-2.0858,0]], ["H",[3.8981,-0.5481,0.89]], ["H",[3.8981,-0.5481,-0.89]]]), bonds: [[1,0,1],[1,3,1],[2,0,2],[3,4,1],[3,5,1],[3,6,1]] },
+    CONH2:{ atoms: mkE([["C",[1.45,0,0]], ["O",[2.065,-1.0652,0]], ["N",[2.125,1.1691,0]], ["H",[3.135,1.1691,0]], ["H",[1.62,2.0438,0]]]), bonds: [[1,0,2],[2,0,1],[2,3,1],[2,4,1]] },
   };
 }
 
@@ -184,17 +195,22 @@ const frags = {};
 const RING_R = [];
 let anyFallback = false;
 for (const name of NAMES) {
+  const fragOnly = FRAGMENT_ONLY.has(name);
   try {
     const sdf = await fetchSDF(name);
     const mol = parseSDF(sdf);
     const ex = extractFragments(mol);
-    RING_R.push(ex.R);
-    out.molecules[name] = { name: EN[name], zh: ZH[name][0], formula: ZH[name][1], fragments: ex.fragments.map((f) => ({ pos: f.pos, group: GROUP_OF[name] })) };
+    // FRAGMENT_ONLY 来源分子的环几何不进入 ringR 平均：保证既有 12 个预设分子/11 个碎片的
+    // 生成结果与本次改动前逐值一致（新增的只是 fragments 里追加的 3 个羰基碎片）。
+    if (!fragOnly) {
+      RING_R.push(ex.R);
+      out.molecules[name] = { name: EN[name], zh: ZH[name][0], formula: ZH[name][1], fragments: ex.fragments.map((f) => ({ pos: f.pos, group: GROUP_OF[name] })) };
+    }
     if (ex.fragments.length) {
       const g = GROUP_OF[name];
       if (!frags[g]) frags[g] = { atoms: ex.fragments[0].atoms, bonds: ex.fragments[0].bonds, attachOrder: ex.fragments[0].attachOrder };
     }
-    console.log("OK  " + name + "  R=" + ex.R.toFixed(3) + "  frag=" + (ex.fragments[0] ? ex.fragments[0].atoms.length : 0) + " atoms");
+    console.log((fragOnly ? "OK(frag-only) " : "OK  ") + name + "  R=" + ex.R.toFixed(3) + "  frag=" + (ex.fragments[0] ? ex.fragments[0].atoms.length : 0) + " atoms");
   } catch (e) {
     anyFallback = true;
     console.log("FALLBACK " + name + " : " + e.message);
