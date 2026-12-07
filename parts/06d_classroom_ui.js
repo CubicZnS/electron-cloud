@@ -798,9 +798,13 @@ const Classroom = (function (){
   /* ---------- 相机舞台偏移 ---------- */
   function resetStageView(){
     try {
-      camera.position.set(0, 0.6, 11);
+      var c = [0, 0, 0];
+      if (typeof cubeMode !== "undefined" && !cubeMode && typeof moleculeCenterOfMass === "function" && currentMol){
+        c = moleculeCenterOfMass(currentMol);
+      }
+      camera.position.set(c[0], c[1] + 0.6, c[2] + 11);
       if (typeof controls !== "undefined" && controls.target){
-        controls.target.set(0, 0, 0);
+        controls.target.set(c[0], c[1], c[2]);
         controls.update();
       }
     } catch (e){}

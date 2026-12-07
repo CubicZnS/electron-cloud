@@ -755,6 +755,18 @@ function resetCamera(){
   controls.maxDistance = 18;
   controls.update();
 }
+/* 让分子的质心成为 OrbitControls 的旋转中心；同时平移相机同样的量，
+   保持用户当前视角的相对构图不变。用于预设/创造模式（Cube/晶体各自有独立取景）。 */
+function focusMoleculeTarget(mol){
+  if (!mol || cubeMode || typeof moleculeCenterOfMass !== "function") return;
+  const c = moleculeCenterOfMass(mol);
+  const dx = c[0] - controls.target.x;
+  const dy = c[1] - controls.target.y;
+  const dz = c[2] - controls.target.z;
+  camera.position.x += dx; camera.position.y += dy; camera.position.z += dz;
+  controls.target.set(c[0], c[1], c[2]);
+  controls.update();
+}
 
 /* 把一份采样结果直接写入云几何（粒子数变更时重采样，不触发过渡动画） */
 function writeCloudSample(data, n){
@@ -959,6 +971,7 @@ function applyMol(next, anchorHint){
   next.atoms.forEach(function (a){ if (!prevKeys.has(a.key)) addedKeys.add(a.key); });
   currentMol = next;
   buildMoleculeMeshes(next);
+  focusMoleculeTarget(next);
   atomRecords.forEach(function (rec){
     if (addedKeys.has(rec.key)){
       rec.state = "in";
@@ -1345,18 +1358,13 @@ function acidRebuildVisuals(){
     const color = new THREE.Color(acidColorCSS(site.pKa));
     for (const hIdx of site.hIdxs){
       const h = currentMol.atoms[hIdx];
-      const c = currentMol.atoms[site.cIdx];
-      const dx = h.pos[0] - c.pos[0];
-      const dy = h.pos[1] - c.pos[1];
-      const dz = h.pos[2] - c.pos[2];
-      const L = Math.hypot(dx, dy, dz) || 1;
       const mat = new THREE.SpriteMaterial({
         map: tex, color: color, transparent: true, opacity: 0.72,
-        blending: THREE.AdditiveBlending, depthWrite: false,
+        blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false,
       });
       const spr = new THREE.Sprite(mat);
       const base = 0.38 + 0.34 * (1 - acidStrengthT(site.pKa));
-      spr.position.set(h.pos[0] + dx / L * 0.34, h.pos[1] + dy / L * 0.34, h.pos[2] + dz / L * 0.34);
+      spr.position.set(h.pos[0], h.pos[1], h.pos[2]);
       spr.scale.set(base, base, 1);
       spr.renderOrder = 2;
       spr.visible = !!ACID_VIEW.tiers.highlight;

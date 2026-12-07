@@ -5,7 +5,7 @@
    - 文案中的数值与 parts/03_core.js、docs/ALPHA_H_ACIDITY.md 的模型一致；
      修改模型常数时请同步本文件与 docs/CLASSROOM.md。
 */
-const CLASSROOM_VERSION = "2.12.0";
+const CLASSROOM_VERSION = "2.12.1";
 
 const CLASSROOM_UNITS = [
   {

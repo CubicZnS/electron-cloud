@@ -35,6 +35,23 @@ const ELEMENTS = {
 /* 元素表未覆盖的原子（导入 Cube 可能含 S/P/Br/I/金属等）：安全的中性回退显示，绝不因单个未知元素崩溃 */
 const UNKNOWN_ELEMENT = { color:0x9aa5b1, ball:0.38, sigma:0.80, base:1.55, emissive:0.07 };
 function elementInfo(el){ return ELEMENTS[el] || UNKNOWN_ELEMENT; }
+/* 原子量（IUPAC 常用值，仅用于旋转中心/取景；不参与电子密度计算） */
+const ATOMIC_MASS = {
+  H:1.008, C:12.011, N:14.007, O:15.999, F:18.998, Cl:35.45, Br:79.904, I:126.904,
+  B:10.81, Si:28.085, P:30.974, S:32.06, Li:6.94, Na:22.99, K:39.098,
+  Mg:24.305, Ca:40.078, Fe:55.845, Co:58.933, Ni:58.693, Cu:63.546, Zn:65.38,
+  Mn:54.938, Mo:95.95
+};
+function moleculeCenterOfMass(mol){
+  if (!mol || !mol.atoms || !mol.atoms.length) return [0, 0, 0];
+  let m = 0, x = 0, y = 0, z = 0;
+  for (const a of mol.atoms){
+    const w = ATOMIC_MASS[a.el] || 12;
+    m += w; x += a.pos[0] * w; y += a.pos[1] * w; z += a.pos[2] * w;
+  }
+  if (m <= 1e-9) return [0, 0, 0];
+  return [x / m, y / m, z / m];
+}
 const GROUPS = {
   CH3:  { name:"Methyl",            zh:"甲基",     sigmaM:-0.07, sigmaP:-0.17, sigmaPlus:-0.31, sigmaMinus:-0.17, sigmaI:-0.01, desc:"弱 +I（σI≈0）+ 超共轭 +M（σR≈-0.14）：向邻/对位弱给电子。" },
   OH:   { name:"Hydroxyl",          zh:"羟基",     sigmaM:+0.12, sigmaP:-0.37, sigmaPlus:-0.92, sigmaMinus:-0.37, sigmaI:+0.25, desc:"−I（σI=+0.25）+ 强 +M（σR≈-0.43）：氧孤对电子经 π 共轭向邻/对位强给电子。" },

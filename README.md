@@ -7,9 +7,9 @@
 
 > by CubicZnS · 单文件 HTML 产物，无构建依赖（three.js 由 CDN 加载）
 >
-> **当前版本：v2.12.0（AXON 全局 UI + 电子云课堂）** · 版本历史见 [CHANGELOG.md](CHANGELOG.md) · 课程说明见 [docs/CLASSROOM.md](docs/CLASSROOM.md)
+> **当前版本：v2.12.1（AXON 全局 UI + 电子云课堂）** · 版本历史见 [CHANGELOG.md](CHANGELOG.md) · 课程说明见 [docs/CLASSROOM.md](docs/CLASSROOM.md)
 
-## 电子云课堂（v2.12.0 · AXON 全局视觉）
+## 电子云课堂（v2.12.1 · AXON 全局视觉）
 
 打开页面默认进入 AXON 风格课程中心：左侧是可筛选的课程卡片列，右侧是 `[info] / [aims] / [exploring] / [connect]` 说明列，实时电子云作为全屏背景；进入课堂后，黑色讲义侧栏与粒子云继续使用同一套界面。8 节课分 4 个单元，覆盖电子云读法、诱导、共轭、芳香性、取代基、α-H 酸性、晶体周期与真实 Quantum Data。
 

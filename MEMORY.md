@@ -42,6 +42,16 @@
 - No new frontend dependency, font, image or video. The AXON fluid simulation and
   video cards are **not** implemented; document that gap honestly.
 
+## v2.12.1 bugfixes
+
+- Molecule rotation now orbits the **atomic-mass center of mass**, not world origin:
+  `moleculeCenterOfMass()` lives in 03_core; `applyMol()` moves camera and
+  `controls.target` by the COM delta; `resetStageView()` uses COM. Cube and
+  Crystal Lab keep their own centered framing.
+- α-H breathing halos are centered on the H atom (no C–H outward offset) and use
+  depthTest:false so the pulse is not clipped by the H sphere. Diagnostics:
+  `__APP.getMoleculeCenter()`, `getFocus()`, `getAcidHalos()`.
+
 ## Classroom decisions (v2.11.0)
 
 - `parts/02b_classroom_lessons.js` is pure lesson data; `parts/06d_classroom_ui.js`

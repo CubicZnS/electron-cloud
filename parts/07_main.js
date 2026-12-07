@@ -150,6 +150,9 @@ window.__APP = {
   setParticleCount: setParticleCount,
   setColormap: setColormap,
   getMol: function (){ return currentMol; },
+  getFocus: function (){ return { x: controls.target.x, y: controls.target.y, z: controls.target.z }; },
+  getMoleculeCenter: function (){ return moleculeCenterOfMass(currentMol); },
+  getAcidHalos: function (){ return acidPulseItems.map(function (it){ return { x: it.spr.position.x, y: it.spr.position.y, z: it.spr.position.z }; }); },
   getAcidSites: function (){
     return acidAnalysis ? acidAnalysis.sites.map(function (s){
       return { cIdx:s.cIdx, hIdxs:s.hIdxs.slice(), classKey:s.classKey, pKa:s.pKa, range:s.pKaRange, grade:s.gradeZh };

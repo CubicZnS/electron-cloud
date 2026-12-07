@@ -451,7 +451,7 @@ const MOLECULE_DATA = {"ringR":1.3949,"source":"pubchem","fetchedAt":"2026-08-28
    - 文案中的数值与 parts/03_core.js、docs/ALPHA_H_ACIDITY.md 的模型一致；
      修改模型常数时请同步本文件与 docs/CLASSROOM.md。
 */
-const CLASSROOM_VERSION = "2.12.0";
+const CLASSROOM_VERSION = "2.12.1";
 
 const CLASSROOM_UNITS = [
   {
@@ -920,6 +920,23 @@ const ELEMENTS = {
 /* 元素表未覆盖的原子（导入 Cube 可能含 S/P/Br/I/金属等）：安全的中性回退显示，绝不因单个未知元素崩溃 */
 const UNKNOWN_ELEMENT = { color:0x9aa5b1, ball:0.38, sigma:0.80, base:1.55, emissive:0.07 };
 function elementInfo(el){ return ELEMENTS[el] || UNKNOWN_ELEMENT; }
+/* 原子量（IUPAC 常用值，仅用于旋转中心/取景；不参与电子密度计算） */
+const ATOMIC_MASS = {
+  H:1.008, C:12.011, N:14.007, O:15.999, F:18.998, Cl:35.45, Br:79.904, I:126.904,
+  B:10.81, Si:28.085, P:30.974, S:32.06, Li:6.94, Na:22.99, K:39.098,
+  Mg:24.305, Ca:40.078, Fe:55.845, Co:58.933, Ni:58.693, Cu:63.546, Zn:65.38,
+  Mn:54.938, Mo:95.95
+};
+function moleculeCenterOfMass(mol){
+  if (!mol || !mol.atoms || !mol.atoms.length) return [0, 0, 0];
+  let m = 0, x = 0, y = 0, z = 0;
+  for (const a of mol.atoms){
+    const w = ATOMIC_MASS[a.el] || 12;
+    m += w; x += a.pos[0] * w; y += a.pos[1] * w; z += a.pos[2] * w;
+  }
+  if (m <= 1e-9) return [0, 0, 0];
+  return [x / m, y / m, z / m];
+}
 const GROUPS = {
   CH3:  { name:"Methyl",            zh:"甲基",     sigmaM:-0.07, sigmaP:-0.17, sigmaPlus:-0.31, sigmaMinus:-0.17, sigmaI:-0.01, desc:"弱 +I（σI≈0）+ 超共轭 +M（σR≈-0.14）：向邻/对位弱给电子。" },
   OH:   { name:"Hydroxyl",          zh:"羟基",     sigmaM:+0.12, sigmaP:-0.37, sigmaPlus:-0.92, sigmaMinus:-0.37, sigmaI:+0.25, desc:"−I（σI=+0.25）+ 强 +M（σR≈-0.43）：氧孤对电子经 π 共轭向邻/对位强给电子。" },
@@ -7883,6 +7900,18 @@ function resetCamera(){
   controls.maxDistance = 18;
   controls.update();
 }
+/* 让分子的质心成为 OrbitControls 的旋转中心；同时平移相机同样的量，
+   保持用户当前视角的相对构图不变。用于预设/创造模式（Cube/晶体各自有独立取景）。 */
+function focusMoleculeTarget(mol){
+  if (!mol || cubeMode || typeof moleculeCenterOfMass !== "function") return;
+  const c = moleculeCenterOfMass(mol);
+  const dx = c[0] - controls.target.x;
+  const dy = c[1] - controls.target.y;
+  const dz = c[2] - controls.target.z;
+  camera.position.x += dx; camera.position.y += dy; camera.position.z += dz;
+  controls.target.set(c[0], c[1], c[2]);
+  controls.update();
+}
 
 /* 把一份采样结果直接写入云几何（粒子数变更时重采样，不触发过渡动画） */
 function writeCloudSample(data, n){
@@ -8087,6 +8116,7 @@ function applyMol(next, anchorHint){
   next.atoms.forEach(function (a){ if (!prevKeys.has(a.key)) addedKeys.add(a.key); });
   currentMol = next;
   buildMoleculeMeshes(next);
+  focusMoleculeTarget(next);
   atomRecords.forEach(function (rec){
     if (addedKeys.has(rec.key)){
       rec.state = "in";
@@ -8473,18 +8503,13 @@ function acidRebuildVisuals(){
     const color = new THREE.Color(acidColorCSS(site.pKa));
     for (const hIdx of site.hIdxs){
       const h = currentMol.atoms[hIdx];
-      const c = currentMol.atoms[site.cIdx];
-      const dx = h.pos[0] - c.pos[0];
-      const dy = h.pos[1] - c.pos[1];
-      const dz = h.pos[2] - c.pos[2];
-      const L = Math.hypot(dx, dy, dz) || 1;
       const mat = new THREE.SpriteMaterial({
         map: tex, color: color, transparent: true, opacity: 0.72,
-        blending: THREE.AdditiveBlending, depthWrite: false,
+        blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false,
       });
       const spr = new THREE.Sprite(mat);
       const base = 0.38 + 0.34 * (1 - acidStrengthT(site.pKa));
-      spr.position.set(h.pos[0] + dx / L * 0.34, h.pos[1] + dy / L * 0.34, h.pos[2] + dz / L * 0.34);
+      spr.position.set(h.pos[0], h.pos[1], h.pos[2]);
       spr.scale.set(base, base, 1);
       spr.renderOrder = 2;
       spr.visible = !!ACID_VIEW.tiers.highlight;
@@ -11704,9 +11729,13 @@ const Classroom = (function (){
   /* ---------- 相机舞台偏移 ---------- */
   function resetStageView(){
     try {
-      camera.position.set(0, 0.6, 11);
+      var c = [0, 0, 0];
+      if (typeof cubeMode !== "undefined" && !cubeMode && typeof moleculeCenterOfMass === "function" && currentMol){
+        c = moleculeCenterOfMass(currentMol);
+      }
+      camera.position.set(c[0], c[1] + 0.6, c[2] + 11);
       if (typeof controls !== "undefined" && controls.target){
-        controls.target.set(0, 0, 0);
+        controls.target.set(c[0], c[1], c[2]);
         controls.update();
       }
     } catch (e){}
@@ -12023,6 +12052,9 @@ window.__APP = {
   setParticleCount: setParticleCount,
   setColormap: setColormap,
   getMol: function (){ return currentMol; },
+  getFocus: function (){ return { x: controls.target.x, y: controls.target.y, z: controls.target.z }; },
+  getMoleculeCenter: function (){ return moleculeCenterOfMass(currentMol); },
+  getAcidHalos: function (){ return acidPulseItems.map(function (it){ return { x: it.spr.position.x, y: it.spr.position.y, z: it.spr.position.z }; }); },
   getAcidSites: function (){
     return acidAnalysis ? acidAnalysis.sites.map(function (s){
       return { cIdx:s.cIdx, hIdxs:s.hIdxs.slice(), classKey:s.classKey, pKa:s.pKa, range:s.pKaRange, grade:s.gradeZh };

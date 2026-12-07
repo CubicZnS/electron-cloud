@@ -1,5 +1,20 @@
 本项目采用语义化版本（SemVer）：主版本号 = 功能里程碑，次版本号 = 兼容性新功能，补丁号 = 修复。
 
+## [v2.12.1] — 2026-12-07 · 修复：分子旋转中心对齐质心；α-H 呼吸高亮居中
+
+### 修复
+
+- **分子旋转中心**：OrbitControls 之前固定绕世界原点旋转，取代基/官能团会改变分子质心，导致转动中心偏离分子重心。新增原子量表和 `moleculeCenterOfMass()`；在 `applyMol()` 中把控件目标设为当前分子的质心，并同步平移相机相同的量，保持用户当前视角的相对构图不变。`resetStageView()` 也以质心为相机/目标的基准。Cube 导入和 Crystal Lab 继续使用各自的居中取景，不混用。
+- **α-H 呼吸高亮**：α-H 光晕 Sprite 之前沿 C–H 方向外移 0.34 Å，视觉上偏离 H 球中心；现在直接居中在 H 原子坐标，并关闭该高亮 Sprite 的深度测试，使呼吸脉冲始终围绕 H 球中心而不是一侧。
+- 诊断接口：`__APP.getMoleculeCenter()` / `__APP.getFocus()` / `__APP.getAcidHalos()`，便于回归核对质心与高亮位置；不参与产品逻辑。
+
+### 验证
+
+- 硝基苯：`getMoleculeCenter()` 与按原子量重算的质心一致（约 x = −1.0302, y = 0.5948, z ≈ 0），控件目标同值；切回苯后目标回到原点。C–H 高亮位置与 6 个 α-H 原子坐标逐项相等。
+- `node tools/build.mjs`：SYNTAX_OK；`validate-classroom` 7/7、`validate-acid` 26/26、`validate-sigma` 15/15、`validate-cube` 80/80、`validate-crystal` 22/22、`validate-engine-ui` 23/23。
+- 无头 Chrome（1600×1000）：自由实验台切换硝基苯后质心取景、α-H 高亮呼吸、课堂/课程中心/AXON 主题无新增异常。
+- **未验证**：真实触摸拖拽下的旋转手感、高 DPI；Cube/晶体取景仍按各自数据源单独验证。
+
 ## [v2.12.0] — 2026-12-07 · UI：AXON 全局设计系统（课程中心 / 课堂 / 自由实验台 / Crystal Lab）
 
 ### 设计系统
