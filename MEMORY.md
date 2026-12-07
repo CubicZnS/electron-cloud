@@ -14,6 +14,33 @@
 - v2.11.0 adds the Electron Cloud Classroom shell and releases the α-H acidity
   feature: default course hub, 8 lessons / 24 steps / 24 checkpoints, projector
   mode and a responsive mobile lesson sheet. It adds no frontend dependency.
+- v2.12.0 replaces the paper/copper shell with one global AXON skin (pure black,
+  monospace, 1px lines, #aa88ff) across hub, lesson, free lab and Crystal Lab.
+
+## Global AXON UI (v2.12.0)
+
+- The AXON brief is used as a **visual system**, not literal content. Do not embed
+  its AXON brand copy, four videos or external URLs; preserve the chemistry
+  lessons, Chinese teaching copy and data sources. The particle cloud, hover ρ,
+  mode switching and Crystal Lab remain the product.
+- `parts/06d_classroom_ui.js` injects two CSS layers in order: the structural
+  classroom CSS and the AXON override theme. Keep the theme at the end of the
+  injected style so it wins over the earlier paper and Crystal Lab skins.
+- Crystal Lab must never get a separate cyan/glass skin again. Its UI tokens are
+  overridden in 06d; the 3D scene background is black (`05c_crystal_render.js`).
+  Element/atom colours remain CPK data colours, not theme colours.
+- Hub layout: left 320px scrolling cards with 10 filter tags; right 320–380px
+  about column; 44px counter + projector top-right; the particle cloud sits
+  behind both columns. `hubFilter` persists within a session; mobile hides
+  cards/tags and uses `JUMP TO LESSON`.
+- Camera framing: hub is shifted to ~56% (`-0.06w`); desktop lesson uses
+  railWidth/2 (+189 with a tool panel); mobile lesson uses a 54dvh sheet with
+  zoom 0.58 and a vertical view offset; mobile hub uses zoom 0.48 and raises the
+  cloud above the about column.
+- Default electron-density colormap is `axon` (mono/lavender); scientific maps
+  remain selectable. Classroom step 3 has in-rail colormap chips for mobile.
+- No new frontend dependency, font, image or video. The AXON fluid simulation and
+  video cards are **not** implemented; document that gap honestly.
 
 ## Classroom decisions (v2.11.0)
 

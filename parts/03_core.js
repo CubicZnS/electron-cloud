@@ -85,7 +85,7 @@ const SETTINGS = {
   mode:"total", quality:"HIGH",
   transDur:2.6, noiseAmp:0.16, breathAmp:0.055, flowAmp:0.9, cloudAlpha:0.6,
   indScale:1.0, resScale:1.0,
-  colormap:"plasma", densGamma:1.0,
+  colormap:"axon", densGamma:1.0,
   sigmaK:1.4,
 };
 let seededRand = mulberry32(20260828);
@@ -334,6 +334,7 @@ const COLORMAPS = {
   viridis:  { name:"Viridis (matplotlib)", stops:[[0.0,[68,1,84]],[0.2,[65,68,135]],[0.4,[42,120,142]],[0.6,[34,168,132]],[0.8,[122,209,81]],[1.0,[253,231,37]]] },
   coolwarm: { name:"Cool-Warm (静电势规范)", stops:[[0.0,[59,76,192]],[0.5,[230,232,238]],[1.0,[180,4,38]]] },
   ice:      { name:"Cyan Glow (深蓝→青→白)", stops:[[0.0,[6,26,66]],[0.35,[16,92,168]],[0.62,[50,155,214]],[0.82,[140,225,255]],[1.0,[255,255,255]]] },
+  axon:     { name:"AXON (mono / lavender)", stops:[[0.0,[2,2,4]],[0.22,[30,30,36]],[0.5,[118,116,132]],[0.74,[198,196,212]],[0.9,[240,238,248]],[1.0,[178,150,255]]] },
 };
 /* 轨道相位配色（固定，正/负双 LUT）：正相位 = 紫红→橙→黄，负相位 = 深蓝→蓝→青
    （VMD / Jmol / molden 分子轨道 lobe 配色惯例；轨道模式下色图选择器停用） */

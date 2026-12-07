@@ -1,6 +1,6 @@
 /* Independent scene: no writes to the molecular or Cube render state. */
 function createCrystalRenderer(host, onSelect){
-  const world=new THREE.Scene(); world.background=new THREE.Color(0x060a11);
+  const world=new THREE.Scene(); world.background=new THREE.Color(0x000000);
   const view=new THREE.PerspectiveCamera(38,1,.05,2000);
   const gpu=new THREE.WebGLRenderer({antialias:true,alpha:false});
   gpu.setPixelRatio(Math.min(devicePixelRatio||1,2)); gpu.outputColorSpace=THREE.SRGBColorSpace;

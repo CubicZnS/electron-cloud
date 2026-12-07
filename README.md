@@ -7,16 +7,17 @@
 
 > by CubicZnS · 单文件 HTML 产物，无构建依赖（three.js 由 CDN 加载）
 >
-> **当前版本：v2.11.0（电子云课堂 + α-H 酸性可视化）** · 版本历史见 [CHANGELOG.md](CHANGELOG.md) · 课程说明见 [docs/CLASSROOM.md](docs/CLASSROOM.md)
+> **当前版本：v2.12.0（AXON 全局 UI + 电子云课堂）** · 版本历史见 [CHANGELOG.md](CHANGELOG.md) · 课程说明见 [docs/CLASSROOM.md](docs/CLASSROOM.md)
 
-## 电子云课堂（v2.11.0）
+## 电子云课堂（v2.12.0 · AXON 全局视觉）
 
-打开页面默认进入课程中心：左侧是课程目录与学习进度，右侧保留实时电子云作为“标本窗”。8 节课分 4 个单元，覆盖电子云读法、诱导、共轭、芳香性、取代基、α-H 酸性、晶体周期与真实 Quantum Data。
+打开页面默认进入 AXON 风格课程中心：左侧是可筛选的课程卡片列，右侧是 `[info] / [aims] / [exploring] / [connect]` 说明列，实时电子云作为全屏背景；进入课堂后，黑色讲义侧栏与粒子云继续使用同一套界面。8 节课分 4 个单元，覆盖电子云读法、诱导、共轭、芳香性、取代基、α-H 酸性、晶体周期与真实 Quantum Data。
 
+- **全局 AXON 设计系统**：纯黑 `#000`、等宽字体、1px 细线、`#aa88ff` 强调色；课堂中心、自由实验台、创造模式、Quantum Data、信息卡与 **Crystal Lab 晶体实验室**共用同一套令牌与组件，不再有独立的青色/玻璃皮肤。
 - **引导式课堂**：每课 3 步、3 个检查点；步骤会自动切换分子 / Total·Inductive·Resonance / 创造模式 / α-H 面板 / 晶体实验室 / Quantum Data，右侧同步显示对应证据。
-- **学习进度**：完成情况保存在 `localStorage`（键 `ec_classroom_v2`），课程中心显示已完成进度；可一键重置。
+- **学习进度**：完成情况保存在 `localStorage`（键 `ec_classroom_v2`），课程中心右上角显示下一课编号，`[connect]` 可重置；手机通过 `JUMP TO LESSON` 选择课程。
 - **投影模式**：放大课堂侧栏字号、加宽阅读区，适合投影；偏好会在本机记住。
-- **响应式**：桌面为左侧讲义 + 右侧 3D；手机为上方 3D + 下方可滚动讲义抽屉，避免把电子云完全遮住。
+- **响应式**：桌面为左侧卡片/讲义 + 右侧粒子云；手机隐藏卡片与标签，说明列落在底部，课堂变为上方 3D + 下方抽屉。
 - **深链接**：`?lesson=cloud` 直接进入指定课；`?free=1` 跳过课程中心进入自由探索；`?acid=acetone` 保留 α-H 示例演示。
 
 课程数据在 [`parts/02b_classroom_lessons.js`](parts/02b_classroom_lessons.js)，教学外壳在 [`parts/06d_classroom_ui.js`](parts/06d_classroom_ui.js)，不新增前端依赖。
@@ -25,7 +26,7 @@
 
 - **GPU 粒子电子云**（THREE.Points + ShaderMaterial，UnrealBloomPass 辉光）：粒子的位置/尺寸/亮度/密度全部在顶点着色器内插值，分子变化时 4000–300000 粒子平滑流动（分帧异步计算，主线程不冻结）
 - **化学引擎（σ 数据驱动 / LFER）**：Hammett σ 加和、Taft σ_I/σ_R 分解、Yukawa–Tsuno σ⁺/σ⁻ 推-拉增强；密度因子 = exp(−K·Σσ)，多取代加和
-- **电子密度着色**：36³ 体素网格 + 对数压缩，matplotlib 科学色图（Plasma/Inferno/Viridis）+ 静电势 Cool-Warm + Cyan Glow；悬停碳原子显示相对密度（预置分子：苯环=1.00；创造模式：碳均=1.00）
+- **电子密度着色**：36³ 体素网格 + 对数压缩，默认 AXON 单色/薰衣草色图，可切换 Plasma/Inferno/Viridis + 静电势 Cool-Warm + Cyan Glow；悬停碳原子显示相对密度（预置分子：苯环=1.00；创造模式：碳均=1.00）
 - **σ 骨架电子流**：分子变化时粒子严格沿 C–C 键路径（途经原子）流动，骨架弯折处不切角；含杂原子路径
 - **官能团取代**：14 种基团（CH₃/OH/OMe/NH₂/F/Cl/CF₃/CN/NO₂/CHO/COOH + 羰基类 COCH₃/COOMe/CONH₂），点击原子/取代 H 挂载，多取代按剩余价键限制，价键超 4 自动拦截
 - **创造模式（自由碳架）**：六方网格绘制碳架，支持单/双/三键；交替单双 4n+2 环按 Hückel 规则自动芳香化（环烷保持 sp³）；力松弛嵌入给出标准键长/键角（sp³ 109.47° 正四面体、sp² 120°、sp 180°）；canonical SMILES 唯一拓扑识别（苯/硝基苯/烷烃/烯/炔…）
