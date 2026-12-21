@@ -117,5 +117,4 @@ test('shared launcher covers the Windows branch', /Scripts\/python\.exe/.test(la
 test('shared launcher never uses os.kill for liveness on Windows', /IS_WINDOWS[\s\S]{0,120}tasklist/.test(launcher));
 
 console.log(`\n${passed}/${passed + failed} engine-UI checks passed`);
-// 源码块里的 scheduleHealth() 会创建真实 setInterval；显式退出，避免 Node 因定时器不退出（原实现只在失败时 exit）
-process.exit(failed ? 1 : 0);
+if (failed) process.exit(1);

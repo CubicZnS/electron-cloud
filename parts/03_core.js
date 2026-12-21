@@ -35,23 +35,6 @@ const ELEMENTS = {
 /* 元素表未覆盖的原子（导入 Cube 可能含 S/P/Br/I/金属等）：安全的中性回退显示，绝不因单个未知元素崩溃 */
 const UNKNOWN_ELEMENT = { color:0x9aa5b1, ball:0.38, sigma:0.80, base:1.55, emissive:0.07 };
 function elementInfo(el){ return ELEMENTS[el] || UNKNOWN_ELEMENT; }
-/* 原子量（IUPAC 常用值，仅用于旋转中心/取景；不参与电子密度计算） */
-const ATOMIC_MASS = {
-  H:1.008, C:12.011, N:14.007, O:15.999, F:18.998, Cl:35.45, Br:79.904, I:126.904,
-  B:10.81, Si:28.085, P:30.974, S:32.06, Li:6.94, Na:22.99, K:39.098,
-  Mg:24.305, Ca:40.078, Fe:55.845, Co:58.933, Ni:58.693, Cu:63.546, Zn:65.38,
-  Mn:54.938, Mo:95.95
-};
-function moleculeCenterOfMass(mol){
-  if (!mol || !mol.atoms || !mol.atoms.length) return [0, 0, 0];
-  let m = 0, x = 0, y = 0, z = 0;
-  for (const a of mol.atoms){
-    const w = ATOMIC_MASS[a.el] || 12;
-    m += w; x += a.pos[0] * w; y += a.pos[1] * w; z += a.pos[2] * w;
-  }
-  if (m <= 1e-9) return [0, 0, 0];
-  return [x / m, y / m, z / m];
-}
 const GROUPS = {
   CH3:  { name:"Methyl",            zh:"甲基",     sigmaM:-0.07, sigmaP:-0.17, sigmaPlus:-0.31, sigmaMinus:-0.17, sigmaI:-0.01, desc:"弱 +I（σI≈0）+ 超共轭 +M（σR≈-0.14）：向邻/对位弱给电子。" },
   OH:   { name:"Hydroxyl",          zh:"羟基",     sigmaM:+0.12, sigmaP:-0.37, sigmaPlus:-0.92, sigmaMinus:-0.37, sigmaI:+0.25, desc:"−I（σI=+0.25）+ 强 +M（σR≈-0.43）：氧孤对电子经 π 共轭向邻/对位强给电子。" },
@@ -64,21 +47,8 @@ const GROUPS = {
   NO2:  { name:"Nitro",             zh:"硝基",     sigmaM:+0.71, sigmaP:+0.78, sigmaPlus:+0.79, sigmaMinus:+1.27, sigmaI:+0.67, desc:"强 −I（σI=+0.67）+ 强 −M（σR 常态 +0.42，推-拉时增强至 +0.92）。" },
   CHO:  { name:"Formyl",            zh:"醛基",     sigmaM:+0.35, sigmaP:+0.42, sigmaPlus:+0.73, sigmaMinus:+1.03, sigmaI:+0.30, desc:"−I（σI=+0.30）+ −M（σR 常态 +0.24，推-拉时增强至 +0.85）。" },
   COOH: { name:"Carboxyl",          zh:"羧基",     sigmaM:+0.37, sigmaP:+0.45, sigmaPlus:+0.45, sigmaMinus:+0.75, sigmaI:+0.30, desc:"−I（σI=+0.30）+ −M（σR 常态 +0.27，推-拉时增强至 +0.57）。" },
-  /* 羰基碎片（α-H 酸性来源；不新增预设分子，经 GROUP_KEYS 在创造/替换模式使用）：
-     σm/σp 取自 Hansch, Leo & Taft, Chem. Rev. 1991, 91, 165–195, Table I（COMe/COOMe/CONH2 行）；
-     σ⁺/σ⁻ 取自同文 Table V（COOR 行、COCH3 行、CONH2 行）。COCH3 与 CONH2 的 σ⁺ 文献未收录 →
-     保守回退 sigmaPlus = sigmaP（该分量不参与供体端推-拉增强，不编造数值）；两者 σ⁻ 仍有文献值，
-     受体端推-拉增强照常生效。COOMe 用 Table V 的 COOR 通用行（σ⁺=+0.48, σ⁻=+0.64；C&S 表对
-     CH3OCO 记 +0.49/+0.74，取词条更接近的 COOR 行，差异不影响受体定性）。
-     σI 取自 Carey & Sundberg, Advanced Organic Chemistry, 5th ed., Table 3.26（σI/σR 源自
-     Charton, Prog. Phys. Org. Chem. 1981, 13, 119）：Acetyl +0.28、Methoxycarbonyl +0.32；
-     CONH2 未被该表收录 → 取 HLT Table I 的 Swain–Lupton 场参数 F=+0.26 作为诱导强度代理。
-     desc 中的 σR 按引擎约定 σR = σp − 0.5σm 计算，推-拉值用 σ⁻ 代入。 */
-  COCH3:{ name:"Acetyl",            zh:"乙酰基",   sigmaM:+0.38, sigmaP:+0.50, sigmaPlus:+0.50, sigmaMinus:+0.84, sigmaI:+0.28, desc:"−I（σI=+0.28）+ −M（σR 常态 +0.31，推-拉时增强至 +0.65）：酮羰基经 π* 接受邻/对位电子密度，α-H 受活化。" },
-  COOMe:{ name:"Methoxycarbonyl",   zh:"甲氧羰基", sigmaM:+0.37, sigmaP:+0.45, sigmaPlus:+0.48, sigmaMinus:+0.64, sigmaI:+0.32, desc:"−I（σI=+0.32）+ −M（σR 常态 +0.27，推-拉时增强至 +0.46）：酯羰基吸电子，弱于酮；α-H 受活化。" },
-  CONH2:{ name:"Carbamoyl",         zh:"氨甲酰基", sigmaM:+0.28, sigmaP:+0.36, sigmaPlus:+0.36, sigmaMinus:+0.61, sigmaI:+0.26, desc:"−I（σI=+0.26）+ −M（σR 常态 +0.22，推-拉时增强至 +0.47）：酰胺 N 孤对给电子削弱羰基吸电子能力，α-H 酸性弱于酮/酯。" },
 };
-const GROUP_KEYS = ["CH3","OH","OMe","NH2","F","Cl","CF3","CN","NO2","CHO","COOH","COCH3","COOMe","CONH2"];
+const GROUP_KEYS = ["CH3","OH","OMe","NH2","F","Cl","CF3","CN","NO2","CHO","COOH"];
 const MODE_COLORS = {
   total:     { a:[0.49,0.76,1.00], b:[0.82,0.92,1.00] },
   inductive: { a:[1.00,0.70,0.36], b:[1.00,0.86,0.64] },
@@ -102,7 +72,7 @@ const SETTINGS = {
   mode:"total", quality:"HIGH",
   transDur:2.6, noiseAmp:0.16, breathAmp:0.055, flowAmp:0.9, cloudAlpha:0.6,
   indScale:1.0, resScale:1.0,
-  colormap:"ice", densGamma:1.0,
+  colormap:"plasma", densGamma:1.0,
   sigmaK:1.4,
 };
 let seededRand = mulberry32(20260828);
@@ -351,7 +321,6 @@ const COLORMAPS = {
   viridis:  { name:"Viridis (matplotlib)", stops:[[0.0,[68,1,84]],[0.2,[65,68,135]],[0.4,[42,120,142]],[0.6,[34,168,132]],[0.8,[122,209,81]],[1.0,[253,231,37]]] },
   coolwarm: { name:"Cool-Warm (静电势规范)", stops:[[0.0,[59,76,192]],[0.5,[230,232,238]],[1.0,[180,4,38]]] },
   ice:      { name:"Cyan Glow (深蓝→青→白)", stops:[[0.0,[6,26,66]],[0.35,[16,92,168]],[0.62,[50,155,214]],[0.82,[140,225,255]],[1.0,[255,255,255]]] },
-  axon:     { name:"AXON (mono / lavender)", stops:[[0.0,[2,2,4]],[0.22,[30,30,36]],[0.5,[118,116,132]],[0.74,[198,196,212]],[0.9,[240,238,248]],[1.0,[178,150,255]]] },
 };
 /* 轨道相位配色（固定，正/负双 LUT）：正相位 = 紫红→橙→黄，负相位 = 深蓝→蓝→青
    （VMD / Jmol / molden 分子轨道 lobe 配色惯例；轨道模式下色图选择器停用） */
