@@ -183,7 +183,7 @@ Windows 用户：双击 `tools\start-crystal-lab.bat` 即可完成同样的一�
 ### MolRelay 离线窗口
 
 修改 parts 后先运行 `node tools/build.mjs`。MolRelay 的面板构建脚本会调用
-`tools/build-molrelay.mjs`，从 index.html 打包离线版本，随应用分发 three.js 和许可证。
+`tools/build-molrelay.mjs`，直接从 parts 的解析器、渲染器与 molrelay.html / molrelay.js 打包专用离线版本，随应用分发 three.js 和许可证。
 原生窗口通过 `window.__APP.openMolRelayCube(file)` 传入单个 File，复用 Quantum Data
-解析与应用流程。HOMO/LUMO 标签来自 MolRelay 的固定文件名，普通导入仍由用户标注。
+解析与渲染逻辑。HOMO/LUMO 标签来自 MolRelay 的固定文件名，普通导入仍由用户标注。
 更新此项目后需要重新构建 MolRelay 面板。

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Electron Cloud</title>
+<link rel="stylesheet" href="panel.css">
+<style>
+:root { color-scheme:dark; --paper:#000; --paper-high:#000; --ink:#fff; --ink-soft:#fff; --muted:#fff; --line:#464646; --accent:#fff }
+body { background:#000 }
+body::before { display:none }
+header .seal { border:1px solid #fff; color:#fff; background:#000 }
+button.primary, button.primary:hover { background:#000; color:#fff; border-color:#888; box-shadow:none }
+button.primary:hover { border-color:#fff; background:#202020 }
+
+body { overflow:hidden }
+header, footer, #scale, label { display:flex; align-items:center; gap:12px; flex-wrap:wrap }
+header, footer { position:fixed; left:0; right:0; z-index:2 }
+header { top:0; background:var(--paper); justify-content:space-between; padding:14px 24px; border-bottom:0 }
+header .seal { width:44px; height:44px; font-size:1.45rem; flex:none }
+#field { margin-top:3px; font:600 clamp(1.55rem,2.4vw,2.1rem)/1.08 var(--serif); letter-spacing:-.03em }
+#scale, label { font:500 .78rem var(--sans); color:var(--ink-soft); gap:9px }
+#scale i { width:clamp(72px,10vw,140px); height:7px }
+#scene { position:fixed; inset:0; z-index:0 }
+canvas { display:block; outline:none }
+footer { bottom:0; background:var(--paper-high); padding:14px 18px; border:0; gap:14px 24px }
+select { padding:7px 10px; border:1px solid var(--line); background:var(--paper-high); font:.78rem var(--mono); cursor:pointer; border-radius:0 }
+select:hover { border-color:var(--ink) }
+button.primary { margin-left:auto; white-space:nowrap }
+input { width:clamp(78px,9vw,136px); accent-color:var(--accent); cursor:pointer }
+output { min-width:32px; font:.75rem var(--mono); color:var(--accent) }
+#errOverlay { display:none }
+#errOverlay.show { display:block; position:fixed; inset:35% 10%; color:white; text-align:center }
+@media(max-width:680px){
+  header { padding:12px; gap:8px }
+  header .seal { display:none }
+  footer { gap:10px 14px; padding:12px }
+  #scale { font-size:.7rem }
+
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="identity">
+    <span class="seal" aria-hidden="true">Mr</span>
+    <div><p class="eyebrow">MolRelay · Electron Cloud</p><h2 id="field"></h2></div>
+  </div>
+  <div id="scale"><span id="low"></span><i id="cmapBar"></i><span id="high"></span></div>
+</header>
+<div id="scene"></div>
+<footer>
+<select id="display" aria-label="轨道显示"><option value="cloud">粒子云</option><option value="iso">等值面</option><option value="both">叠加</option></select>
+<select id="cmapSel" aria-label="密度色图"></select>
+<label id="brightness">亮度<input id="alpha" type="range" min="0.1" max="1.4" step="0.05"></label>
+<label id="threshold" hidden>等值面阈值<input id="fraction" type="range" min="5" max="50" value="20"><output id="percent">20%</output></label>
+<label id="opacity" hidden>不透明度<input id="opacityValue" type="range" min="0.1" max="1" step=".05" value=".7"></label>
+<button class="primary" id="reset">复位视角</button>
+</footer>
+<div id="errOverlay"><p id="errMsg"></p></div>
+<script src="viewer.js"></script>
+</body></html>

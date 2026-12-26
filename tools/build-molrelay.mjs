@@ -5,16 +5,12 @@ import { createRequire } from "node:module";
 
 const [deps, dest] = process.argv.slice(2);
 const require = createRequire(join(deps, "package.json"));
-const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
-const head = html.indexOf('<script type="importmap">');
-const moduleTag = '<script type="module">';
-const start = html.indexOf(moduleTag);
-const end = html.lastIndexOf("</script>");
-const source = html.slice(start + moduleTag.length, end);
+const fragment = name => readFileSync(new URL("../parts/" + name, import.meta.url), "utf8");
+const source = ["02_data.js", "03_core.js", "03b_cube.js", "04_glsl.js", "05_render.js", "molrelay.js"]
+  .map(fragment).join("\n");
 const loader = source.indexOf("const BASES_CDN =");
 const ready = source.indexOf("const OrbitControls = THREE.OrbitControls;");
-if (!(head > 0 && start > head && end > start && loader > 0 && ready > loader)
-    || !source.includes("openMolRelayCube(file)")) throw new Error("Rebuild Electron Cloud first");
+if (loader < 0 || ready <= loader) throw new Error("Unexpected three.js loader");
 const addons = [...source.slice(loader, ready).matchAll(/"(\/examples\/jsm\/[^"]+\.js)"/g)];
 if (!addons.length) throw new Error("No three.js addons found");
 const imports = ['import * as core from "three";',
@@ -25,8 +21,6 @@ require("esbuild").buildSync({
   stdin: { contents: js, resolveDir: deps }, bundle: true, format: "iife", target: "safari16",
   outfile: join(dest, "viewer.js"), minify: true,
 });
-const policy = "default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'";
-const prefix = html.slice(0, head).replace("<head>", '<head><meta http-equiv="Content-Security-Policy" content="' + policy + '">');
-writeFileSync(join(dest, "index.html"), prefix + '<script defer src="viewer.js">' + html.slice(end));
+writeFileSync(join(dest, "index.html"), fragment("molrelay.html"));
 copyFileSync(join(deps, "node_modules/three/LICENSE"), join(dest, "three-LICENSE.txt"));
 copyFileSync(new URL("../LICENSE", import.meta.url), join(dest, "LICENSE.txt"));
