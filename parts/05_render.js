@@ -786,7 +786,7 @@ function setParticleCount(n){
   cloud = createCloud(n);
   if (currentVolume){
     // 导入模式：按真实 Cube 密度重采样（而非 computeField 伪造分布）
-    writeCloudSample(sampleCloudCube(currentVolume, n), n);
+    writeCloudSample(sampleCloudCube(currentVolume, n, { emphasis: cubeUI.mode === "density" ? cubeUI.emphasis : 0 }), n);
   } else if (currentField){
     writeCloudSample(sampleCloud(currentField, n, null, buildDensityGrid(currentField)), n);
   }

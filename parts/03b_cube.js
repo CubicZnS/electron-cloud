@@ -148,10 +148,10 @@ function parseCubeText(text, opts){
   if (!Number.isFinite(natomsRaw) || natomsRaw === 0){
     throw cubeError("BAD_HEADER", "文件头错误：原子数无效（" + h3[0] + "）。");
   }
-  if (natomsRaw < 0){
-    throw cubeError("MULTI_DATASET", "该 Cube 为多数据集文件（负原子数 " + natomsRaw + " / DSET_ID）。请在 Multiwfn 中仅导出单独的电子密度 Cube（single data set）后重试。");
-  }
-  const natoms = Math.round(natomsRaw);
+  // Gaussian cubegen 的分子轨道输出会把 NAtoms 写成负数，并在原子列表后多一条
+  // 「NMO MO(1)…MO(NMO)」记录（不是多数据集）。该记录在读完原子列表后再解析。
+  const moCubeHeader = natomsRaw < 0;
+  const natoms = Math.abs(Math.round(natomsRaw));
   const originB = [Number(h3[1]), Number(h3[2]), Number(h3[3])];
   if (!originB.every(Number.isFinite)){
     throw cubeError("BAD_HEADER", "文件头错误：原点坐标无效。");
@@ -197,6 +197,23 @@ function parseCubeText(text, opts){
     }
     // 连续 1..N + 电荷列非全 0（部分电荷特征）→ 伪原子标签；全 0 电荷可能是真实元素但序号恰好连续（罕见），不误判
     pseudoZ = seq && atomsB.length >= 4 && nzq >= Math.max(1, Math.floor(atomsB.length * 0.3));
+  }
+  // Gaussian MO Cube：NAtoms<0 → 原子列表后紧跟一条整数记录「NMO MO序号…」。
+  // NMO=1 时仍是单个标量轨道场，直接读；NMO>1 时每个体素并列 NMO 个轨道值，
+  // 当前实现一次只支持一条轨道，明确拒绝并给出可执行提示。
+  let moIndex = null;
+  if (moCubeHeader){
+    const lm = cubeNextLine(text, off);
+    const hmo = lm.line.trim().split(/\s+/).filter(Boolean).map(Number);
+    const nmo = hmo[0];
+    if (!Number.isInteger(nmo) || nmo < 1 || hmo.length !== nmo + 1 || !hmo.slice(1).every(Number.isInteger)){
+      throw cubeError("BAD_HEADER", "Gaussian 分子轨道 Cube 的原子列表后应有「NMO MO序号…」整数记录（当前：\"" + lm.line.trim().slice(0, 80) + "\"）。请重新导出完整的 Cube 文件。");
+    }
+    if (nmo > 1){
+      throw cubeError("MULTI_DATASET", "该 Gaussian 分子轨道 Cube 含 " + nmo + " 个轨道（MO " + hmo.slice(1, 9).join("、") + (nmo > 8 ? "…" : "") + "），每个体素并列 " + nmo + " 个值。当前一次只支持一个轨道：请用 Gaussian cubegen 的 MO=<序号> 重新导出单个轨道，或只保留其中一条轨道。");
+    }
+    moIndex = hmo[1];
+    off = lm.next;
   }
   // 数据区（体素标量值，x 变化最快：index = ix + nx·iy + nx·ny·iz）
   const dataRaw = new Float32Array(nVox);
@@ -255,6 +272,12 @@ function parseCubeText(text, opts){
   }
   // 字段类型估计（注释行关键词 + 数据统计；诚实标注置信度，不假装识别 HOMO/LUMO）
   const fieldType = estimateCubeFieldType({ title: title, comment: comment, negVox: negVox, nVox: nVox, vMax: vMax, maxAbs: maxAbs });
+  // 结构证据（Gaussian MO 记录）比注释关键词更可靠：即使注释没有 orbital/HOMO 字样，
+  // 也按分子轨道标注，供上层固定走带符号双色相位模式。
+  if (moCubeHeader){
+    fieldType.type = "orbital";
+    fieldType.confidence = "high";
+  }
   if (vMax <= 0){
     throw cubeError("NON_POSITIVE", "电子密度整体为非正值（最大值 ≤ 0），无法作为密度场。请确认导出的是电子密度（electron density）而非带正负号的轨道（orbital）Cube。");
   }
@@ -351,6 +374,7 @@ function parseCubeText(text, opts){
     signed: allowSigned,
     dataOrder: dataOrder, // 检测到的原始数据顺序（xyz=标准 x-fastest）
     pseudoZ: pseudoZ,     // 原子序数 = 1..N 连续标签（CPMD 伪原子），元素需几何推断
+    moCube: moCubeHeader, moIndex: moIndex, // Gaussian MO 输出；NMO=1 时为轨道序号
   };
 }
 
@@ -692,6 +716,34 @@ function buildCubeVolume(parsed, opts){
   };
 }
 
+/* ---------- 「夸张电子效应」：仅用于显示的密度对比增强 ----------
+   真实模式（默认）：体素重要性 w = ln(1 + ρ/ρcut − 1) = ln(ρ/ρcut)，按原始密度权重采样。
+   夸张模式：把同一批 w 归一化后取 k 次幂（k > 1），重建采样 CDF。
+   只改变粒子云「哪里更密」的视觉分布：电子多的区域更突出、电子少的区域更稀。
+   颜色分位仍用原始权重的 rhoCDF（与真实模式同一把尺）；ρ、截断、原子都不改。
+   返回值不是物理密度，不能用于定量。
+   轨道模式（带符号）不走夸张。 */
+function buildCubeEmphasis(vol, strength){
+  const k = Number(strength);
+  if (!(k > 1) || vol.isSigned) return null;
+  const nVox = vol.nVox, cdf0 = vol.cdf;
+  const wMax = Math.log(vol.rhoMax / vol.rhoCut);
+  if (!(wMax > 0)) return null;
+  const cdf = new Float64Array(nVox);
+  let totalW = 0, prev = 0;
+  for (let i = 0; i < nVox; i++){
+    const w0 = cdf0[i] - prev;
+    prev = cdf0[i];
+    if (w0 > 0){
+      const w = Math.pow(w0 / wMax, k);
+      totalW += w;
+    }
+    cdf[i] = totalW;
+  }
+  if (!(totalW > 0)) return null;
+  return { cdf: cdf, totalW: totalW };
+}
+
 /* ---------- 按真实密度权重采样粒子目标分布（替代 computeField 伪造分布） ---------- */
 /* 大分子（环糊精等几十上百原子）固定粒子预算下，纯密度加权会把粒子集中在重原子核区，
    低密度原子（尤其 H）几乎无粒子 → 云看起来稀疏/不够用。两阶段采样：
@@ -702,8 +754,11 @@ function buildCubeVolume(parsed, opts){
 const CUBE_ATOM_MIN_ATOMS = 16;
 const CUBE_ATOM_BASELINE = 0.3;
 const CUBE_ATOM_SIGMA = 0.7;
-function sampleCloudCube(vol, count){
-  const cdf = vol.cdf, totalW = vol.totalW;
+function sampleCloudCube(vol, count, opts){
+  // opts.emphasis > 1：仅对非带符号（电子密度）启用「夸张电子效应」视觉对比增强
+  const emph = opts && Number.isFinite(opts.emphasis) && opts.emphasis > 1 && !vol.isSigned ? buildCubeEmphasis(vol, opts.emphasis) : null;
+  const cdf = emph ? emph.cdf : vol.cdf;
+  const totalW = emph ? emph.totalW : vol.totalW;
   const nx = vol.dims[0], ny = vol.dims[1], nz = vol.dims[2], nxy = nx * ny;
   const org = vol.origin, ax = vol.axes;
   // 颜色密度：加权密度分位展开（直方图均衡）——

@@ -19,7 +19,7 @@ GPU 粒子电子云交互可视化：分子 · 电子云 · 诱导效应 / 共�
 - **创造模式（自由碳架）**：六方网格绘制碳架，支持单/双/三键；交替单双 4n+2 环按 Hückel 规则自动芳香化（环烷保持 sp³）；力松弛嵌入给出标准键长/键角（sp³ 109.47° 正四面体、sp² 120°、sp 180°）；canonical SMILES 唯一拓扑识别（苯/硝基苯/烷烃/烯/炔…）
 - **碳架本征密度基线**：杂化轨道电负性（Hinze–Jaffé）+ C–H 极化（Pauling），初始碳架密度即不均匀（CH₃ 富 > CH₂ > CH > 季碳；芳香 > 烷基）
 - **前线轨道可视化**：导入 HOMO/LUMO 等带符号轨道 Cube 自动进入轨道模式——粒子按 |ψ| 分布、正相位暖色 / 负相位冷色双 LUT、节点面 ψ=0 处呈空隙；轨道标注（HOMO/LUMO/其他）由用户指定，不假装自动推断
-- **Quantum Data（电子密度 Cube 导入）**：底部 Quantum Data 入口导入 Gaussian cubegen / Multiwfn 导出的单标量场电子密度 `.cube/.cub`（64 MB / 400 万体素上限，本地解析不上传）；bohr→Å 换算并按网格中心居中；粒子按真实密度权重采样（对数密度加权；低密度截断 = max(95% 总质量阈值, 0.1%×峰值) 双保险，松包围盒/非零背景也不会弥散）；复用现有粒子过渡 / 色图 LUT / Bloom / 画质切换；图例标注 `Imported electron density`；导入模式下 Total/Inductive/Resonance 与官能团替换禁用并说明原因，可一键退出回半定量模式；另支持 VASP CHGCAR/CHG 电荷密度（自旋极化取总密度块，无元素行时骨架灰球）
+- **Quantum Data（电子密度 Cube 导入）**：底部 Quantum Data 入口导入 Gaussian cubegen / Multiwfn 导出的单标量场电子密度 `.cube/.cub`（64 MB / 400 万体素上限，本地解析不上传）；bohr→Å 换算并按网格中心居中；粒子按真实密度权重采样（对数密度加权；低密度截断 = max(95% 总质量阈值, 0.1%×峰值) 双保险，松包围盒/非零背景也不会弥散）；复用现有粒子过渡 / 色图 LUT / Bloom / 画质切换；图例标注 `Imported electron density`；导入模式下 Total/Inductive/Resonance 与官能团替换禁用并说明原因，可一键退出回半定量模式；另支持 VASP CHGCAR/CHG 电荷密度（自旋极化取总密度块，无元素行时骨架灰球）；电子密度可切到「夸张电子效应 · 仅视觉」（1.5–4× 强度）放大电子多/少对比，不改写 Cube 数据，随时可切回「真实密度」
 - Explain 模式 / 诱导-共轭分解模式 / 性能自适应降级 / 悬停密度标签
 
 ## Crystal Lab 晶体实验室（v2.6.0）
@@ -63,7 +63,7 @@ MACE 的元素覆盖不代表任意合金都已验证准确。科研使用需针
 | 字段类型 | 判定依据 | 导入模式 | 元数据标注 |
 |---|---|---|---|
 | 电子密度 | 注释含 density（排除 functional/theory/potential 上下文）；或非负+大振幅 | 密度模式（单色 Plasma，颜色按密度分位展开） | 电子密度（置信高/中） |
-| 分子轨道 | 注释含 orbital/homo/lumo/wave function；或负值 >20% | 带符号双色相位（正/负） | 分子轨道（非电子密度） |
+| 分子轨道 | 注释含 orbital/homo/lumo/wave function；或负值 >20%；或 Gaussian MO 记录（NMO=1） | 带符号双色相位（正/负） | 分子轨道（非电子密度） |
 | Hartree 势 | 注释含 hartree | 带符号双色相位 | Hartree 势（非电子密度） |
 | ESP 静电势 | 注释含 esp/electrostatic potential/mep | 带符号双色相位 | 静电势 ESP（非电子密度） |
 | ELF / Laplacian | 注释含对应关键词 | 带符号双色相位 | ELF / Laplacian（非电子密度） |
@@ -71,6 +71,19 @@ MACE 的元素覆盖不代表任意合金都已验证准确。科研使用需针
 | 非负/未知场 | 无关键词启发式 | 密度或双色（按负值占比路由） | 低置信诚实标注 |
 
 > 势场类（orbital/hartree/esp/laplacian/elf/signed_field）一律按带符号双色相位路由，避免长程势场按密度截断弥散。
+>
+> Gaussian cubegen 的分子轨道输出使用负 NAtoms，并在原子列表后多一条「NMO MO(1)…MO(NMO)」记录（官方 cubegen 手册）。解析器支持 NMO=1 的单轨道 Cube 并记录 MO 序号（如 `cubegen ... MO=32`）；NMO>1 会拒绝并提示用 `MO=<序号>` 单独导出。
+
+### 真实密度 / 「夸张电子效应」
+
+| 显示 | 采样权重 | 说明 |
+|---|---|---|
+| 真实密度（默认） | w = ln(ρ/ρcut) | 原始密度权重；颜色按原密度分位 |
+| 夸张（视觉）1.5–4× | w^k | 放大电子多/少对比；不改 ρ、截断、原子或颜色分位 |
+
+- 「电子效应显示」下拉仅在电子密度模式出现。夸张只重建**显示用采样 CDF**（w 的 k 次幂）重采样粒子；`CubeVolume.data`、`rhoMax`、`rhoCut` 与颜色分位 `rhoCDF` 仍用真实值（同一把尺，可比较）。
+- 图例、元数据明确标「夸张电子效应 · 仅视觉，非定量」；新导入文件默认回到真实密度；轨道（带符号）模式忽略夸张。切回真实密度按同一随机种子重采样，逐粒子恢复。
+- 所有界面文案都把它当作显示增强：不是新的量子计算或电子密度重构。
 
 ### 数据布局 / 坐标处理
 
@@ -90,7 +103,7 @@ MACE 的元素覆盖不代表任意合金都已验证准确。科研使用需针
 | EMPTY | 空文件 / 无法读取 |
 | BAD_HEADER / BAD_DIMS / BAD_ATOMS | 头部 / 网格轴 / 原子行格式或数值无效 |
 | TOO_MANY_VOXELS | 体素 > 400 万 |
-| MULTI_DATASET | 负原子数 / 数据集计数 ≥2（Multiwfn 多轨道合并） |
+| MULTI_DATASET | 数据集计数 ≥2（Multiwfn 多轨道合并）或 Gaussian MO Cube 的 NMO≥2（一次只支持单轨道） |
 | NON_FINITE | 体素含 NaN / Infinity |
 | DATA_COUNT | 体素数量与网格不符 |
 | NON_POSITIVE | 整体非正值（无有效密度） |
@@ -102,7 +115,7 @@ MACE 的元素覆盖不代表任意合金都已验证准确。科研使用需针
 
 - **electron_density/（11）**：苯、乙醇、CO、NH₃、水、h-BN、Mn₂GeO₄ 自旋密度、913 原子蛋白-配体（CPMD）、Psi4 水密度、Curcumin_3OH、α-环糊精
 - **orbital/（11）**：咖啡因 HOMO/LUMO/MO46/MO56、C9H3Cl3O3、CO LUMO、水 ESP×2、苯 Hartree 势、Curcumin_3OH HOMO/LUMO
-- **unsupported/（5）**：负网格数 CPMD（913/4667 原子）、负原子数苯 HOMO、vspin 4 数据集、Cd MO48 双分量（格式变体参考）
+- **unsupported/（5）**：负网格数 CPMD（913/4667 原子）、vspin 4 数据集、Cd MO48 双分量（格式变体参考）；负原子数苯 HOMO 现已支持（Gaussian MO，NMO=1）
 - 新增样例均比咖啡因（24 原子）复杂且不超过环糊精级别；详细规格、来源与许可证见 sample-cubes/README.md 和 docs/REFERENCES.md Resources 32–41；数据文件不入 git
 
 ## 快速开始
@@ -140,7 +153,7 @@ Windows 用户：双击 `tools\start-crystal-lab.bat` 即可完成同样的一�
 | `parts/03c_crystal.js` | 晶体几何、周期边界、镜像折算与结果校验 |
 | `parts/05c_crystal_render.js` / `parts/06c_crystal_ui.js` | 独立晶体场景、全屏交互与本地引擎请求 |
 | `crystal-engine/` | ASE / MACE 本地服务、固定版本依赖、测试与运行说明 |
-| `tools/` | 构建（build.mjs）、数据生成（gen-molecules.mjs）、σ 校验（validate-sigma.mjs，15/15 通过）、Cube 校验（validate-cube.mjs，73/73 通过） |
+| `tools/` | 构建（build.mjs）、数据生成（gen-molecules.mjs）、σ 校验（validate-sigma.mjs，15/15 通过）、Cube 校验（validate-cube.mjs，91/91 通过） |
 | `tools/validate-crystal.mjs` | 晶体校验（17/17），含边界权重、非正交晶胞与结果追溯 |
 | `tools/validate-engine-ui.mjs` | 引擎部署向导与连接诊断校验（23/23）：DOM id 交叉核对 + 五种引擎状态文案 + macOS/Windows 双平台命令与下载 + 启动器文件（编码/行尾/Windows 分支）（无需浏览器与网络） |
 | `tools/启动晶体实验室.command` | macOS / Linux 一键部署并启动：仓库外 Python 环境、固定依赖、8080 页面、8765 引擎，含 status / stop |
@@ -166,3 +179,11 @@ Windows 用户：双击 `tools\start-crystal-lab.bat` 即可完成同样的一�
 - Lucide 图标（ISC）· matplotlib 色图（BSD）· PubChem 数据（公共领域）
 - 文献常数（Hammett/Taft/Hinze–Jaffé/Pauling/Hückel 等）为公开科学数据
 - 可选计算依赖：MACE 代码与 MACE-MPA-0 权重（MIT）、ASE（LGPL-2.1-or-later）、PyTorch（BSD-3-Clause）；均通过外部环境安装，未打包进 HTML。详见 `docs/REFERENCES.md` Resource 42–44。
+
+### MolRelay 离线窗口
+
+修改 parts 后先运行 `node tools/build.mjs`。MolRelay 的面板构建脚本会调用
+`tools/build-molrelay.mjs`，从 index.html 打包离线版本，随应用分发 three.js 和许可证。
+原生窗口通过 `window.__APP.openMolRelayCube(file)` 传入单个 File，复用 Quantum Data
+解析与应用流程。HOMO/LUMO 标签来自 MolRelay 的固定文件名，普通导入仍由用户标注。
+更新此项目后需要重新构建 MolRelay 面板。

@@ -1,13 +1,13 @@
 // validate-cube.mjs — 验证 Gaussian Cube 电子密度导入模块（parts/03b_cube.js，纯 JS 无 THREE/DOM 依赖）
 // 用法：node tools/validate-cube.mjs
-// 覆盖：最小有效单数据集 Cube / 非零原点 / 科学计数法 / 非法体素数 / 多数据集(负原子数)拒绝 / 单位与数组尺寸验证
+// 覆盖：最小有效单数据集 Cube / 非零原点 / 科学计数法 / 非法体素数 / 多数据集拒绝 / Gaussian MO 负原子数 NMO=1 / 单位与数组尺寸验证
 import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const src = readFileSync(join(ROOT, "parts", "03b_cube.js"), "utf8");
-const m = new Function(src + "\nreturn { parseCubeText, parseChgcarText, buildCubeVolume, sampleCloudCube, inferSingleBonds, buildCubeMolecule, estimateCubeFieldType, CUBE_LIMITS, BOHR_TO_ANGSTROM, symbolOfZ, covalentRadius, cubeMarchingCubes };")();
+const m = new Function(src + "\nreturn { parseCubeText, parseChgcarText, buildCubeVolume, sampleCloudCube, buildCubeEmphasis, inferSingleBonds, buildCubeMolecule, estimateCubeFieldType, CUBE_LIMITS, BOHR_TO_ANGSTROM, symbolOfZ, covalentRadius, cubeMarchingCubes };")();
 const { parseCubeText, parseChgcarText, buildCubeVolume, sampleCloudCube, inferSingleBonds, buildCubeMolecule, estimateCubeFieldType, CUBE_LIMITS, BOHR_TO_ANGSTROM, symbolOfZ, covalentRadius } = m;
 
 let pass = 0, fail = 0;
@@ -98,10 +98,18 @@ const cubeText = (lines) => lines.join("\n");
   expectError("体素超上限", () => m.parseCubeText(cubeText(["t", "d", "1  0 0 0", (Math.floor(Math.cbrt(CUBE_LIMITS.maxVoxels)) + 1) + "  1 0 0", (Math.floor(Math.cbrt(CUBE_LIMITS.maxVoxels)) + 1) + "  0 1 0", (Math.floor(Math.cbrt(CUBE_LIMITS.maxVoxels)) + 1) + "  0 0 1", "6  6 0 0 0", "1"])), "TOO_MANY_VOXELS");
 }
 
-// ---------- 5) 多数据集 / 负原子数拒绝 ----------
+// ---------- 5) 多数据集拒绝；Gaussian MO 负原子数（NMO=1）支持 ----------
 {
   const base = ["t", "d", "1  0 0 0", "2  1 0 0", "2  0 1 0", "2  0 0 1", "6  6 0 0 0"];
-  expectError("负原子数 (多数据集) 拒绝", () => m.parseCubeText(cubeText(["t", "d", "-1  0 0 0", "2  1 0 0", "2  0 1 0", "2  0 0 1", "6  6 0 0 0", "1 2 3 4"])), "MULTI_DATASET");
+  // Gaussian cubegen 的 MO 输出：NAtoms<0，原子列表后多一条「NMO MO序号」记录。NMO=1 是合法单轨道场。
+  const moBase = ["mo test", "Alpha MO coefficients", "-1  0 0 0", "2  1 0 0", "2  0 1 0", "2  0 0 1", "6  6 0 0 0"];
+  const mo1 = m.parseCubeText(cubeText(moBase.concat(["1 42", "1 -2 3 -4 5 -6 7 -8"])), { allowSigned: true });
+  check("Gaussian MO Cube：负原子数 NMO=1 可解析", mo1.natoms === 1 && mo1.moCube === true && mo1.moIndex === 42 && mo1.nVox === 8, "moIndex=" + mo1.moIndex);
+  check("Gaussian MO Cube：结构证据强制标为分子轨道", mo1.fieldType.type === "orbital" && mo1.fieldType.confidence === "high", mo1.fieldType.type);
+  const moVol = m.buildCubeVolume(mo1, { mode: "orbital" });
+  check("Gaussian MO Cube：轨道模式体积可用", moVol.isSigned === true && moVol.nVox === 8 && Math.abs(moVol.rhoMax - 8) < 1e-6, "rhoMax=" + moVol.rhoMax);
+  expectError("Gaussian MO Cube：NMO=2 多轨道拒绝", () => m.parseCubeText(cubeText(moBase.concat(["2 41 42", "1 -1 1 -1 1 -1 1 -1 -1 1 -1 1 -1 1 -1 1"])), { allowSigned: true }), "MULTI_DATASET");
+  expectError("Gaussian MO Cube：缺 MO 序号记录拒绝", () => m.parseCubeText(cubeText(moBase.concat(["1 2 3 4 5 6 7 8"])), { allowSigned: true }), "BAD_HEADER");
   expectError("数据集计数 2 拒绝", () => m.parseCubeText(cubeText(base.concat(["2", "1 2 3 4 5 6 7 8", "8 7 6 5 4 3 2 1"]))), "MULTI_DATASET");
   // Multiwfn 单数据集前缀 "1" 应通过
   const p = m.parseCubeText(cubeText(base.concat(["1", "1 2 3 4 5 6 7 8"])));
@@ -531,5 +539,51 @@ const cubeText = (lines) => lines.join("\n");
   check("CHGCAR without symbols degrades to pseudo gray skeleton", p2.pseudoZ===true&&p2.atomsB.length===1&&p2.atomsB[0].z===0, "pseudoZ="+p2.pseudoZ);
 }
 
+// ---------- 17) 「夸张电子效应」视觉对比增强（只改显示权重，不改原始密度） ----------
+{
+  const N = 18, half = 3.0, cell = (2 * half) / (N - 1), bohr = 1 / B;
+  const vals = [];
+  for (let iz = 0; iz < N; iz++) for (let iy = 0; iy < N; iy++) for (let ix = 0; ix < N; ix++){
+    const x = -half + ix * cell, y = -half + iy * cell, z = -half + iz * cell;
+    const d1 = (x + 0.9) ** 2 + y * y + z * z, d2 = (x - 0.9) ** 2 + y * y + z * z;
+    vals.push((30 * Math.exp(-d1 / 0.22) + 3 * Math.exp(-d2 / 0.32) + 0.0005).toExponential(5));
+  }
+  const lines = ["emph test", "density", "2  0 0 0",
+    N + "  " + (cell * bohr).toFixed(6) + "  0  0", N + "  0  " + (cell * bohr).toFixed(6) + "  0", N + "  0  0  " + (cell * bohr).toFixed(6),
+    "6  6  " + ((-0.9 + half) * bohr).toFixed(6) + "  0 0", "6  6  " + ((0.9 + half) * bohr).toFixed(6) + "  0 0"];
+  for (let i = 0; i < vals.length; i += 6) lines.push(vals.slice(i, i + 6).join(" "));
+  const vol = m.buildCubeVolume(m.parseCubeText(lines.join("\n")), { mode: "density" });
+  let dataSum = 0; for (let i = 0; i < vol.data.length; i++) dataSum += vol.data[i];
+  const before = { sum: dataSum, rhoMax: vol.rhoMax, rhoCut: vol.rhoCut };
+  const summarize = function (d){
+    let rho = 0, left = 0, finite = true, signSum = 0;
+    for (let i = 0; i < 12000; i++){
+      const x = d.pos[i * 3], y = d.pos[i * 3 + 1], z = d.pos[i * 3 + 2];
+      if (!Number.isFinite(x + y + z + d.density[i])) finite = false;
+      rho += vol.sample(x, y, z); if (x < 0) left++; signSum += Math.abs(d.sign[i]);
+    }
+    return { mean: rho / 12000, left: left / 12000, finite: finite, signSum: signSum };
+  };
+  const real = m.sampleCloudCube(vol, 12000);
+  const real1 = m.sampleCloudCube(vol, 12000, { emphasis: 1 });
+  let sameReal = true; for (let i = 0; i < 12000; i++) if (real.pos[i] !== real1.pos[i]) sameReal = false;
+  check("夸张强度 ≤1 等同真实密度（逐粒子一致）", sameReal);
+  const e15 = summarize(m.sampleCloudCube(vol, 12000, { emphasis: 1.5 }));
+  const e25 = summarize(m.sampleCloudCube(vol, 12000, { emphasis: 2.5 }));
+  const realS = summarize(real);
+  check("夸张模式提高高密度区采样份额（平均 ρ 单调增加）", e15.mean > realS.mean && e25.mean > e15.mean, realS.mean.toFixed(2) + " → " + e15.mean.toFixed(2) + " → " + e25.mean.toFixed(2));
+  check("夸张模式放大电子富集区（x<0 粒子占比上升）", e15.left > realS.left && e25.left > e15.left, (realS.left * 100).toFixed(1) + "% → " + (e25.left * 100).toFixed(1) + "%");
+  check("夸张采样全部有限且无相位符号（电子密度模式）", e25.finite && e25.signSum === 0);
+  const emp = m.buildCubeEmphasis(vol, 2.5);
+  let cdfMonotone = !!emp; for (let i = 1; emp && i < emp.cdf.length; i++) if (emp.cdf[i] < emp.cdf[i - 1]) cdfMonotone = false;
+  check("夸张 CDF 非降且总量一致", cdfMonotone && emp.cdf[emp.cdf.length - 1] === emp.totalW && emp.totalW > 0 && m.buildCubeEmphasis(vol, 1) === null);
+  let dataSum2 = 0; for (let i = 0; i < vol.data.length; i++) dataSum2 += vol.data[i];
+  check("夸张不改写原始 Cube 数据（总和/峰/截断相同）", dataSum2 === before.sum && vol.rhoMax === before.rhoMax && vol.rhoCut === before.rhoCut && !!before.rhoCut, "sum=" + before.sum.toFixed(1));
+  const base = ["t", "d", "1  0 0 0", "2  1 0 0", "2  0 1 0", "2  0 0 1", "6  6 0 0 0"];
+  const sVol = m.buildCubeVolume(m.parseCubeText(cubeText(base.concat(["0.30 0.20 -0.25 0.10 -0.15 0.05 -0.05 0.40"])), { allowSigned: true }), { mode: "orbital" });
+  const sA = m.sampleCloudCube(sVol, 500), sB = m.sampleCloudCube(sVol, 500, { emphasis: 3 });
+  let sameOrb = true; for (let i = 0; i < 500; i++) if (sA.pos[i] !== sB.pos[i]) sameOrb = false;
+  check("轨道模式忽略夸张（与真实带符号采样一致）", m.buildCubeEmphasis(sVol, 3) === null && sameOrb);
+}
 console.log("\n==== " + pass + " PASS / " + fail + " FAIL ====");
 process.exit(fail ? 1 : 0);

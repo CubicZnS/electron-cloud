@@ -139,6 +139,21 @@ window.__APP = {
   toggleQuantumPanel: toggleQuantumPanel,
   exitCubeMode: exitCubeMode,
   importCubeFile: handleCubeFile,
+  // MolRelay passes only a single verified file, never a path or a remote URL.
+  async openMolRelayCube(file){
+    const match = /^(density|(?:alpha_|beta_)?(homo|lumo))\.cube$/.exec(file.name);
+    if (!match) throw new Error("不支持的 MolRelay 文件名");
+    document.getElementById("intro").click();
+    document.getElementById("intro").style.display = "none";
+    cubeUI.label = match[2] ? match[2].toUpperCase() : "未标注";
+    await handleCubeFile(file);
+    if (cubeUI.state !== "ready") throw new Error(_qdEl("qdStatusText").textContent);
+    if (cubeUI.mode !== (match[2] ? "orbital" : "density"))
+      throw new Error("Cube 数据类型与任务文件名不一致");
+    _qdEl("qdApply").click();
+    if (!cubeMode || cubeUI.state !== "applied") throw new Error(_qdEl("qdStatusText").textContent);
+    return cubeUI.mode;
+  },
   crState: function (){ return { pts: creatorState.pts.length, bonds: creatorState.bonds.length, groups: creatorState.groups.slice(), tool: creatorState.tool }; },
   getHover: function (){
     const r = hoverAnims.length ? hoverAnims[hoverAnims.length - 1] : hoverRec;
@@ -161,6 +176,8 @@ window.__APP = {
         atoms: cubeUI.volume ? cubeUI.volume.natoms : 0,
         rhoMax: cubeUI.volume ? cubeUI.volume.rhoMax : 0,
         keptFraction: cubeUI.volume ? +cubeUI.volume.keptFraction.toFixed(4) : 0,
+        emphasis: cubeUI.mode === "density" ? cubeUI.emphasis : 0,
+        emphasisLevel: cubeUI.emphasisLevel,
       },
     };
   },

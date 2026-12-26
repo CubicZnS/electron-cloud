@@ -1,5 +1,14 @@
 本项目采用语义化版本（SemVer）：主版本号 = 功能里程碑，次版本号 = 兼容性新功能，补丁号 = 修复。
 
+## [未发布] — 2026-12-24 · 修复：Gaussian 分子轨道 Cube 负原子数；新增：电子密度「夸张电子效应」视觉显示
+
+- Quantum Data 解析器（`parts/03b_cube.js`）此前一遇 `NAtoms<0` 就抛 `MULTI_DATASET`，误伤 Gaussian cubegen 的标准分子轨道输出：Gaussian 用负原子数标记 MO 格式，并在原子列表后多一条「NMO MO(1)…」整数记录（官方 cubegen 手册）。现在先读该记录：NMO=1 时按单轨道标量场导入并记 `moIndex`；NMO>1 时明确提示用 Gaussian cubegen 的 `MO=<序号>` 单独导出；缺失/非法记录按 `BAD_HEADER` 拒绝。结构证据把 `fieldType` 固定为 orbital（置信高），即使注释不含 HOMO/LUMO 字样也走带符号双色相位。
+- 实测：MolRelay 生成的 `homo.cube`（MO=32）与 `lumo.cube`（MO=33，14 原子、98×84×62、510,384 体素）现在可直接解析；`sample-cubes/unsupported/benzene_homo_negatomcount.cube`（MO=21）也可导入。validate-cube 84/84（补 5 条断言，净 +4：NMO=1 可解析、结构强制 orbital、轨道体积、NMO=2 拒绝、缺记录拒绝）。
+- 文件：`parts/03b_cube.js`、`tools/validate-cube.mjs`、`index.html`、`README.md`、`CHANGELOG.md`、`MEMORY.md`、`docs/REFERENCES.md`、`sample-cubes/README.md`。
+- 新增电子密度「夸张电子效应」仅视觉显示（Quantum Data 面板 →「电子效应显示」）：默认且始终保留「真实密度」（按原始 ρ 权重采样）；切到「夸张（视觉）」后按密度权重 w 的 k 次幂（1.5–4× 强度滑块）重采样粒子，电子多/少区域对比更醒目。只重建显示采样 CDF；颜色分位仍用原 ρ 的 `rhoCDF`，不改写 Cube 数值、原子或截断。图例与元数据标注「仅视觉 · 非定量」，切回真实密度逐粒子恢复；新导入文件默认回到真实密度；轨道模式忽略夸张。
+- 验证：validate-cube 91/91（新增 7 条：强度 ≤1 与真实逐粒子一致、高密度/富集区份额随强度单调上升、采样有限且无相位符号、CDF 总量一致、原始数据不变、轨道忽略夸张）；headless Chrome 实测水密度 真实→夸张 2.5×→4×→真实 的切换、图例/元数据同步与无报错。
+- 本功能另涉及：`parts/01_head.html`、`parts/05_render.js`、`parts/07_main.js`、`docs/RESEARCH.md`、`index.html`（重建）。
+
 ## [v2.10.0] — 2026-09-14 · 新增：Windows 兼容（.bat 入口 + 跨平台共享启动器）
 
 - 新增 `tools/start_crystal_lab.py`（只用标准库的跨平台启动器：建 venv、装固定依赖、起停 8080 预览与 8765 引擎、等 `/v1/health` 就绪、按需开浏览器，含 status / stop）与 `tools/start-crystal-lab.bat`（Windows 双击入口：纯 ASCII 批处理，因为 cmd 按 OEM 代码页读取 .bat；先用 `py -3.12/3.11/3.10` 找解释器，都没有时用 `winget install -e --id Python.Python.3.12`，再调用共享启动器）。macOS/Linux 仍用 `tools/启动晶体实验室.command`。

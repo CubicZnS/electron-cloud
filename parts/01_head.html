@@ -60,6 +60,8 @@ html,body{height:100%;overflow:hidden;background:#04060a;color:var(--ink);
 .fx-badge .i{color:var(--amber)}
 .fx-badge .m{color:var(--violet)}
 .fx-badge b{color:#e8f2ff;font-weight:600}
+.emph-badge{display:inline-block;font-size:10px;letter-spacing:1px;padding:3px 9px;border-radius:999px;
+  border:1px solid rgba(255,179,92,.55);color:#ffd08a;background:rgba(255,179,92,.08)}
 #disclaimer{position:fixed;right:16px;bottom:16px;z-index:20;font-size:9px;letter-spacing:1.5px;color:#3d4656;pointer-events:none}
 #popover{position:fixed;z-index:45;padding:10px 12px;min-width:178px;max-width:250px;visibility:hidden;opacity:0;transform:translateY(6px);transition:opacity .25s ease, transform .25s ease, visibility .25s}
 #popover.show{visibility:visible;opacity:1;transform:translateY(0)}
@@ -180,7 +182,11 @@ html,body{height:100%;overflow:hidden;background:#04060a;color:var(--ink);
 .qd-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .qd-row .qd-label{font-size:10px;color:var(--dim);letter-spacing:.5px}
 .qd-row .qd-val{color:#cfe4ff;font-size:11px;min-width:46px;text-align:right;font-variant-numeric:tabular-nums}
-#qdParticles,#qdAlpha{flex:1;accent-color:var(--accent);height:3px;cursor:pointer;min-width:0}
+#qdParticles,#qdAlpha,#qdEmphasis{flex:1;accent-color:var(--accent);height:3px;cursor:pointer;min-width:0}
+#qdEmphasis{accent-color:#ffb35c}
+#qdEmphasisVal{color:#ffd08a}
+#qdEmphasisHint{color:#d8aa66}
+.qd-hint b{color:#ffd08a;font-weight:600}
 .seg-btn.disabled{opacity:.35;pointer-events:none;cursor:not-allowed}
 #explainBtn.disabled{opacity:.35;pointer-events:none}
 #debugPanel{position:fixed;right:16px;bottom:64px;z-index:40;width:236px;padding:12px 14px;display:none}
@@ -217,6 +223,7 @@ html,body{height:100%;overflow:hidden;background:#04060a;color:var(--ink);
   #qualitySeg .seg-btn[data-q="LOW"], #qualitySeg .seg-btn[data-q="ULTRA"]{display:none}
   #explainBtn{font-size:10px;padding:4px 6px}
   .cmap-sel{font-size:10px;padding:2px 4px;max-width:76px}
+  #qdDensityMode{max-width:132px}
   #bottomBar{bottom:10px;gap:8px;max-width:calc(100vw - 16px)}
   #moleculeBar{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;max-width:calc(100vw - 66px);
     -webkit-overflow-scrolling:touch;scrollbar-width:none;padding:7px 8px}
@@ -334,6 +341,19 @@ html,body{height:100%;overflow:hidden;background:#04060a;color:var(--ink);
       <option value="both">等值面 + 粒子云</option>
     </select>
   </div>
+  <div class="qd-row" id="qdDensityModeRow" style="display:none">
+    <span class="qd-label">电子效应显示</span>
+    <select id="qdDensityMode" class="cmap-sel" title="真实密度：按原始 ρ 权重采样（保留示真）· 夸张电子效应：增强密度对比，仅改变显示、不改写 Cube 数据">
+      <option value="real" selected>真实密度</option>
+      <option value="exaggerated">夸张电子效应</option>
+    </select>
+  </div>
+  <div class="qd-row" id="qdEmphasisRow" style="display:none">
+    <span class="qd-label">夸张强度</span>
+    <input type="range" id="qdEmphasis" min="1.5" max="4" step="0.25" value="2.5" title="提高密度对比的显示强度：数值越大，电子多/少的视觉差异越强（只改变显示权重）">
+    <span class="qd-val" id="qdEmphasisVal">2.5×</span>
+  </div>
+  <div class="qd-hint" id="qdEmphasisHint" style="display:none">夸张电子效应只改变<b>显示</b>：放大密度对比，电子多/少区域更醒目。不改写 Cube 数值，也不是新的量子计算；切回「真实密度」即按原始 ρ 权重显示。</div>
   <div class="qd-row" id="qdResRow" style="display:none">
     <span class="qd-label" id="qdResLabel">拟合精度</span>
     <select id="qdRes" class="cmap-sel" title="等值面多边形细分精度：标准 1× / 精细 2× / 4× / 8×（仅活跃区域细分，大网格也快）">

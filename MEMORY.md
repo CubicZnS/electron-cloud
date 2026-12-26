@@ -64,9 +64,16 @@
 
 ## Validation and pitfalls
 
-- Release checks: sigma 15, Cube 73, crystal 17; engine 18 including opt-in
-  real-model inference. Focused browser checks cover FCC mirror selection,
-  composition, reset, full-screen switching and narrow layouts.
+- Quantum Data: Gaussian cubegen MO output uses negative NAtoms and an `NMO MO(1)…` record after the atom list. NMO=1 is one orbital (valid scalar field) and must not be rejected as multi-dataset; NMO>1 is rejected with a single-orbital export hint. Keep the Multiwfn dataset-count prefix logic separate.
+
+- Release checks: sigma 15, Cube 91, crystal 22; engine 18 including opt-in
+  real-model inference; engine-UI 23. Focused browser checks cover FCC mirror
+  selection, composition, reset, full-screen switching and narrow layouts.
+- Quantum Data 「夸张电子效应」 is display-only: `cubeUI.emphasis` 0 = real density
+  (w = ln(ρ/ρcut) sampling); >1 = w^k sampling CDF from `buildCubeEmphasis`.
+  Color quantiles stay the real `vol.rhoCDF`, and volume data/atoms/cutoff are
+  never mutated. Each new import resets to real; isSigned orbital ignores it.
+  Legend/meta must say 仅视觉 · 非定量. validate-cube 91/91 adds 7 assertions.
 - Real B2 NiAl/Co fixed- and variable-cell runs converged; these are integration
   checks, not material-specific accuracy benchmarks.
 - Reject partial-occupancy CIF rather than silently choosing a species.

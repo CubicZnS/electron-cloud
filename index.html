@@ -60,6 +60,8 @@ html,body{height:100%;overflow:hidden;background:#04060a;color:var(--ink);
 .fx-badge .i{color:var(--amber)}
 .fx-badge .m{color:var(--violet)}
 .fx-badge b{color:#e8f2ff;font-weight:600}
+.emph-badge{display:inline-block;font-size:10px;letter-spacing:1px;padding:3px 9px;border-radius:999px;
+  border:1px solid rgba(255,179,92,.55);color:#ffd08a;background:rgba(255,179,92,.08)}
 #disclaimer{position:fixed;right:16px;bottom:16px;z-index:20;font-size:9px;letter-spacing:1.5px;color:#3d4656;pointer-events:none}
 #popover{position:fixed;z-index:45;padding:10px 12px;min-width:178px;max-width:250px;visibility:hidden;opacity:0;transform:translateY(6px);transition:opacity .25s ease, transform .25s ease, visibility .25s}
 #popover.show{visibility:visible;opacity:1;transform:translateY(0)}
@@ -180,7 +182,11 @@ html,body{height:100%;overflow:hidden;background:#04060a;color:var(--ink);
 .qd-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .qd-row .qd-label{font-size:10px;color:var(--dim);letter-spacing:.5px}
 .qd-row .qd-val{color:#cfe4ff;font-size:11px;min-width:46px;text-align:right;font-variant-numeric:tabular-nums}
-#qdParticles,#qdAlpha{flex:1;accent-color:var(--accent);height:3px;cursor:pointer;min-width:0}
+#qdParticles,#qdAlpha,#qdEmphasis{flex:1;accent-color:var(--accent);height:3px;cursor:pointer;min-width:0}
+#qdEmphasis{accent-color:#ffb35c}
+#qdEmphasisVal{color:#ffd08a}
+#qdEmphasisHint{color:#d8aa66}
+.qd-hint b{color:#ffd08a;font-weight:600}
 .seg-btn.disabled{opacity:.35;pointer-events:none;cursor:not-allowed}
 #explainBtn.disabled{opacity:.35;pointer-events:none}
 #debugPanel{position:fixed;right:16px;bottom:64px;z-index:40;width:236px;padding:12px 14px;display:none}
@@ -217,6 +223,7 @@ html,body{height:100%;overflow:hidden;background:#04060a;color:var(--ink);
   #qualitySeg .seg-btn[data-q="LOW"], #qualitySeg .seg-btn[data-q="ULTRA"]{display:none}
   #explainBtn{font-size:10px;padding:4px 6px}
   .cmap-sel{font-size:10px;padding:2px 4px;max-width:76px}
+  #qdDensityMode{max-width:132px}
   #bottomBar{bottom:10px;gap:8px;max-width:calc(100vw - 16px)}
   #moleculeBar{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;max-width:calc(100vw - 66px);
     -webkit-overflow-scrolling:touch;scrollbar-width:none;padding:7px 8px}
@@ -334,6 +341,19 @@ html,body{height:100%;overflow:hidden;background:#04060a;color:var(--ink);
       <option value="both">等值面 + 粒子云</option>
     </select>
   </div>
+  <div class="qd-row" id="qdDensityModeRow" style="display:none">
+    <span class="qd-label">电子效应显示</span>
+    <select id="qdDensityMode" class="cmap-sel" title="真实密度：按原始 ρ 权重采样（保留示真）· 夸张电子效应：增强密度对比，仅改变显示、不改写 Cube 数据">
+      <option value="real" selected>真实密度</option>
+      <option value="exaggerated">夸张电子效应</option>
+    </select>
+  </div>
+  <div class="qd-row" id="qdEmphasisRow" style="display:none">
+    <span class="qd-label">夸张强度</span>
+    <input type="range" id="qdEmphasis" min="1.5" max="4" step="0.25" value="2.5" title="提高密度对比的显示强度：数值越大，电子多/少的视觉差异越强（只改变显示权重）">
+    <span class="qd-val" id="qdEmphasisVal">2.5×</span>
+  </div>
+  <div class="qd-hint" id="qdEmphasisHint" style="display:none">夸张电子效应只改变<b>显示</b>：放大密度对比，电子多/少区域更醒目。不改写 Cube 数值，也不是新的量子计算；切回「真实密度」即按原始 ρ 权重显示。</div>
   <div class="qd-row" id="qdResRow" style="display:none">
     <span class="qd-label" id="qdResLabel">拟合精度</span>
     <select id="qdRes" class="cmap-sel" title="等值面多边形细分精度：标准 1× / 精细 2× / 4× / 8×（仅活跃区域细分，大网格也快）">
@@ -1741,10 +1761,10 @@ function parseCubeText(text, opts){
   if (!Number.isFinite(natomsRaw) || natomsRaw === 0){
     throw cubeError("BAD_HEADER", "文件头错误：原子数无效（" + h3[0] + "）。");
   }
-  if (natomsRaw < 0){
-    throw cubeError("MULTI_DATASET", "该 Cube 为多数据集文件（负原子数 " + natomsRaw + " / DSET_ID）。请在 Multiwfn 中仅导出单独的电子密度 Cube（single data set）后重试。");
-  }
-  const natoms = Math.round(natomsRaw);
+  // Gaussian cubegen 的分子轨道输出会把 NAtoms 写成负数，并在原子列表后多一条
+  // 「NMO MO(1)…MO(NMO)」记录（不是多数据集）。该记录在读完原子列表后再解析。
+  const moCubeHeader = natomsRaw < 0;
+  const natoms = Math.abs(Math.round(natomsRaw));
   const originB = [Number(h3[1]), Number(h3[2]), Number(h3[3])];
   if (!originB.every(Number.isFinite)){
     throw cubeError("BAD_HEADER", "文件头错误：原点坐标无效。");
@@ -1790,6 +1810,23 @@ function parseCubeText(text, opts){
     }
     // 连续 1..N + 电荷列非全 0（部分电荷特征）→ 伪原子标签；全 0 电荷可能是真实元素但序号恰好连续（罕见），不误判
     pseudoZ = seq && atomsB.length >= 4 && nzq >= Math.max(1, Math.floor(atomsB.length * 0.3));
+  }
+  // Gaussian MO Cube：NAtoms<0 → 原子列表后紧跟一条整数记录「NMO MO序号…」。
+  // NMO=1 时仍是单个标量轨道场，直接读；NMO>1 时每个体素并列 NMO 个轨道值，
+  // 当前实现一次只支持一条轨道，明确拒绝并给出可执行提示。
+  let moIndex = null;
+  if (moCubeHeader){
+    const lm = cubeNextLine(text, off);
+    const hmo = lm.line.trim().split(/\s+/).filter(Boolean).map(Number);
+    const nmo = hmo[0];
+    if (!Number.isInteger(nmo) || nmo < 1 || hmo.length !== nmo + 1 || !hmo.slice(1).every(Number.isInteger)){
+      throw cubeError("BAD_HEADER", "Gaussian 分子轨道 Cube 的原子列表后应有「NMO MO序号…」整数记录（当前：\"" + lm.line.trim().slice(0, 80) + "\"）。请重新导出完整的 Cube 文件。");
+    }
+    if (nmo > 1){
+      throw cubeError("MULTI_DATASET", "该 Gaussian 分子轨道 Cube 含 " + nmo + " 个轨道（MO " + hmo.slice(1, 9).join("、") + (nmo > 8 ? "…" : "") + "），每个体素并列 " + nmo + " 个值。当前一次只支持一个轨道：请用 Gaussian cubegen 的 MO=<序号> 重新导出单个轨道，或只保留其中一条轨道。");
+    }
+    moIndex = hmo[1];
+    off = lm.next;
   }
   // 数据区（体素标量值，x 变化最快：index = ix + nx·iy + nx·ny·iz）
   const dataRaw = new Float32Array(nVox);
@@ -1848,6 +1885,12 @@ function parseCubeText(text, opts){
   }
   // 字段类型估计（注释行关键词 + 数据统计；诚实标注置信度，不假装识别 HOMO/LUMO）
   const fieldType = estimateCubeFieldType({ title: title, comment: comment, negVox: negVox, nVox: nVox, vMax: vMax, maxAbs: maxAbs });
+  // 结构证据（Gaussian MO 记录）比注释关键词更可靠：即使注释没有 orbital/HOMO 字样，
+  // 也按分子轨道标注，供上层固定走带符号双色相位模式。
+  if (moCubeHeader){
+    fieldType.type = "orbital";
+    fieldType.confidence = "high";
+  }
   if (vMax <= 0){
     throw cubeError("NON_POSITIVE", "电子密度整体为非正值（最大值 ≤ 0），无法作为密度场。请确认导出的是电子密度（electron density）而非带正负号的轨道（orbital）Cube。");
   }
@@ -1944,6 +1987,7 @@ function parseCubeText(text, opts){
     signed: allowSigned,
     dataOrder: dataOrder, // 检测到的原始数据顺序（xyz=标准 x-fastest）
     pseudoZ: pseudoZ,     // 原子序数 = 1..N 连续标签（CPMD 伪原子），元素需几何推断
+    moCube: moCubeHeader, moIndex: moIndex, // Gaussian MO 输出；NMO=1 时为轨道序号
   };
 }
 
@@ -2285,6 +2329,34 @@ function buildCubeVolume(parsed, opts){
   };
 }
 
+/* ---------- 「夸张电子效应」：仅用于显示的密度对比增强 ----------
+   真实模式（默认）：体素重要性 w = ln(1 + ρ/ρcut − 1) = ln(ρ/ρcut)，按原始密度权重采样。
+   夸张模式：把同一批 w 归一化后取 k 次幂（k > 1），重建采样 CDF。
+   只改变粒子云「哪里更密」的视觉分布：电子多的区域更突出、电子少的区域更稀。
+   颜色分位仍用原始权重的 rhoCDF（与真实模式同一把尺）；ρ、截断、原子都不改。
+   返回值不是物理密度，不能用于定量。
+   轨道模式（带符号）不走夸张。 */
+function buildCubeEmphasis(vol, strength){
+  const k = Number(strength);
+  if (!(k > 1) || vol.isSigned) return null;
+  const nVox = vol.nVox, cdf0 = vol.cdf;
+  const wMax = Math.log(vol.rhoMax / vol.rhoCut);
+  if (!(wMax > 0)) return null;
+  const cdf = new Float64Array(nVox);
+  let totalW = 0, prev = 0;
+  for (let i = 0; i < nVox; i++){
+    const w0 = cdf0[i] - prev;
+    prev = cdf0[i];
+    if (w0 > 0){
+      const w = Math.pow(w0 / wMax, k);
+      totalW += w;
+    }
+    cdf[i] = totalW;
+  }
+  if (!(totalW > 0)) return null;
+  return { cdf: cdf, totalW: totalW };
+}
+
 /* ---------- 按真实密度权重采样粒子目标分布（替代 computeField 伪造分布） ---------- */
 /* 大分子（环糊精等几十上百原子）固定粒子预算下，纯密度加权会把粒子集中在重原子核区，
    低密度原子（尤其 H）几乎无粒子 → 云看起来稀疏/不够用。两阶段采样：
@@ -2295,8 +2367,11 @@ function buildCubeVolume(parsed, opts){
 const CUBE_ATOM_MIN_ATOMS = 16;
 const CUBE_ATOM_BASELINE = 0.3;
 const CUBE_ATOM_SIGMA = 0.7;
-function sampleCloudCube(vol, count){
-  const cdf = vol.cdf, totalW = vol.totalW;
+function sampleCloudCube(vol, count, opts){
+  // opts.emphasis > 1：仅对非带符号（电子密度）启用「夸张电子效应」视觉对比增强
+  const emph = opts && Number.isFinite(opts.emphasis) && opts.emphasis > 1 && !vol.isSigned ? buildCubeEmphasis(vol, opts.emphasis) : null;
+  const cdf = emph ? emph.cdf : vol.cdf;
+  const totalW = emph ? emph.totalW : vol.totalW;
   const nx = vol.dims[0], ny = vol.dims[1], nz = vol.dims[2], nxy = nx * ny;
   const org = vol.origin, ax = vol.axes;
   // 颜色密度：加权密度分位展开（直方图均衡）——
@@ -6930,7 +7005,7 @@ function setParticleCount(n){
   cloud = createCloud(n);
   if (currentVolume){
     // 导入模式：按真实 Cube 密度重采样（而非 computeField 伪造分布）
-    writeCloudSample(sampleCloudCube(currentVolume, n), n);
+    writeCloudSample(sampleCloudCube(currentVolume, n, { emphasis: cubeUI.mode === "density" ? cubeUI.emphasis : 0 }), n);
   } else if (currentField){
     writeCloudSample(sampleCloud(currentField, n, null, buildDensityGrid(currentField)), n);
   }
@@ -7983,6 +8058,8 @@ const cubeUI = {
   mode: "density", // "density" | "orbital"
   label: "HOMO",   // 轨道标注（仅图例文字；HOMO/LUMO/其他）
   viewMode: "cloud", // 轨道显示："cloud" 粒子云 | "isosurface" 等值面 | "both" 叠加
+  emphasis: 0,     // 电子密度「夸张电子效应」：0=真实密度；>1=夸张强度（仅视觉，不改数据）
+  emphasisLevel: 2.5, // 夸张强度滑块记忆值（1.5–4，w^k 的 k）
   prev: null, // 退出导入时恢复的半定量状态 { custom, frags, mode }
 };
 const _qdEl = function (id){ return document.getElementById(id); };
@@ -8020,6 +8097,41 @@ function cubeUI_setState(state, label){
       btn.style.display = "none";
     }
   }
+  if (typeof syncDensityExaggerationUI === "function") syncDensityExaggerationUI();
+}
+/* ---------- 「夸张电子效应」显示开关 / 强度（只影响电子密度显示） ---------- */
+function fmtCubeEmphasis(v){ return String(Math.round((v || 0) * 100) / 100) + "×"; }
+function syncDensityExaggerationUI(){
+  const has = !!cubeUI.volume && cubeUI.mode === "density"
+    && (cubeUI.state === "ready" || cubeUI.state === "applied" || cubeUI.state === "applying");
+  const row = _qdEl("qdDensityModeRow");
+  if (row) row.style.display = has ? "" : "none";
+  const on = has && cubeUI.emphasis > 1;
+  const erow = _qdEl("qdEmphasisRow");
+  if (erow) erow.style.display = on ? "" : "none";
+  const ehint = _qdEl("qdEmphasisHint");
+  if (ehint) ehint.style.display = on ? "" : "none";
+  const sel = _qdEl("qdDensityMode");
+  if (sel) sel.value = on ? "exaggerated" : "real";
+  const rng = _qdEl("qdEmphasis");
+  if (rng) rng.value = String(cubeUI.emphasisLevel || 2.5);
+  const val = _qdEl("qdEmphasisVal");
+  if (val) val.textContent = fmtCubeEmphasis(cubeUI.emphasisLevel || 2.5);
+  // 选择夸张/拖动强度时（即使尚未 Apply）同步元数据里的显示模式行
+  if (has && cubeUI.volume) renderCubeMeta(cubeUI.volume, cubeUI.volume.fileName || (cubeUI.file && cubeUI.file.name) || "Cube");
+}
+let _cubeEmphasisTimer = 0;
+function resampleCubeEmphasis(){
+  // 只在当前已应用且仍是电子密度时重采样；ready 状态等 Apply 时按新设置采样。
+  if (!cubeMode || cubeUI.state !== "applied" || cubeUI.mode !== "density" || !cubeUI.volume || !cloud) return;
+  const data = sampleCloudCube(cubeUI.volume, cloud.count, { emphasis: cubeUI.emphasis });
+  applyCubeSampleDirect(data);
+  rebuildCubeLegend();
+  renderCubeMeta(cubeUI.volume, cubeUI.volume.fileName || (cubeUI.file && cubeUI.file.name) || "Cube");
+}
+function scheduleCubeEmphasisResample(){
+  clearTimeout(_cubeEmphasisTimer);
+  _cubeEmphasisTimer = setTimeout(function (){ _cubeEmphasisTimer = 0; resampleCubeEmphasis(); }, 140);
 }
 /* ---------- 文件选择 / 拖放 ---------- */
 async function handleCubeFile(file){
@@ -8058,6 +8170,7 @@ async function handleCubeFile(file){
     const _nonDensityField = { orbital: 1, hartree: 1, esp: 1, laplacian: 1, elf: 1, signed_field: 1 };
     const isOrbital = isCube && (parsed.negVox / parsed.nVox > 0.20 || !!_nonDensityField[parsed.fieldType.type]);
     cubeUI.mode = isOrbital ? "orbital" : "density";
+    cubeUI.emphasis = 0; // 每次导入新文件都从真实密度开始，绝不沿用上一文件的夸张显示
     volume = buildCubeVolume(parsed, { mode: cubeUI.mode });
   } catch (e){
     cubeUI_setState("error", (e && e.message ? e.message : "解析失败：" + e));
@@ -8124,6 +8237,7 @@ function renderCubeMeta(vol, name){
   el.innerHTML =
     "<div class='row'><span class='k'>文件</span><span class='v ellip' title='" + name + "'>" + name + "</span></div>"
     + "<div class='row'><span class='k'>字段类型</span><span class='v' class='src'>" + ftText + "</span></div>"
+    + (cubeUI.mode === "density" ? "<div class='row'><span class='k'>显示模式</span><span class='v src'>" + (cubeUI.emphasis > 1 ? "夸张电子效应 " + fmtCubeEmphasis(cubeUI.emphasis) + "（仅视觉 · 不改写 ρ）" : "真实密度 · 原始 ρ 权重") + "</span></div>" : "")
     + "<div class='row'><span class='k'>原子数</span><span class='v'>" + vol.natoms + "（" + elStr + "）</span></div>"
     + "<div class='row'><span class='k'>网格</span><span class='v'>" + vol.dims[0] + " × " + vol.dims[1] + " × " + vol.dims[2] + "</span></div>"
     + "<div class='row'><span class='k'>Voxel 数</span><span class='v'>" + vol.nVox.toLocaleString() + "</span></div>"
@@ -8157,7 +8271,7 @@ function applyCubeVolume(vol){
   currentVolume = vol;
   cubeMode = true;
   setOrbitalRender(cubeUI.mode === "orbital"); // 轨道模式：固定正/负相位双 LUT
-  const data = sampleCloudCube(vol, cloud.count); // 真实密度/|ψ| 权重采样，而非 computeField
+  const data = sampleCloudCube(vol, cloud.count, { emphasis: cubeUI.mode === "density" ? cubeUI.emphasis : 0 }); // 真实密度/|ψ| 权重采样（密度可选视觉夸张），而非 computeField
   applyCubeSampleDirect(data); // 同步直接写入 + 线性过渡（不依赖异步分帧匹配，避免导入后云停在旧状态）
   // 相机自动取景：按采样云的实测范围拉远相机（导入结构常大于半定量世界默认视野 ±4Å）
   let maxR = 0;
@@ -8239,6 +8353,7 @@ function rebuildCubeLegend(){
   vol.atoms.forEach(function (a){ cnt[a.el] = (cnt[a.el] || 0) + 1; });
   const elStr = Object.keys(cnt).sort().map(function (e){ return e + cnt[e]; }).join(" ");
   const isOrb = cubeUI.mode === "orbital";
+  const emph = !isOrb && cubeUI.emphasis > 1;
   const title = isOrb ? "Imported orbital（" + (cubeUI.label || "未标注") + "）" : "Imported electron density";
   let html = "<div class='mol' style='color:#c9b8ff'>" + title + " <span class='formula' title='" + (vol.fileName || "Cube") + "'>" + (vol.fileName || "Cube") + "</span></div>";
   html += "<div class='fxrow'><span class='fx-badge' style='border-color:rgba(184,147,255,0.5);color:#c9b8ff'>" + elStr + " · " + vol.nVox.toLocaleString() + " voxels</span></div>";
@@ -8249,7 +8364,12 @@ function rebuildCubeLegend(){
       + "<span class='cmaplabel' style='color:#ff9a6b'>正相位 ψ>0</span></div>";
     html += "<div class='densityhint'>数据源：Gaussian / Multiwfn Cube · 轨道波函数 ψ（粒子按 |ψ| 分布、颜色按 |ψ| 分位 + 相位双色）· 节点面 ψ=0 处呈空隙 · 标注由用户指定（不自动推断 HOMO/LUMO）· <span id='exitCubeLink' style='color:#b893ff;cursor:pointer;text-decoration:underline;text-underline-offset:2px'>退出导入模式</span></div>";
   } else {
-    html += "<div class='densityhint'>数据源：Gaussian / Multiwfn Cube · 真实电子密度（非 σ 半定量）· 颜色按密度分位展开（低密度冷/暗 · 高密度暖/亮）· Total / Inductive / Resonance 已禁用 · <span id='exitCubeLink' style='color:#b893ff;cursor:pointer;text-decoration:underline;text-underline-offset:2px'>退出导入模式</span></div>";
+    if (emph){
+      html += "<div class='fxrow'><span class='emph-badge'>夸张电子效应 " + fmtCubeEmphasis(cubeUI.emphasis) + " · 仅视觉，非定量</span></div>";
+      html += "<div class='densityhint' style='color:#d8aa66'>数据源：Gaussian / Multiwfn Cube · <b>视觉夸张</b>：把密度的显示权重对比增强（不改写 Cube 数值、不是真实密度、不能用于定量）· 切回「真实密度」即按原始 ρ 权重 · <span id='exitCubeLink' style='color:#b893ff;cursor:pointer;text-decoration:underline;text-underline-offset:2px'>退出导入模式</span></div>";
+    } else {
+      html += "<div class='densityhint'>数据源：Gaussian / Multiwfn Cube · 真实电子密度（非 σ 半定量）· 颜色按密度分位展开（低密度冷/暗 · 高密度暖/亮）· Total / Inductive / Resonance 已禁用 · <span id='exitCubeLink' style='color:#b893ff;cursor:pointer;text-decoration:underline;text-underline-offset:2px'>退出导入模式</span></div>";
+    }
     html += "<div class='cmaprow'><span class='cmaplabel'>低密度</span><div class='cmapbar' id='cmapBar'></div><span class='cmaplabel'>高密度</span></div>";
   }
   el.innerHTML = html;
@@ -8404,6 +8524,26 @@ function syncSliderMode(){
     if (cloud && cloud.pts) cloud.pts.visible = (vm !== "isosurface");
     syncSliderMode();
   });
+  // 电子密度：真实 / 「夸张电子效应」视觉显示（只重采样显示，不改 cubeUI.volume）
+  const densityModeSel = _qdEl("qdDensityMode");
+  if (densityModeSel) densityModeSel.addEventListener("change", function (){
+    if (cubeUI.mode !== "density") return;
+    cubeUI.emphasis = densityModeSel.value === "exaggerated" ? (cubeUI.emphasisLevel || 2.5) : 0;
+    syncDensityExaggerationUI();
+    resampleCubeEmphasis();
+  });
+  const emphasisRng = _qdEl("qdEmphasis");
+  if (emphasisRng){
+    emphasisRng.addEventListener("input", function (){
+      cubeUI.emphasisLevel = parseFloat(emphasisRng.value) || 2.5;
+      if (cubeUI.emphasis > 1) cubeUI.emphasis = cubeUI.emphasisLevel;
+      syncDensityExaggerationUI();
+      scheduleCubeEmphasisResample();
+    });
+    emphasisRng.addEventListener("change", function (){
+      if (cubeUI.emphasis > 1){ cubeUI.emphasis = cubeUI.emphasisLevel; resampleCubeEmphasis(); }
+    });
+  }
   _qdEl("qdApply").addEventListener("click", function (){
     if (!cubeUI.volume) return;
     if (cubeUI.state === "applied"){
@@ -9511,6 +9651,21 @@ window.__APP = {
   toggleQuantumPanel: toggleQuantumPanel,
   exitCubeMode: exitCubeMode,
   importCubeFile: handleCubeFile,
+  // MolRelay passes only a single verified file, never a path or a remote URL.
+  async openMolRelayCube(file){
+    const match = /^(density|(?:alpha_|beta_)?(homo|lumo))\.cube$/.exec(file.name);
+    if (!match) throw new Error("不支持的 MolRelay 文件名");
+    document.getElementById("intro").click();
+    document.getElementById("intro").style.display = "none";
+    cubeUI.label = match[2] ? match[2].toUpperCase() : "未标注";
+    await handleCubeFile(file);
+    if (cubeUI.state !== "ready") throw new Error(_qdEl("qdStatusText").textContent);
+    if (cubeUI.mode !== (match[2] ? "orbital" : "density"))
+      throw new Error("Cube 数据类型与任务文件名不一致");
+    _qdEl("qdApply").click();
+    if (!cubeMode || cubeUI.state !== "applied") throw new Error(_qdEl("qdStatusText").textContent);
+    return cubeUI.mode;
+  },
   crState: function (){ return { pts: creatorState.pts.length, bonds: creatorState.bonds.length, groups: creatorState.groups.slice(), tool: creatorState.tool }; },
   getHover: function (){
     const r = hoverAnims.length ? hoverAnims[hoverAnims.length - 1] : hoverRec;
@@ -9533,6 +9688,8 @@ window.__APP = {
         atoms: cubeUI.volume ? cubeUI.volume.natoms : 0,
         rhoMax: cubeUI.volume ? cubeUI.volume.rhoMax : 0,
         keptFraction: cubeUI.volume ? +cubeUI.volume.keptFraction.toFixed(4) : 0,
+        emphasis: cubeUI.mode === "density" ? cubeUI.emphasis : 0,
+        emphasisLevel: cubeUI.emphasisLevel,
       },
     };
   },

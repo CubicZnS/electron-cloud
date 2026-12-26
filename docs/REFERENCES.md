@@ -238,7 +238,7 @@ Crystal Lab graphics reuse Resource 1 (three.js/OrbitControls) and the existing 
 - Name: Gaussian Cube file format 规范（cubegen 输出格式）
 - URL: https://gaussian.com/cubegen/ （官方 cubegen 手册）；格式概述：https://en.wikipedia.org/wiki/Cube_(file_format)
 - License: 公开格式规范（事实标准）
-- Used for: Cube 解析器（parts/03b_cube.js）——两行注释、原子数/原点、三轴、原子列表、体素标量值；体素按 x 最快顺序 index = ix + nx·iy + nx·ny·iz；负原子数 = 多数据集（拒绝）
+- Used for: Cube 解析器（parts/03b_cube.js）——两行注释、原子数/原点、三轴、原子列表、体素标量值；体素按 x 最快顺序 index = ix + nx·iy + nx·ny·iz；Gaussian cubegen 的分子轨道输出约定：NAtoms<0，且原子列表后为「NMO MO序号…」记录（NMO=1 支持导入；NMO>1 拒绝）
 - Modified parts: 规范实现
 
 ## Resource 28
