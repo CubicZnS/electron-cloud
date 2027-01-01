@@ -234,14 +234,15 @@ function applyCubeVolume(vol){
     if (rr > maxR) maxR = rr;
   }
   fitCameraToExtent(maxR + 0.8);
-  // 轨道等值面：根据显示模式构建/隐藏（粒子云已由 applyCubeSampleDirect 写入）
+  // 轨道等值面：每次应用新体数据前先清旧等值面并恢复粒子云可见性
+  clearCubeIsosurface();
+  if (cloud && cloud.pts) cloud.pts.visible = true;
   if (cubeUI.mode === "orbital"){
     const vm = cubeUI.viewMode || "cloud";
     if (vm === "isosurface" || vm === "both") applyCubeIsosurface(vol);
     if (vm === "isosurface"){ if (cloud && cloud.pts) cloud.pts.visible = false; }
-    if (vm === "cloud"){ if (cloud && cloud.pts) cloud.pts.visible = true; }
-    syncSliderMode();
   }
+  syncSliderMode();
   setCubeModeUI(true);
   rebuildCubeLegend();
   updateParticleUI();
@@ -264,6 +265,7 @@ function exitCubeMode(){
     changeMolecule(prev.frags || [], [0, 0, 0]);
   }
   document.querySelectorAll("#modeSeg .seg-btn").forEach(function (b){ b.classList.toggle("active", b.dataset.mode === SETTINGS.mode); });
+  syncSliderMode();
   setCubeModeUI(false);
   const key = chipKeyForFrags(prev.frags || []);
   setActiveMoleculeChip(key || (prev.frags && prev.frags.length ? "" : "benzene"));

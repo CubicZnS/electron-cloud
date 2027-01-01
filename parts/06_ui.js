@@ -130,6 +130,8 @@ function openPopover(rec){
       updatePopoverPos();
       return;
     }
+    closePopover();
+    return;
   }
   popoverState.customAtom = -1;
   popoverState.ringPos = rec.ringPos;
@@ -532,11 +534,12 @@ if (crCanvas){
         if (creatorState.sel !== i){
           const o = creatorState.bondOrder || 1;
           const ex = creatorState.bonds.findIndex(function (bb){ return (bb[0]===creatorState.sel&&bb[1]===i)||(bb[0]===i&&bb[1]===creatorState.sel); });
+          const prevOrder = ex >= 0 ? creatorState.bonds[ex][2] : 0;
           if (ex >= 0) creatorState.bonds[ex][2] = o; // 已有键 → 升级键级
           else creatorState.bonds.push([creatorState.sel, i, o]);
-          const bad = [creatorState.sel, i].some(function (k){ return crBondOrderSum(creatorState, k) > 4; });
+          const bad = [creatorState.sel, i].some(function (k){ return crBondOrderSum(creatorState, k) + crGroupsAt(creatorState, k).length > 4; });
           if (bad){
-            if (ex >= 0) creatorState.bonds[ex][2] = 1;
+            if (ex >= 0) creatorState.bonds[ex][2] = prevOrder;
             else creatorState.bonds.pop();
             toast("价键超过 4，已回退（碳最多 4 键）");
           }

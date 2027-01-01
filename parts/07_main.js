@@ -82,7 +82,7 @@ function tick(){
 })();
 currentMol = buildMolecule([]);
 currentField = computeField(currentMol, SETTINGS.mode);
-setQuality(SETTINGS.quality, false); // 应用档位（bloom/粒子数/UI 高亮）
+setQuality(SETTINGS.quality, true); // 应用初始档位（不把 LITE/默认档覆写入 localStorage）
 cloud = createCloud(QUALITY[SETTINGS.quality].count);
 (function initCloud(){
   const grid = buildDensityGrid(currentField);
@@ -96,7 +96,7 @@ cloud = createCloud(QUALITY[SETTINGS.quality].count);
     g.aProps.array.set(props);
     g.aProps.needsUpdate = true;
   }
-  g.aSeed.array.set(data.seed);
+  writeSeedXYZ(g.aSeed.array, data.seed, cloud.count);
   g.aSeed.needsUpdate = true;
   padCloudPaths(data.pos, cloud.geo);
 })();
