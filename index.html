@@ -1072,14 +1072,15 @@ function idealBondDirs(nbrDirs, hyb){
   return out;
 }
 /* 官能团沿给定方向附着（碎片第一原子对齐方向，保留扭转） */
-function addGroupAt(atoms, bonds, fragments, cIdx, dir, gname, gi){
+function addGroupAt(atoms, bonds, fragments, cIdx, dir, gname){
   const frag = MOLECULE_DATA.fragments[gname];
   const base = atoms.length;
+  const fi = fragments.length;
   const q = v3quatFromTo([1, 0, 0], dir);
   for (let li = 0; li < frag.atoms.length; li++){
     const p = frag.atoms[li].p;
     const r = v3rotQuat(q, p);
-    atoms.push({ el: frag.atoms[li].el, pos:[atoms[cIdx].pos[0]+r[0], atoms[cIdx].pos[1]+r[1], atoms[cIdx].pos[2]+r[2]], key: gname+"@"+cIdx+"#"+li, atomIdx: atoms.length, fragId: gi, localIdx: li, fragGroup: gname });
+    atoms.push({ el: frag.atoms[li].el, pos:[atoms[cIdx].pos[0]+r[0], atoms[cIdx].pos[1]+r[1], atoms[cIdx].pos[2]+r[2]], key: gname+"@"+cIdx+"#"+li, atomIdx: atoms.length, fragId: fi, localIdx: li, fragGroup: gname });
   }
   for (const b of frag.bonds) bonds.push({ i: base + b[0], j: base + b[1], order: b[2] });
   bonds.push({ i: cIdx, j: base, order: 1 });
@@ -1222,7 +1223,7 @@ function isAromaticAtom(mol, i){
     let o = -1;
     if (b.i === i) o = b.j;
     else if (b.j === i) o = b.i;
-    if (o >= 0 && b.order >= 1.5) aro++;
+    if (o >= 0 && b.order >= 1.4 && b.order < 1.9) aro++;
   }
   return aro >= 2;
 }
@@ -1410,7 +1411,7 @@ function unsatMol(n, piAt, piOrder){
     const atoms = core.atoms.map(function (a){ return { el: a.el, pos: a.pos }; });
     const bonds = core.bonds.map(function (b){ return { i: b.i, j: b.j, order: b.order }; });
     // 把 CH3 的 C 换成 X 的原子
-    const cIdx = 6; // 甲基碳位置
+    const cIdx = core.atoms.findIndex(function (a){ return a.fragId === 0 && a.localIdx === 0; }); // 甲基碳位置
     const base = atoms.length;
     for (let li = 0; li < fragAtoms.length; li++){
       atoms.push({ el: fragAtoms[li], pos: [core.atoms[cIdx].pos[0] + li, core.atoms[cIdx].pos[1], 0] });
@@ -1469,13 +1470,13 @@ function matchSameCellBatchC(oldPos, targets, count, cell, shift, claimed, map, 
   const tCells = new Map();
   const oCells = new Map();
   const leftovers = [];
-  // 3D 交织键（近似 Morton）：格内按此排序后按秩配对，保证邻近粒子配对不交叉
+  // 3D 交织键（Morton 3D 8-bit 展开）：格内按此排序后按秩配对，保证邻近粒子配对不交叉
   const m1 = function (v){
     let x = Math.round((v + 5.5) * 12);
     if (x < 0) x = 0; else if (x > 255) x = 255;
-    x = (x | (x << 4)) & 0x0F0F0F0F;
-    x = (x | (x << 2)) & 0x33333333;
-    x = (x | (x << 1)) & 0x55555555;
+    x = (x | (x << 8)) & 0x00F00F;
+    x = (x | (x << 4)) & 0x0C30C3;
+    x = (x | (x << 2)) & 0x249249;
     return x >>> 0;
   };
   const key3 = function (arr, i){
@@ -1566,9 +1567,9 @@ function matchCloudTargetsAsync(oldPos, targets, count, onDone){
     };
     const spread8 = function (v){
       let x = v & 0xFF;
-      x = (x | (x << 4)) & 0x0F0F0F0F;
-      x = (x | (x << 2)) & 0x33333333;
-      x = (x | (x << 1)) & 0x55555555;
+      x = (x | (x << 8)) & 0x00F00F;
+      x = (x | (x << 4)) & 0x0C30C3;
+      x = (x | (x << 2)) & 0x249249;
       return x >>> 0;
     };
     const keyOf = function (arr, i){
@@ -2205,9 +2206,10 @@ function buildCubeVolume(parsed, opts){
   const dataRaw = parsed.dataRaw;
   function sample(x, y, z){
     const dx = x - orgC[0], dy = y - orgC[1], dz = z - orgC[2];
-    let fx = inv[0][0] * dx + inv[0][1] * dy + inv[0][2] * dz;
-    let fy = inv[1][0] * dx + inv[1][1] * dy + inv[1][2] * dz;
-    let fz = inv[2][0] * dx + inv[2][1] * dy + inv[2][2] * dz;
+    // axes 按行存储基矢 (d = M^T · f)，因此分数坐标为 f = (M^-1)^T · d
+    let fx = inv[0][0] * dx + inv[1][0] * dy + inv[2][0] * dz;
+    let fy = inv[0][1] * dx + inv[1][1] * dy + inv[2][1] * dz;
+    let fz = inv[0][2] * dx + inv[1][2] * dy + inv[2][2] * dz;
     fx = cubeClamp(fx, 0, nx - 1.0001);
     fy = cubeClamp(fy, 0, ny - 1.0001);
     fz = cubeClamp(fz, 0, nz - 1.0001);
@@ -6261,6 +6263,7 @@ renderer.domElement.addEventListener("webglcontextrestored", function (){
   window.__WEBGL_DEAD = false;
   const el = document.getElementById("errOverlay");
   if (el) el.classList.remove("show");
+  if (typeof tick === "function") requestAnimationFrame(tick);
 });
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
@@ -6314,11 +6317,11 @@ const _upY = new THREE.Vector3(0, 1, 0);
 
 function disposeAtomMesh(el){
   const m = atomMeshes[el];
-  if (m){ moleculeGroup.remove(m); m.geometry.dispose(); m.material.dispose(); delete atomMeshes[el]; }
+  if (m){ moleculeGroup.remove(m); m.geometry.dispose(); m.material.dispose(); m.dispose(); delete atomMeshes[el]; }
 }
 function disposeBondMesh(cls){
   const m = bondMeshes[cls];
-  if (m){ moleculeGroup.remove(m); m.geometry.dispose(); m.material.dispose(); delete bondMeshes[cls]; }
+  if (m){ moleculeGroup.remove(m); m.geometry.dispose(); m.material.dispose(); m.dispose(); delete bondMeshes[cls]; }
 }
 function ensureAtomMesh(el, count){
   let m = atomMeshes[el];
@@ -6412,7 +6415,7 @@ function buildMoleculeMeshes(mol){
     const mesh = ensureAtomMesh(el, list.length);
     for (let idx = 0; idx < list.length; idx++){
       const a = mol.atoms[list[idx]];
-      const rec = { pos: a.pos, key: a.key, el: a.el, ringPos: a.ringPos, fragGroup: a.fragGroup, localIdx: a.localIdx, state: "steady", t0: 0, hover: 0, hoverScale: 0, hoverBase: 0, hoverT: -99, instanceIdx: idx, mesh: mesh, atomIdx: list[idx] };
+      const rec = { pos: a.pos, key: a.key, el: a.el, ringPos: a.ringPos, fragId: a.fragId, fragGroup: a.fragGroup, localIdx: a.localIdx, state: "steady", t0: 0, hover: 0, hoverScale: 0, hoverBase: 0, hoverT: -99, instanceIdx: idx, mesh: mesh, atomIdx: list[idx] };
       atomRecords.push(rec);
       composeAtom(mesh, rec, 1);
     }
@@ -6921,11 +6924,11 @@ function transitionCloudFromData(data, anchorPos, opts){
         props[i * 4] = size[i];
         props[i * 4 + 1] = bright[i];
         props[i * 4 + 2] = density[i];
-        props[i * 4 + 3] = data.sign ? data.sign[ti] : 0; // 轨道相位符号（密度模式 0）
+        props[i * 4 + 3] = data.sign ? data.sign[m.map[i]] : 0; // 轨道相位符号（密度模式 0）
       }
       geo.attributes.aProps.array.set(props);
       geo.attributes.aProps.needsUpdate = true;
-      geo.attributes.aSeed.array.set(data.seed);
+      writeSeedXYZ(geo.attributes.aSeed.array, data.seed, cloud.count);
       const sd = geo.attributes.aSeed.array;
       const maxD = 3.6;
       for (let i = 0; i < cloud.count; i++){
@@ -6975,6 +6978,16 @@ function resetCamera(){
   controls.update();
 }
 
+/* 将 3 分量噪声种子写入 4 分量 aSeed.xyz（不覆盖 w 延迟通道） */
+function writeSeedXYZ(aSeedArr, seed3, n){
+  for (let i = 0; i < n; i++){
+    const s3 = i * 3, s4 = i * 4;
+    aSeedArr[s4]     = seed3[s3];
+    aSeedArr[s4 + 1] = seed3[s3 + 1];
+    aSeedArr[s4 + 2] = seed3[s3 + 2];
+  }
+}
+
 /* 把一份采样结果直接写入云几何（粒子数变更时重采样，不触发过渡动画） */
 function writeCloudSample(data, n){
   cloud.geo.attributes.position.array.set(data.pos);
@@ -6990,7 +7003,7 @@ function writeCloudSample(data, n){
     cloud.geo.attributes.aOldProps.array.set(props);
     cloud.geo.attributes.aOldProps.needsUpdate = true;
   }
-  cloud.geo.attributes.aSeed.array.set(data.seed);
+  writeSeedXYZ(cloud.geo.attributes.aSeed.array, data.seed, n);
   cloud.geo.attributes.aSeed.needsUpdate = true;
   cloud.uniforms.uTransStart.value = -999;
   cloud.uniforms.uTransDur.value = 0;
@@ -7127,7 +7140,7 @@ function applyCubeSampleDirect(data){
     geo.attributes.aProps.array.set(props);
     geo.attributes.aProps.needsUpdate = true;
   }
-  geo.attributes.aSeed.array.set(data.seed);
+  writeSeedXYZ(geo.attributes.aSeed.array, data.seed, n);
   const sd = geo.attributes.aSeed.array;
   for (let i = 0; i < n; i++) sd[i * 4 + 3] = seededRand() * 0.4; // 简单随机延迟（柔和波浪过渡）
   geo.attributes.aSeed.needsUpdate = true;
@@ -7271,11 +7284,16 @@ function clearGroup(g){
   while (g.children.length){
     const c = g.children[0];
     g.remove(c);
-    if (c.geometry) c.geometry.dispose();
-    if (c.material){
-      if (c.material.map) c.material.map.dispose();
-      c.material.dispose();
-    }
+    c.traverse(function (node){
+      if (node.geometry) node.geometry.dispose();
+      if (node.material){
+        const mats = Array.isArray(node.material) ? node.material : [node.material];
+        for (const mat of mats){
+          if (mat.map) mat.map.dispose();
+          mat.dispose();
+        }
+      }
+    });
   }
 }
 function rebuildExplain(){
@@ -7588,6 +7606,8 @@ function openPopover(rec){
       updatePopoverPos();
       return;
     }
+    closePopover();
+    return;
   }
   popoverState.customAtom = -1;
   popoverState.ringPos = rec.ringPos;
@@ -7990,11 +8010,12 @@ if (crCanvas){
         if (creatorState.sel !== i){
           const o = creatorState.bondOrder || 1;
           const ex = creatorState.bonds.findIndex(function (bb){ return (bb[0]===creatorState.sel&&bb[1]===i)||(bb[0]===i&&bb[1]===creatorState.sel); });
+          const prevOrder = ex >= 0 ? creatorState.bonds[ex][2] : 0;
           if (ex >= 0) creatorState.bonds[ex][2] = o; // 已有键 → 升级键级
           else creatorState.bonds.push([creatorState.sel, i, o]);
-          const bad = [creatorState.sel, i].some(function (k){ return crBondOrderSum(creatorState, k) > 4; });
+          const bad = [creatorState.sel, i].some(function (k){ return crBondOrderSum(creatorState, k) + crGroupsAt(creatorState, k).length > 4; });
           if (bad){
-            if (ex >= 0) creatorState.bonds[ex][2] = 1;
+            if (ex >= 0) creatorState.bonds[ex][2] = prevOrder;
             else creatorState.bonds.pop();
             toast("价键超过 4，已回退（碳最多 4 键）");
           }
@@ -8280,14 +8301,15 @@ function applyCubeVolume(vol){
     if (rr > maxR) maxR = rr;
   }
   fitCameraToExtent(maxR + 0.8);
-  // 轨道等值面：根据显示模式构建/隐藏（粒子云已由 applyCubeSampleDirect 写入）
+  // 轨道等值面：每次应用新体数据前先清旧等值面并恢复粒子云可见性
+  clearCubeIsosurface();
+  if (cloud && cloud.pts) cloud.pts.visible = true;
   if (cubeUI.mode === "orbital"){
     const vm = cubeUI.viewMode || "cloud";
     if (vm === "isosurface" || vm === "both") applyCubeIsosurface(vol);
     if (vm === "isosurface"){ if (cloud && cloud.pts) cloud.pts.visible = false; }
-    if (vm === "cloud"){ if (cloud && cloud.pts) cloud.pts.visible = true; }
-    syncSliderMode();
   }
+  syncSliderMode();
   setCubeModeUI(true);
   rebuildCubeLegend();
   updateParticleUI();
@@ -8310,6 +8332,7 @@ function exitCubeMode(){
     changeMolecule(prev.frags || [], [0, 0, 0]);
   }
   document.querySelectorAll("#modeSeg .seg-btn").forEach(function (b){ b.classList.toggle("active", b.dataset.mode === SETTINGS.mode); });
+  syncSliderMode();
   setCubeModeUI(false);
   const key = chipKeyForFrags(prev.frags || []);
   setActiveMoleculeChip(key || (prev.frags && prev.frags.length ? "" : "benzene"));
@@ -9594,7 +9617,7 @@ function tick(){
 })();
 currentMol = buildMolecule([]);
 currentField = computeField(currentMol, SETTINGS.mode);
-setQuality(SETTINGS.quality, false); // 应用档位（bloom/粒子数/UI 高亮）
+setQuality(SETTINGS.quality, true); // 应用初始档位（不把 LITE/默认档覆写入 localStorage）
 cloud = createCloud(QUALITY[SETTINGS.quality].count);
 (function initCloud(){
   const grid = buildDensityGrid(currentField);
@@ -9608,7 +9631,7 @@ cloud = createCloud(QUALITY[SETTINGS.quality].count);
     g.aProps.array.set(props);
     g.aProps.needsUpdate = true;
   }
-  g.aSeed.array.set(data.seed);
+  writeSeedXYZ(g.aSeed.array, data.seed, cloud.count);
   g.aSeed.needsUpdate = true;
   padCloudPaths(data.pos, cloud.geo);
 })();

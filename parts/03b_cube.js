@@ -592,9 +592,10 @@ function buildCubeVolume(parsed, opts){
   const dataRaw = parsed.dataRaw;
   function sample(x, y, z){
     const dx = x - orgC[0], dy = y - orgC[1], dz = z - orgC[2];
-    let fx = inv[0][0] * dx + inv[0][1] * dy + inv[0][2] * dz;
-    let fy = inv[1][0] * dx + inv[1][1] * dy + inv[1][2] * dz;
-    let fz = inv[2][0] * dx + inv[2][1] * dy + inv[2][2] * dz;
+    // axes 按行存储基矢 (d = M^T · f)，因此分数坐标为 f = (M^-1)^T · d
+    let fx = inv[0][0] * dx + inv[1][0] * dy + inv[2][0] * dz;
+    let fy = inv[0][1] * dx + inv[1][1] * dy + inv[2][1] * dz;
+    let fz = inv[0][2] * dx + inv[1][2] * dy + inv[2][2] * dz;
     fx = cubeClamp(fx, 0, nx - 1.0001);
     fy = cubeClamp(fy, 0, ny - 1.0001);
     fz = cubeClamp(fz, 0, nz - 1.0001);

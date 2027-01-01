@@ -42,6 +42,7 @@ renderer.domElement.addEventListener("webglcontextrestored", function (){
   window.__WEBGL_DEAD = false;
   const el = document.getElementById("errOverlay");
   if (el) el.classList.remove("show");
+  if (typeof tick === "function") requestAnimationFrame(tick);
 });
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
@@ -95,11 +96,11 @@ const _upY = new THREE.Vector3(0, 1, 0);
 
 function disposeAtomMesh(el){
   const m = atomMeshes[el];
-  if (m){ moleculeGroup.remove(m); m.geometry.dispose(); m.material.dispose(); delete atomMeshes[el]; }
+  if (m){ moleculeGroup.remove(m); m.geometry.dispose(); m.material.dispose(); m.dispose(); delete atomMeshes[el]; }
 }
 function disposeBondMesh(cls){
   const m = bondMeshes[cls];
-  if (m){ moleculeGroup.remove(m); m.geometry.dispose(); m.material.dispose(); delete bondMeshes[cls]; }
+  if (m){ moleculeGroup.remove(m); m.geometry.dispose(); m.material.dispose(); m.dispose(); delete bondMeshes[cls]; }
 }
 function ensureAtomMesh(el, count){
   let m = atomMeshes[el];
@@ -193,7 +194,7 @@ function buildMoleculeMeshes(mol){
     const mesh = ensureAtomMesh(el, list.length);
     for (let idx = 0; idx < list.length; idx++){
       const a = mol.atoms[list[idx]];
-      const rec = { pos: a.pos, key: a.key, el: a.el, ringPos: a.ringPos, fragGroup: a.fragGroup, localIdx: a.localIdx, state: "steady", t0: 0, hover: 0, hoverScale: 0, hoverBase: 0, hoverT: -99, instanceIdx: idx, mesh: mesh, atomIdx: list[idx] };
+      const rec = { pos: a.pos, key: a.key, el: a.el, ringPos: a.ringPos, fragId: a.fragId, fragGroup: a.fragGroup, localIdx: a.localIdx, state: "steady", t0: 0, hover: 0, hoverScale: 0, hoverBase: 0, hoverT: -99, instanceIdx: idx, mesh: mesh, atomIdx: list[idx] };
       atomRecords.push(rec);
       composeAtom(mesh, rec, 1);
     }
@@ -702,11 +703,11 @@ function transitionCloudFromData(data, anchorPos, opts){
         props[i * 4] = size[i];
         props[i * 4 + 1] = bright[i];
         props[i * 4 + 2] = density[i];
-        props[i * 4 + 3] = data.sign ? data.sign[ti] : 0; // 轨道相位符号（密度模式 0）
+        props[i * 4 + 3] = data.sign ? data.sign[m.map[i]] : 0; // 轨道相位符号（密度模式 0）
       }
       geo.attributes.aProps.array.set(props);
       geo.attributes.aProps.needsUpdate = true;
-      geo.attributes.aSeed.array.set(data.seed);
+      writeSeedXYZ(geo.attributes.aSeed.array, data.seed, cloud.count);
       const sd = geo.attributes.aSeed.array;
       const maxD = 3.6;
       for (let i = 0; i < cloud.count; i++){
@@ -756,6 +757,16 @@ function resetCamera(){
   controls.update();
 }
 
+/* 将 3 分量噪声种子写入 4 分量 aSeed.xyz（不覆盖 w 延迟通道） */
+function writeSeedXYZ(aSeedArr, seed3, n){
+  for (let i = 0; i < n; i++){
+    const s3 = i * 3, s4 = i * 4;
+    aSeedArr[s4]     = seed3[s3];
+    aSeedArr[s4 + 1] = seed3[s3 + 1];
+    aSeedArr[s4 + 2] = seed3[s3 + 2];
+  }
+}
+
 /* 把一份采样结果直接写入云几何（粒子数变更时重采样，不触发过渡动画） */
 function writeCloudSample(data, n){
   cloud.geo.attributes.position.array.set(data.pos);
@@ -771,7 +782,7 @@ function writeCloudSample(data, n){
     cloud.geo.attributes.aOldProps.array.set(props);
     cloud.geo.attributes.aOldProps.needsUpdate = true;
   }
-  cloud.geo.attributes.aSeed.array.set(data.seed);
+  writeSeedXYZ(cloud.geo.attributes.aSeed.array, data.seed, n);
   cloud.geo.attributes.aSeed.needsUpdate = true;
   cloud.uniforms.uTransStart.value = -999;
   cloud.uniforms.uTransDur.value = 0;
@@ -908,7 +919,7 @@ function applyCubeSampleDirect(data){
     geo.attributes.aProps.array.set(props);
     geo.attributes.aProps.needsUpdate = true;
   }
-  geo.attributes.aSeed.array.set(data.seed);
+  writeSeedXYZ(geo.attributes.aSeed.array, data.seed, n);
   const sd = geo.attributes.aSeed.array;
   for (let i = 0; i < n; i++) sd[i * 4 + 3] = seededRand() * 0.4; // 简单随机延迟（柔和波浪过渡）
   geo.attributes.aSeed.needsUpdate = true;
@@ -1052,11 +1063,16 @@ function clearGroup(g){
   while (g.children.length){
     const c = g.children[0];
     g.remove(c);
-    if (c.geometry) c.geometry.dispose();
-    if (c.material){
-      if (c.material.map) c.material.map.dispose();
-      c.material.dispose();
-    }
+    c.traverse(function (node){
+      if (node.geometry) node.geometry.dispose();
+      if (node.material){
+        const mats = Array.isArray(node.material) ? node.material : [node.material];
+        for (const mat of mats){
+          if (mat.map) mat.map.dispose();
+          mat.dispose();
+        }
+      }
+    });
   }
 }
 function rebuildExplain(){

@@ -674,14 +674,15 @@ function idealBondDirs(nbrDirs, hyb){
   return out;
 }
 /* 官能团沿给定方向附着（碎片第一原子对齐方向，保留扭转） */
-function addGroupAt(atoms, bonds, fragments, cIdx, dir, gname, gi){
+function addGroupAt(atoms, bonds, fragments, cIdx, dir, gname){
   const frag = MOLECULE_DATA.fragments[gname];
   const base = atoms.length;
+  const fi = fragments.length;
   const q = v3quatFromTo([1, 0, 0], dir);
   for (let li = 0; li < frag.atoms.length; li++){
     const p = frag.atoms[li].p;
     const r = v3rotQuat(q, p);
-    atoms.push({ el: frag.atoms[li].el, pos:[atoms[cIdx].pos[0]+r[0], atoms[cIdx].pos[1]+r[1], atoms[cIdx].pos[2]+r[2]], key: gname+"@"+cIdx+"#"+li, atomIdx: atoms.length, fragId: gi, localIdx: li, fragGroup: gname });
+    atoms.push({ el: frag.atoms[li].el, pos:[atoms[cIdx].pos[0]+r[0], atoms[cIdx].pos[1]+r[1], atoms[cIdx].pos[2]+r[2]], key: gname+"@"+cIdx+"#"+li, atomIdx: atoms.length, fragId: fi, localIdx: li, fragGroup: gname });
   }
   for (const b of frag.bonds) bonds.push({ i: base + b[0], j: base + b[1], order: b[2] });
   bonds.push({ i: cIdx, j: base, order: 1 });
@@ -824,7 +825,7 @@ function isAromaticAtom(mol, i){
     let o = -1;
     if (b.i === i) o = b.j;
     else if (b.j === i) o = b.i;
-    if (o >= 0 && b.order >= 1.5) aro++;
+    if (o >= 0 && b.order >= 1.4 && b.order < 1.9) aro++;
   }
   return aro >= 2;
 }
@@ -1012,7 +1013,7 @@ function unsatMol(n, piAt, piOrder){
     const atoms = core.atoms.map(function (a){ return { el: a.el, pos: a.pos }; });
     const bonds = core.bonds.map(function (b){ return { i: b.i, j: b.j, order: b.order }; });
     // 把 CH3 的 C 换成 X 的原子
-    const cIdx = 6; // 甲基碳位置
+    const cIdx = core.atoms.findIndex(function (a){ return a.fragId === 0 && a.localIdx === 0; }); // 甲基碳位置
     const base = atoms.length;
     for (let li = 0; li < fragAtoms.length; li++){
       atoms.push({ el: fragAtoms[li], pos: [core.atoms[cIdx].pos[0] + li, core.atoms[cIdx].pos[1], 0] });
@@ -1071,13 +1072,13 @@ function matchSameCellBatchC(oldPos, targets, count, cell, shift, claimed, map, 
   const tCells = new Map();
   const oCells = new Map();
   const leftovers = [];
-  // 3D 交织键（近似 Morton）：格内按此排序后按秩配对，保证邻近粒子配对不交叉
+  // 3D 交织键（Morton 3D 8-bit 展开）：格内按此排序后按秩配对，保证邻近粒子配对不交叉
   const m1 = function (v){
     let x = Math.round((v + 5.5) * 12);
     if (x < 0) x = 0; else if (x > 255) x = 255;
-    x = (x | (x << 4)) & 0x0F0F0F0F;
-    x = (x | (x << 2)) & 0x33333333;
-    x = (x | (x << 1)) & 0x55555555;
+    x = (x | (x << 8)) & 0x00F00F;
+    x = (x | (x << 4)) & 0x0C30C3;
+    x = (x | (x << 2)) & 0x249249;
     return x >>> 0;
   };
   const key3 = function (arr, i){
@@ -1168,9 +1169,9 @@ function matchCloudTargetsAsync(oldPos, targets, count, onDone){
     };
     const spread8 = function (v){
       let x = v & 0xFF;
-      x = (x | (x << 4)) & 0x0F0F0F0F;
-      x = (x | (x << 2)) & 0x33333333;
-      x = (x | (x << 1)) & 0x55555555;
+      x = (x | (x << 8)) & 0x00F00F;
+      x = (x | (x << 4)) & 0x0C30C3;
+      x = (x | (x << 2)) & 0x249249;
       return x >>> 0;
     };
     const keyOf = function (arr, i){
